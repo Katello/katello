@@ -18,7 +18,7 @@ module Katello
 
         class << self
           def process_response(response)
-            debug_level = response.status >= 400 ? :error : :debug
+            debug_level = (response.status >= 400) ? :error : :debug
             logger.send(debug_level, "Candlepin request #{response.headers['x-candlepin-request-uuid']} returned with code #{response.status}")
             super
           end
@@ -103,7 +103,7 @@ module Katello
               method: :delete,
               path: join_path(resource_path, 'content_overrides'),
               headers: default_headers,
-              payload: attrs_to_delete.to_json,
+              payload: attrs_to_delete.to_json
             )
           end
           ::Katello::Util::Data.array_with_indifferent_access(JSON.parse(result.body))
@@ -166,6 +166,8 @@ module Katello
                 f.ssl.cert_store = cert_store
               end
 
+              f.ssl.verify = ca_file.present? || proxy&.cacert.present?
+
               f.proxy = self.proxy_uri if self.proxy_uri
 
               f.adapter :net_http_persistent
@@ -214,8 +216,7 @@ module Katello
               response = Katello::Resources::Candlepin::UpstreamConsumer.issue_request(
                 method: :get,
                 path: Katello::Resources::Candlepin::UpstreamConsumer.path,
-                headers: default_headers,
-                process: false
+                headers: default_headers
               )
               JSON.parse(response.body)['owner']['key']
             end
@@ -255,10 +256,9 @@ module Katello
 
       module PoolResource
         def path(id = nil, owner_label = nil)
-          case
-          when owner_label && id
+          if owner_label && id
             "#{prefix}/owners/#{owner_label}/pools/#{id}"
-          when owner_label
+          elsif owner_label
             "#{prefix}/owners/#{owner_label}/pools/"
           else
             "#{prefix}/pools/#{id}"
