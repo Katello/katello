@@ -4,7 +4,17 @@ import { Link } from 'react-router-dom';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { urlBuilder } from 'foremanReact/common/urlHelpers';
 import PropTypes from 'prop-types';
-import { Grid, GridItem, Modal, ModalVariant, Button, Flex, FlexItem } from '@patternfly/react-core';
+import {
+  Grid,
+  GridItem,
+  Button,
+  Flex,
+  FlexItem,
+} from '@patternfly/react-core';
+import {
+  Modal,
+  ModalVariant,
+} from '@patternfly/react-core/deprecated';
 import { TableVariant, Thead, Tbody, Tr, Th, Td } from '@patternfly/react-table';
 import { RegistryIcon } from '@patternfly/react-icons';
 import TableWrapper from '../../../components/Table/TableWrapper';

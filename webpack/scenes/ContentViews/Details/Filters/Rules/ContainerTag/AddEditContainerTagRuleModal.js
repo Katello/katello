@@ -2,7 +2,16 @@ import React, { useState } from 'react';
 import { useDispatch } from 'react-redux';
 import PropTypes from 'prop-types';
 import { translate as __ } from 'foremanReact/common/I18n';
-import { Modal, ModalVariant, Form, FormGroup, ActionGroup, Button } from '@patternfly/react-core';
+import {
+  Form,
+  FormGroup,
+  ActionGroup,
+  Button,
+} from '@patternfly/react-core';
+import {
+  Modal,
+  ModalVariant,
+} from '@patternfly/react-core/deprecated';
 import { addCVFilterRule, editCVFilterRule, getCVFilterRules } from '../../../ContentViewDetailActions';
 import { orgId } from '../../../../../../services/api';
 import SearchText from '../../../../../../components/Search/SearchText';

@@ -4,11 +4,9 @@ import useDeepCompareEffect from 'use-deep-compare-effect';
 import PropTypes from 'prop-types';
 import { useDispatch, useSelector, shallowEqual } from 'react-redux';
 import { useHistory } from 'react-router-dom';
-import {
-  Bullseye, Button, Grid, GridItem,
+import { Bullseye, Button, Grid, GridItem,
   Progress, ProgressSize, ProgressMeasureLocation,
-  ProgressVariant, EmptyState, EmptyStateIcon, EmptyStateVariant, EmptyStateHeader,
-} from '@patternfly/react-core';
+  ProgressVariant, EmptyState, EmptyStateVariant } from '@patternfly/react-core';
 import { ExternalLinkAltIcon, InProgressIcon } from '@patternfly/react-icons';
 import { translate as __ } from 'foremanReact/common/I18n';
 import {
@@ -100,9 +98,7 @@ const CVPublishFinish = ({
 
   return (
     <>
-      <EmptyState style={{ marginTop: '10px' }} variant={EmptyStateVariant.lg}>
-        <EmptyStateHeader titleText={<>{__('Publishing content view')}</>} icon={<EmptyStateIcon icon={InProgressIcon} />} headingLevel="h2" />
-      </EmptyState>
+      <EmptyState headingLevel="h2" icon={InProgressIcon} titleText={__('Publishing content view')} style={{ marginTop: '10px' }} variant={EmptyStateVariant.lg} />
       <Grid hasGutter>
         <GridItem span={12} rowSpan={19}>
           <Progress
@@ -127,6 +123,7 @@ const CVPublishFinish = ({
               {__('Close')}
             </Button>
             <Button
+              icon={<ExternalLinkAltIcon />}
               ouiaId="publish-wizard-view-task-button"
               component="a"
               aria-label="view tasks button"
@@ -135,7 +132,7 @@ const CVPublishFinish = ({
               variant="link"
             >
               {__(' View task details ')}
-              <ExternalLinkAltIcon />
+
             </Button>
           </Bullseye>
         </GridItem>

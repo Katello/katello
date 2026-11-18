@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { DropdownItem } from '@patternfly/react-core/deprecated';
+import { DropdownItem } from '@patternfly/react-core';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { useForemanPermissions } from 'foremanReact/Root/Context/ForemanContext';
 import { CvEnvDetailsBareCard } from '../../../../components/extensions/HostDetails/Cards/ContentViewDetailsCard/ContentViewDetailsCard';
@@ -63,7 +63,6 @@ export const CvEnvDetailsCreateCard = () => {
       aria-label="assign-content-view-environments"
       ouiaId="assign-content-view-environments"
       key="assign-content-view-environments"
-      component="button"
       onClick={openModal}
     >
       {__('Assign content view environments')}

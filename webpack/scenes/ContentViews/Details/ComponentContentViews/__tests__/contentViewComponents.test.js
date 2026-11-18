@@ -387,23 +387,23 @@ test('Can bulk add component views to content view with modal', async () => {
   );
   await patientlyWaitFor(() => {
     expect(getByLabelText('Select row 2')).toBeInTheDocument();
-    expect(getByLabelText('bulk_add_components')).toHaveAttribute('aria-disabled', 'true');
+    expect(getByLabelText('bulk_add_components')).toBeDisabled();
   });
   fireEvent.click(getByLabelText('Select row 2'));
   fireEvent.click(getByLabelText('Select row 3'));
 
   await patientlyWaitFor(() => {
-    expect(getByLabelText('bulk_add_components')).toHaveAttribute('aria-disabled', 'false');
+    expect(getByLabelText('bulk_add_components')).toBeEnabled();
   });
 
   fireEvent.click(getByLabelText('bulk_add_components'));
 
   await patientlyWaitFor(() => {
     expect(getAllByText('Add content views')[1]).toBeInTheDocument();
-    expect(getAllByRole('textbox')[0]).toHaveValue('Version 4.0 (3 days ago)');
+    expect(getAllByRole('combobox')[0]).toHaveValue('Version 4.0 (3 days ago)');
   });
 
-  fireEvent.click(getAllByRole('textbox')[0]);
+  fireEvent.click(getAllByRole('combobox')[0]);
 
   await patientlyWaitFor(() => {
     expect(queryByText('Version 3.0')).toBeInTheDocument();

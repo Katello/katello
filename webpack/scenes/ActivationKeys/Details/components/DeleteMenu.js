@@ -5,23 +5,22 @@ import PropTypes from 'prop-types';
 import {
   Split,
   Icon,
-  Text,
-} from '@patternfly/react-core';
-import {
+  Content,
   Dropdown,
   DropdownItem,
-  KebabToggle,
-  DropdownPosition,
-} from '@patternfly/react-core/deprecated';
-import { UndoIcon, TrashIcon } from '@patternfly/react-icons';
+  DropdownList,
+  MenuToggle,
+} from '@patternfly/react-core';
+import {
+  UndoIcon,
+  TrashIcon,
+  EllipsisVIcon,
+} from '@patternfly/react-icons';
 import { noop } from 'foremanReact/common/helpers';
 import { translate as __ } from 'foremanReact/common/I18n';
 
 const DeleteMenu = ({ handleModalToggle, akId }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const onToggle = (isOpenValue) => {
-    setIsOpen(isOpenValue);
-  };
   const onFocus = () => {
     const element = document.getElementById('toggle-kebab');
     element.focus();
@@ -35,16 +34,15 @@ const DeleteMenu = ({ handleModalToggle, akId }) => {
       ouiaId="delete-menu-option"
       aria-label="delete-link"
       key="delete-link"
-      component="button"
       onClick={handleModalToggle}
     >
       <Split hasGutter>
         <Icon>
           <TrashIcon />
         </Icon>
-        <Text ouiaId="delete-text">
+        <Content component="p" ouiaId="delete-text">
           {__('Delete')}
-        </Text>
+        </Content>
       </Split>
     </DropdownItem>,
     <DropdownItem
@@ -56,21 +54,34 @@ const DeleteMenu = ({ handleModalToggle, akId }) => {
         <Icon>
           <UndoIcon />
         </Icon>
-        <Text ouiaId="delete-text">
+        <Content component="p" ouiaId="delete-text">
           {__('Legacy UI')}
-        </Text>
+        </Content>
       </Split>
     </DropdownItem>];
   return (
     <Dropdown
-      ouiaId="dekete-action"
+      containerOuiaId="dekete-action"
       onSelect={onSelect}
-      position={DropdownPosition.right}
-      toggle={<KebabToggle id="toggle-kebab" aria-label="delete-toggle" onToggle={(_event, isOpenValue) => onToggle(isOpenValue)} />}
+      popperProps={{ position: 'right' }}
       isOpen={isOpen}
-      isPlain
-      dropdownItems={dropdownItems}
-    />
+      onOpenChange={setIsOpen}
+      toggle={toggleRef => (
+        <MenuToggle
+          ref={toggleRef}
+          variant="plain"
+          id="toggle-kebab"
+          aria-label="delete-toggle"
+          onClick={() => setIsOpen(prev => !prev)}
+          isExpanded={isOpen}
+          icon={<EllipsisVIcon />}
+        />
+      )}
+    >
+      <DropdownList>
+        {dropdownItems}
+      </DropdownList>
+    </Dropdown>
   );
 };
 

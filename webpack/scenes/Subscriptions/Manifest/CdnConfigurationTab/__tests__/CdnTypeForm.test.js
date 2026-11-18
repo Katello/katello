@@ -48,7 +48,7 @@ test('Can update to cdn type with the default URL', async () => {
     })
     .reply(200, updateCdnConfigurationSuccessResponse);
 
-  expect(getByLabelText(updateButtonName)).toHaveAttribute('aria-disabled', 'false');
+  expect(getByLabelText(updateButtonName)).toBeEnabled();
   expect(getByLabelText(cdnUrlLabel)).not.toHaveAttribute('disabled');
   expect(getByLabelText(cdnUrlLabel)).toHaveValue(DEFAULT_CDN_URL);
 
@@ -69,12 +69,12 @@ test('Can select and save a sovereign endpoint without changing the CDN type', a
 
   const updateButton = getByLabelText(updateButtonName);
   const dropdown = getByLabelText(cdnUrlLabel);
-  expect(updateButton).toHaveAttribute('aria-disabled', 'true');
+  expect(updateButton).toBeDisabled();
 
   fireEvent.change(dropdown, { target: { value: url } });
 
   expect(dropdown).toHaveValue(url);
-  expect(updateButton).toHaveAttribute('aria-disabled', 'false');
+  expect(updateButton).toBeEnabled();
 
   const updateCdnConfigurationRequest = nockInstance
     .put(updateCdnConfigurationPath, { type: CDN, url })
@@ -97,7 +97,7 @@ test('Offers the endpoints reported by the API alongside the saved one', () => {
   expect(dropdown).toHaveValue(url);
   expect(within(dropdown).getAllByRole('option').map(option => option.value))
     .toEqual([...CDN_URLS, url]);
-  expect(getByLabelText(updateButtonName)).toHaveAttribute('aria-disabled', 'true');
+  expect(getByLabelText(updateButtonName)).toBeDisabled();
 });
 
 test('Follows the saved endpoint when the organization reloads', async () => {
@@ -116,7 +116,7 @@ test('Follows the saved endpoint when the organization reloads', async () => {
   store.dispatch(loadOrganization());
 
   await patientlyWaitFor(() => expect(getByLabelText(cdnUrlLabel)).toHaveValue(url));
-  expect(getByLabelText(updateButtonName)).toHaveAttribute('aria-disabled', 'true');
+  expect(getByLabelText(updateButtonName)).toBeDisabled();
   reloadRequest.done();
 });
 
@@ -171,7 +171,7 @@ test('Keeps type switches disabled until saving and reloading the endpoint finis
   await patientlyWaitFor(() => {
     typeButtons.forEach(button => expect(button).not.toBeDisabled());
     expect(getByLabelText(cdnUrlLabel)).toHaveValue(url);
-    expect(getByLabelText(updateButtonName)).toHaveAttribute('aria-disabled', 'true');
+    expect(getByLabelText(updateButtonName)).toBeDisabled();
   });
   updateRequest.done();
   reloadRequest.done();
@@ -186,14 +186,14 @@ test('Preserves a configured CDN default outside the standard endpoints', () => 
   const dropdown = getByLabelText(cdnUrlLabel);
   const updateButton = getByLabelText(updateButtonName);
   expect(dropdown).toHaveValue(defaultUrl);
-  expect(updateButton).toHaveAttribute('aria-disabled', 'true');
+  expect(updateButton).toBeDisabled();
 
   fireEvent.change(dropdown, { target: { value: 'https://cdn-eu.redhat.com' } });
-  expect(updateButton).toHaveAttribute('aria-disabled', 'false');
+  expect(updateButton).toBeEnabled();
 
   fireEvent.change(dropdown, { target: { value: defaultUrl } });
   expect(dropdown).toHaveValue(defaultUrl);
-  expect(updateButton).toHaveAttribute('aria-disabled', 'true');
+  expect(updateButton).toBeDisabled();
 });
 
 test('Can select and save the configured default from a sovereign endpoint', async () => {
@@ -210,7 +210,7 @@ test('Can select and save the configured default from a sovereign endpoint', asy
 
   fireEvent.change(getByLabelText(cdnUrlLabel), { target: { value: defaultUrl } });
   expect(getByLabelText(cdnUrlLabel)).toHaveValue(defaultUrl);
-  expect(getByLabelText(updateButtonName)).toHaveAttribute('aria-disabled', 'false');
+  expect(getByLabelText(updateButtonName)).toBeEnabled();
   fireEvent.click(getByLabelText(updateButtonName));
 
   await patientlyWaitFor(() => expect(onUpdate).toHaveBeenCalledTimes(1));
@@ -225,7 +225,7 @@ test('Uses the configured CDN default when switching from an unrelated upstream 
   />, { initialState });
 
   expect(getByLabelText(cdnUrlLabel)).toHaveValue(defaultUrl);
-  expect(getByLabelText(updateButtonName)).toHaveAttribute('aria-disabled', 'false');
+  expect(getByLabelText(updateButtonName)).toBeEnabled();
   expect(queryByRole('option', { name: 'https://upstream.example.com' })).not.toBeInTheDocument();
 });
 
@@ -245,5 +245,5 @@ test.each([
   />, renderOptions);
 
   expect(getByLabelText(cdnUrlLabel)).toHaveAttribute('disabled');
-  expect(getByLabelText(updateButtonName)).toHaveAttribute('aria-disabled', 'true');
+  expect(getByLabelText(updateButtonName)).toBeDisabled();
 });

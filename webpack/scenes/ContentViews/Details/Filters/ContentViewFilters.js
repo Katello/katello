@@ -6,13 +6,13 @@ import {
   Split,
   SplitItem,
   Button,
-} from '@patternfly/react-core';
-import {
   Dropdown,
   DropdownItem,
-  KebabToggle,
-} from '@patternfly/react-core/deprecated';
+  DropdownList,
+  MenuToggle,
+} from '@patternfly/react-core';
 import { TableVariant } from '@patternfly/react-table';
+import { EllipsisVIcon } from '@patternfly/react-icons';
 import { STATUS } from 'foremanReact/constants';
 import LongDateTime from 'foremanReact/components/common/dates/LongDateTime';
 import { translate as __ } from 'foremanReact/common/I18n';
@@ -78,7 +78,7 @@ const ContentViewFilters = ({ cvId, details }) => {
         { title: <ContentType type={type} errataByDate={errataByDate} /> },
         {
           title: (
-            <Label color={inclusion && 'blue'}>
+            <Label color={inclusion ? 'blue' : undefined}>
               {inclusion ? 'Include' : 'Exclude'}
             </Label>),
         },
@@ -169,16 +169,27 @@ const ContentViewFilters = ({ cvId, details }) => {
               </SplitItem>
               <SplitItem>
                 <Dropdown
-                  toggle={<KebabToggle aria-label="bulk_actions" onToggle={toggleBulkAction} />}
+                  containerOuiaId="cv-filters-bulk-action"
                   isOpen={bulkActionOpen}
-                  ouiaId="cv-filters-bulk-action"
-                  isPlain
-                  dropdownItems={[
-                    <DropdownItem ouiaId="bulk-remove" aria-label="bulk_remove" key="bulk_remove" isDisabled={!bulkActionEnabled} component="button" onClick={bulkRemove}>
+                  onSelect={() => setBulkActionOpen(false)}
+                  onOpenChange={setBulkActionOpen}
+                  toggle={toggleRef => (
+                    <MenuToggle
+                      ref={toggleRef}
+                      variant="plain"
+                      aria-label="bulk_actions"
+                      onClick={toggleBulkAction}
+                      isExpanded={bulkActionOpen}
+                      icon={<EllipsisVIcon />}
+                    />
+                  )}
+                >
+                  <DropdownList>
+                    <DropdownItem ouiaId="bulk-remove" aria-label="bulk_remove" key="bulk_remove" isDisabled={!bulkActionEnabled} onClick={bulkRemove}>
                       {__('Remove')}
-                    </DropdownItem>]
-                  }
-                />
+                    </DropdownItem>
+                  </DropdownList>
+                </Dropdown>
               </SplitItem>
             </Split>}
           {addModalOpen &&

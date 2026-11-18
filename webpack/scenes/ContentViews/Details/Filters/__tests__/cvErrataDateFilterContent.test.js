@@ -1,5 +1,5 @@
 import React from 'react';
-import { renderWithRedux, patientlyWaitFor, fireEvent, act } from 'react-testing-lib-wrapper';
+import { renderWithRedux, patientlyWaitFor, fireEvent } from 'react-testing-lib-wrapper';
 import * as reactRedux from 'react-redux';
 import {
   nockInstance,
@@ -42,7 +42,7 @@ test('Can display errata-date filter rule and edit', async (done) => {
 
   await patientlyWaitFor(() => {
     expect(getAllByText('ANY')).toHaveLength(2);
-    expect(getByLabelText('save_filter_rule')).toHaveAttribute('aria-disabled', 'true');
+    expect(getByLabelText('save_filter_rule')).toBeDisabled();
   });
   fireEvent.change(getByLabelText('start_date_input'), { target: { value: '08/15/1990' } });
   fireEvent.change(getByLabelText('end_date_input'), { target: { value: '08/15/2020' } });
@@ -52,19 +52,15 @@ test('Can display errata-date filter rule and edit', async (done) => {
     expect(getByText('08/15/2020')).toBeInTheDocument();
   });
   // Can clear date with chip
-  await act(async () => {
-    getByLabelText('08/15/1990').click();
-  });
+  fireEvent.click(getByLabelText('Close 08/15/1990'));
   await patientlyWaitFor(() => {
     expect(getByText('ANY')).toBeInTheDocument();
     expect(queryByText('08/15/1990')).not.toBeInTheDocument();
     expect(getByText('08/15/2020')).toBeInTheDocument();
     // Enabled Edit rule button
-    expect(getByLabelText('save_filter_rule')).toHaveAttribute('aria-disabled', 'false');
+    expect(getByLabelText('save_filter_rule')).toBeEnabled();
   });
-  await act(async () => {
-    getByLabelText('save_filter_rule').click();
-  });
+  fireEvent.click(getByLabelText('save_filter_rule'));
 
   useSelectorMock.mockClear();
   assertNockRequest(ruleEditScope);

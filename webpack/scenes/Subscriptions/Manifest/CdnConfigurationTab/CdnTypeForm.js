@@ -9,7 +9,7 @@ import {
   FormGroup,
   FormSelect,
   FormSelectOption,
-  Text,
+  Content,
 } from '@patternfly/react-core';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { noop } from 'foremanReact/common/helpers';
@@ -20,7 +20,6 @@ import {
   selectOrgLoading,
   selectUpdatingCdnConfiguration,
 } from '../../../Organizations/OrganizationSelectors';
-import './CdnConfigurationForm.scss';
 
 const CdnTypeForm = ({ typeChangeInProgress, onUpdate, cdnConfiguration }) => {
   const defaultUrl = cdnConfiguration.default_url || DEFAULT_CDN_URL;
@@ -47,7 +46,7 @@ const CdnTypeForm = ({ typeChangeInProgress, onUpdate, cdnConfiguration }) => {
   return (
     <Form isHorizontal>
       <div id="update-hint-cdn" className="margin-top-16">
-        <Text ouiaId="update-hint-cdn-text">
+        <Content component="p" ouiaId="update-hint-cdn-text">
           <FormattedMessage
             id="cdn-configuration-type"
             defaultMessage={__('Red Hat content will be consumed from the {type}.')}
@@ -65,7 +64,7 @@ const CdnTypeForm = ({ typeChangeInProgress, onUpdate, cdnConfiguration }) => {
             }}
           />
           }
-        </Text>
+        </Content>
       </div>
       <FormGroup label={__('URL')} isRequired>
         <FormSelect

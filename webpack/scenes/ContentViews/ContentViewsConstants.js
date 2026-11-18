@@ -78,6 +78,9 @@ export const cvContainerManifestListsCompareKey = (versionOne, versionTwo, viewB
 export const ADDED = 'Added';
 export const NOT_ADDED = 'Not added';
 export const ALL_STATUSES = 'All';
+export const ALL_ADDED_NOT_ADDED = [ALL_STATUSES, ADDED, NOT_ADDED];
+
+export const CV_VERSION_COMPARE_VIEW_BY_OPTIONS = ['All', 'Different', 'Same'];
 
 export const REPOSITORY_TYPES = 'REPOSITORY_TYPES';
 export const FILTER_TYPES = ['rpm', 'package_group', 'erratum_date', 'erratum_id', 'docker', 'modulemd'];

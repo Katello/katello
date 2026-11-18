@@ -1,7 +1,7 @@
 import React, { useContext } from 'react';
 import { capitalize, upperCase } from 'lodash';
 import { translate as __ } from 'foremanReact/common/I18n';
-import { TextContent, TextList, TextListItem, TextListItemVariants, TextListVariants } from '@patternfly/react-core';
+import { Content, ContentVariants } from '@patternfly/react-core';
 import ACSCreateContext from '../ACSCreateContext';
 import WizardHeader from '../../../ContentViews/components/WizardHeader';
 import InactiveText from '../../../ContentViews/components/InactiveText';
@@ -27,121 +27,119 @@ const ACSReview = () => {
           </>
         }
       />
-      <TextContent>
-        <TextList component={TextListVariants.dl}>
-          <TextListItem component={TextListItemVariants.dt}>{__('Name')}</TextListItem>
-          <TextListItem component={TextListItemVariants.dd}>
-            {name}
-          </TextListItem>
-          <TextListItem component={TextListItemVariants.dt}>{__('Source type')}</TextListItem>
-          <TextListItem component={TextListItemVariants.dd}>
-            {acsType === 'rhui' ? upperCase(acsType) : capitalize(acsType)}
-          </TextListItem>
-          <TextListItem component={TextListItemVariants.dt}>{__('Description')}</TextListItem>
-          <TextListItem component={TextListItemVariants.dd}>
-            {description}
-          </TextListItem>
-          <TextListItem component={TextListItemVariants.dt}>{__('Content type')}</TextListItem>
-          <TextListItem component={TextListItemVariants.dd}>
-            {capitalize(contentType)}
-          </TextListItem>
-          <TextListItem component={TextListItemVariants.dt}>{__('Smart proxies')}</TextListItem>
-          <TextListItem component={TextListItemVariants.dd}>
-            {smartProxies.join(', ')}
-          </TextListItem>
-          <TextListItem component={TextListItemVariants.dt}>{__('Use HTTP Proxies')}</TextListItem>
-          <TextListItem component={TextListItemVariants.dd}>
-            {useHttpProxies ? __('Yes') : __('No')}
-          </TextListItem>
-          {(acsType === 'custom' || acsType === 'rhui') &&
-            <>
-              <TextListItem component={TextListItemVariants.dt}>
-                {__('Base URL')}
-              </TextListItem>
-              <TextListItem component={TextListItemVariants.dd}>
-                {url}
-              </TextListItem>
-              {(contentType !== 'deb') ? (
-                <>
-                  <TextListItem component={TextListItemVariants.dt}>{__('Subpaths')}</TextListItem>
-                  <TextListItem component={TextListItemVariants.dd}>
-                    {subpaths}
-                  </TextListItem>
-                </>
-              ) : (
-                <>
-                  <TextListItem component={TextListItemVariants.dt}>{__('Distributions')}</TextListItem>
-                  <TextListItem component={TextListItemVariants.dd}>
-                    {debReleases}
-                  </TextListItem>
-                  <TextListItem component={TextListItemVariants.dt}>{__('Components')}</TextListItem>
-                  <TextListItem component={TextListItemVariants.dd}>
-                    {debComponents}
-                  </TextListItem>
-                  <TextListItem component={TextListItemVariants.dt}>{__('Architectures')}</TextListItem>
-                  <TextListItem component={TextListItemVariants.dd}>
-                    {debArchitectures}
-                  </TextListItem>
-                </>
-              )}
-              <TextListItem component={TextListItemVariants.dt}>{__('Verify SSL')}</TextListItem>
-              <TextListItem component={TextListItemVariants.dd}>
-                {verifySSL ? __('Yes') : __('No')}
-              </TextListItem>
-              <TextListItem component={TextListItemVariants.dt}>{__('SSL CA certificate')}</TextListItem>
-              <TextListItem component={TextListItemVariants.dd}>
-                {caCertName}
-              </TextListItem>
-              {authentication === 'manual' && (
-                <>
-                  <TextListItem
-                    component={TextListItemVariants.dt}
-                  >{__('Authentication type')}
-                  </TextListItem>
-                  <TextListItem component={TextListItemVariants.dd}>
-                    {__('Manual')}
-                  </TextListItem>
-                  <TextListItem component={TextListItemVariants.dt}>{__('Username')}</TextListItem>
-                  <TextListItem component={TextListItemVariants.dd}>
-                    {username}
-                  </TextListItem>
-                  <TextListItem component={TextListItemVariants.dt}>{__('Password')}</TextListItem>
-                  <TextListItem component={TextListItemVariants.dd}>
-                    {password.length > 0 ? '••••••••' : <InactiveText text={__('N/A')} />}
-                  </TextListItem>
-                </>
-              )}
-              {authentication === 'content_credentials' && (
-                <>
-                  <TextListItem
-                    component={TextListItemVariants.dt}
-                  >{__('Authentication type')}
-                  </TextListItem>
-                  <TextListItem component={TextListItemVariants.dd}>
-                    {__('Content credential')}
-                  </TextListItem>
-                  <TextListItem component={TextListItemVariants.dt}>{__('SSL client certificate')}</TextListItem>
-                  <TextListItem component={TextListItemVariants.dd}>
-                    {sslCertName}
-                  </TextListItem>
-                  <TextListItem component={TextListItemVariants.dt}>{__('SSL client key')}</TextListItem>
-                  <TextListItem component={TextListItemVariants.dd}>
-                    {sslKeyName}
-                  </TextListItem>
-                </>
-              )}
-            </>
-            }
-          {acsType === 'simplified' &&
-            <>
-              <TextListItem component={TextListItemVariants.dt}>{__('Products')}</TextListItem>
-              <TextListItem component={TextListItemVariants.dd}>
-                {productNames.join(', ')}
-              </TextListItem>
-            </>
-            }
-        </TextList>
-      </TextContent>
+      <Content component={ContentVariants.dl}>
+        <Content component={ContentVariants.dt}>{__('Name')}</Content>
+        <Content component={ContentVariants.dd}>
+          {name}
+        </Content>
+        <Content component={ContentVariants.dt}>{__('Source type')}</Content>
+        <Content component={ContentVariants.dd}>
+          {acsType === 'rhui' ? upperCase(acsType) : capitalize(acsType)}
+        </Content>
+        <Content component={ContentVariants.dt}>{__('Description')}</Content>
+        <Content component={ContentVariants.dd}>
+          {description}
+        </Content>
+        <Content component={ContentVariants.dt}>{__('Content type')}</Content>
+        <Content component={ContentVariants.dd}>
+          {capitalize(contentType)}
+        </Content>
+        <Content component={ContentVariants.dt}>{__('Smart proxies')}</Content>
+        <Content component={ContentVariants.dd}>
+          {smartProxies.join(', ')}
+        </Content>
+        <Content component={ContentVariants.dt}>{__('Use HTTP Proxies')}</Content>
+        <Content component={ContentVariants.dd}>
+          {useHttpProxies ? __('Yes') : __('No')}
+        </Content>
+        {(acsType === 'custom' || acsType === 'rhui') &&
+          <>
+            <Content component={ContentVariants.dt}>
+              {__('Base URL')}
+            </Content>
+            <Content component={ContentVariants.dd}>
+              {url}
+            </Content>
+            {(contentType !== 'deb') ? (
+              <>
+                <Content component={ContentVariants.dt}>{__('Subpaths')}</Content>
+                <Content component={ContentVariants.dd}>
+                  {subpaths}
+                </Content>
+              </>
+            ) : (
+              <>
+                <Content component={ContentVariants.dt}>{__('Distributions')}</Content>
+                <Content component={ContentVariants.dd}>
+                  {debReleases}
+                </Content>
+                <Content component={ContentVariants.dt}>{__('Components')}</Content>
+                <Content component={ContentVariants.dd}>
+                  {debComponents}
+                </Content>
+                <Content component={ContentVariants.dt}>{__('Architectures')}</Content>
+                <Content component={ContentVariants.dd}>
+                  {debArchitectures}
+                </Content>
+              </>
+            )}
+            <Content component={ContentVariants.dt}>{__('Verify SSL')}</Content>
+            <Content component={ContentVariants.dd}>
+              {verifySSL ? __('Yes') : __('No')}
+            </Content>
+            <Content component={ContentVariants.dt}>{__('SSL CA certificate')}</Content>
+            <Content component={ContentVariants.dd}>
+              {caCertName}
+            </Content>
+            {authentication === 'manual' && (
+              <>
+                <Content
+                  component={ContentVariants.dt}
+                >{__('Authentication type')}
+                </Content>
+                <Content component={ContentVariants.dd}>
+                  {__('Manual')}
+                </Content>
+                <Content component={ContentVariants.dt}>{__('Username')}</Content>
+                <Content component={ContentVariants.dd}>
+                  {username}
+                </Content>
+                <Content component={ContentVariants.dt}>{__('Password')}</Content>
+                <Content component={ContentVariants.dd}>
+                  {password.length > 0 ? '••••••••' : <InactiveText text={__('N/A')} />}
+                </Content>
+              </>
+            )}
+            {authentication === 'content_credentials' && (
+              <>
+                <Content
+                  component={ContentVariants.dt}
+                >{__('Authentication type')}
+                </Content>
+                <Content component={ContentVariants.dd}>
+                  {__('Content credential')}
+                </Content>
+                <Content component={ContentVariants.dt}>{__('SSL client certificate')}</Content>
+                <Content component={ContentVariants.dd}>
+                  {sslCertName}
+                </Content>
+                <Content component={ContentVariants.dt}>{__('SSL client key')}</Content>
+                <Content component={ContentVariants.dd}>
+                  {sslKeyName}
+                </Content>
+              </>
+            )}
+          </>
+          }
+        {acsType === 'simplified' &&
+          <>
+            <Content component={ContentVariants.dt}>{__('Products')}</Content>
+            <Content component={ContentVariants.dd}>
+              {productNames.join(', ')}
+            </Content>
+          </>
+          }
+      </Content>
     </>
   );
 };

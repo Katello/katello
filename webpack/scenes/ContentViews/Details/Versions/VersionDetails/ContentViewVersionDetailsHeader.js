@@ -5,19 +5,17 @@ import {
   Button,
   Grid,
   GridItem,
-  TextContent,
-  Text,
-  TextVariants,
+  Content,
+  ContentVariants,
   Label,
   Flex,
   FlexItem,
-} from '@patternfly/react-core';
-import {
   Dropdown,
   DropdownItem,
-  KebabToggle,
-  DropdownPosition,
-} from '@patternfly/react-core/deprecated';
+  DropdownList,
+  MenuToggle,
+} from '@patternfly/react-core';
+import { EllipsisVIcon } from '@patternfly/react-icons';
 import { useHistory } from 'react-router-dom';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { hasPermission } from '../../../helpers';
@@ -100,22 +98,20 @@ const ContentViewVersionDetailsHeader = ({
   return (
     <Grid className="margin-0-24">
       <GridItem sm={6} >
-        <TextContent>
-          <Text ouiaId="cv-version" component={TextVariants.h2}>
-            {__('Version ')}{version}
-            {(latestVersionId === id &&
-                    (needsPublish === null || needsPublish || needsPublishLocal)) &&
-                    <NeedsPublishIcon
-                      composite={composite}
-                      determinate={needsPublish !== null || needsPublishLocal}
-                    />
-            }
-            {(filtersApplied) &&
-            <FiltersAppliedIcon />
-            }
-          </Text>
+        <Content ouiaId="cv-version" component={ContentVariants.h2}>
+          {__('Version ')}{version}
+          {(latestVersionId === id &&
+                  (needsPublish === null || needsPublish || needsPublishLocal)) &&
+                  <NeedsPublishIcon
+                    composite={composite}
+                    determinate={needsPublish !== null || needsPublishLocal}
+                  />
+          }
+          {(filtersApplied) &&
+          <FiltersAppliedIcon />
+          }
+        </Content>
 
-        </TextContent>
       </GridItem>
       <GridItem sm={6} style={{ display: 'flex' }}>
         <Button
@@ -128,19 +124,30 @@ const ContentViewVersionDetailsHeader = ({
           {__('Promote')}
         </Button>
         <Dropdown
-          isPlain
-          ouiaId="cv-version-header-actions-dropdown"
-          style={{ width: 'inherit' }}
-          position={DropdownPosition.right}
-          toggle={
-            <KebabToggle onToggle={(_event, val) => setDropdownOpen(val)} id="toggle-dropdown" />
-          }
+          containerOuiaId="cv-version-header-actions-dropdown"
+          popperProps={{ position: 'right' }}
           isOpen={dropdownOpen}
-          dropdownItems={dropDownItems}
-        />
+          onSelect={() => setDropdownOpen(false)}
+          onOpenChange={setDropdownOpen}
+          toggle={toggleRef => (
+            <MenuToggle
+              ref={toggleRef}
+              variant="plain"
+              id="toggle-dropdown"
+              aria-label="Actions"
+              onClick={() => setDropdownOpen(prev => !prev)}
+              isExpanded={dropdownOpen}
+              icon={<EllipsisVIcon />}
+            />
+          )}
+        >
+          <DropdownList>
+            {dropDownItems}
+          </DropdownList>
+        </Dropdown>
       </GridItem>
       <GridItem className="content-view-header-content" span={12}>
-        <TextContent>
+        <Content>
           <ActionableDetail
             key={description} // This fixes a render issue with the initial value
             textArea
@@ -151,7 +158,7 @@ const ContentViewVersionDetailsHeader = ({
             disabled={!hasPermission(permissions, 'edit_content_views')}
             value={description}
           />
-        </TextContent>
+        </Content>
         <Flex>
           {environments?.map(({ name, id: envId }) => (
             <FlexItem key={name}>

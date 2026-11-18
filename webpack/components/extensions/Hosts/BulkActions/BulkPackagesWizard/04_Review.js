@@ -4,20 +4,17 @@ import { FormattedMessage } from 'react-intl';
 import {
   TreeView,
   Button,
-  Text,
-  TextContent,
-  TextVariants,
+  Content,
+  ContentVariants,
   Flex,
   FlexItem,
-  useWizardContext, /* data-codemods */
-} from '@patternfly/react-core';
-import {
+  useWizardContext,
   Dropdown,
   DropdownItem,
-  DropdownToggle,
-} from '@patternfly/react-core/deprecated';
+  DropdownList,
+  MenuToggle,
+} from '@patternfly/react-core';
 
-import { CaretDownIcon } from '@patternfly/react-icons';
 import { BulkPackagesWizardContext, UPGRADE_ALL, INSTALL, REMOVE, UPGRADE } from './BulkPackagesWizard';
 
 export const dropdownOptions = [
@@ -113,20 +110,18 @@ export const BulkPackagesReview = () => {
 
   return (
     <>
-      <TextContent>
-        <Text ouiaId="mpw-step-3-header" component={TextVariants.h3}>
-          {__('Review')}
-        </Text>
-        <Text ouiaId="mpw-step-3-content" component={TextVariants.p}>
-          <FormattedMessage
-            id="bulkPackagesReviewContent"
-            defaultMessage={__('Review and then click {submitBtnText}.')}
-            values={{
-              submitBtnText: <strong>{finishButtonText}</strong>,
-            }}
-          />
-        </Text>
-      </TextContent>
+      <Content ouiaId="mpw-step-3-header" component={ContentVariants.h3}>
+        {__('Review')}
+      </Content>
+      <Content ouiaId="mpw-step-3-content" component={ContentVariants.p}>
+        <FormattedMessage
+          id="bulkPackagesReviewContent"
+          defaultMessage={__('Review and then click {submitBtnText}.')}
+          values={{
+            submitBtnText: <strong>{finishButtonText}</strong>,
+          }}
+        />
+      </Content>
       <div style={{ width: '70%', maxHeight: '50%', marginBottom: '2rem' }}>
         <TreeView
           data={treeViewData}
@@ -141,38 +136,41 @@ export const BulkPackagesReview = () => {
       </div>
       <Flex direction={{ default: 'row' }}>
         <FlexItem>
-          <TextContent>
-            <Text ouiaId="mpw-step-3-content" component={TextVariants.p}>
-              <FormattedMessage
-                id="bulkPackagesReviewContent"
-                defaultMessage={__('Selected packages will be {submitAction} on {hostCount} hosts')}
-                values={{
-                  submitAction: selectedAction === 'install' ? __('installed') : __('updated'),
-                  hostCount: currentSelectedHostsCount,
-                }}
-              />
-            </Text>
-          </TextContent>
+          <Content ouiaId="mpw-step-3-content" component={ContentVariants.p}>
+            <FormattedMessage
+              id="bulkPackagesReviewContent"
+              defaultMessage={__('Selected packages will be {submitAction} on {hostCount} hosts')}
+              values={{
+                submitAction: selectedAction === 'install' ? __('installed') : __('updated'),
+                hostCount: currentSelectedHostsCount,
+              }}
+            />
+          </Content>
         </FlexItem>
         <FlexItem>
           <Dropdown
-            ouiaId="bulk-packages-wizard-dropdown"
-            toggle={
-              <DropdownToggle
+            containerOuiaId="bulk-packages-wizard-dropdown"
+            onSelect={handleSelect}
+            popperProps={{ appendTo: 'inline' }}
+            isOpen={isDropdownOpen}
+            onOpenChange={setIsDropdownOpen}
+            toggle={toggleRef => (
+              <MenuToggle
+                ref={toggleRef}
                 id="toggle-bulk-packages-wizard-dropdown"
                 ouiaId="bulk-packages-wizard-dropdown-toggle"
-                onToggle={toggleDropdownOpen}
-                toggleIndicator={CaretDownIcon}
                 isDisabled={finishButtonLoading}
+                onClick={toggleDropdownOpen}
+                isExpanded={isDropdownOpen}
               >
                 {selectedRexOption}
-              </DropdownToggle>
-            }
-            onSelect={handleSelect}
-            isOpen={isDropdownOpen}
-            dropdownItems={dropdownItems}
-            menuAppendTo="parent"
-          />
+              </MenuToggle>
+            )}
+          >
+            <DropdownList>
+              {dropdownItems}
+            </DropdownList>
+          </Dropdown>
         </FlexItem>
       </Flex>
     </>

@@ -4,7 +4,16 @@ import PropTypes from 'prop-types';
 import useDeepCompareEffect from 'use-deep-compare-effect';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { STATUS } from 'foremanReact/constants';
-import { ActionGroup, Button, DualListSelector, Form, Modal, ModalVariant } from '@patternfly/react-core';
+import {
+  ActionGroup,
+  Button,
+  Form,
+} from '@patternfly/react-core';
+import {
+  Modal,
+  ModalVariant,
+  DualListSelector,
+} from '@patternfly/react-core/deprecated';
 import { editACS, getACSDetails, getProducts } from '../../ACSActions';
 import Loading from '../../../../components/Loading';
 import { selectProducts, selectProductsStatus } from '../../ACSSelectors';

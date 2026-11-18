@@ -183,8 +183,8 @@ test('shows File metadata above the content views tab', async () => {
   await patientlyWaitFor(() => {
     expect(getByText('images/100.iso')).toBeInTheDocument();
     expect(getByText('abc123')).toBeInTheDocument();
-    expect(getByText('abc123').closest('.pf-v5-c-content')).toBeNull();
-    expect(getByText('images/100.iso').closest('.pf-v5-c-content')).toBeNull();
+    expect(getByText('abc123').closest('.pf-v6-c-content')).toBeNull();
+    expect(getByText('images/100.iso').closest('.pf-v6-c-content')).toBeNull();
     expect(getByText('Content views')).toBeInTheDocument();
     expect(getByLabelText('content_breadcrumb_content')).toHaveTextContent('100.iso');
     expect(getByText('No content views contain this file')).toBeInTheDocument();

@@ -265,7 +265,7 @@ describe('AssignAKCVModal', () => {
 
     await patientlyWaitFor(() => {
       const saveButton = getAllByRole('button', { name: 'Save' })[0];
-      expect(saveButton).toHaveAttribute('aria-disabled', 'true');
+      expect(saveButton).toBeDisabled();
     });
   });
 
@@ -387,7 +387,7 @@ describe('AssignAKCVModal', () => {
     // Save should now be enabled - click it
     await patientlyWaitFor(() => {
       const saveButton = getAllByRole('button', { name: 'Save' })[0];
-      expect(saveButton).not.toHaveAttribute('aria-disabled', 'true');
+      expect(saveButton).toBeEnabled();
     });
 
     const saveButton = getAllByRole('button', { name: 'Save' })[0];

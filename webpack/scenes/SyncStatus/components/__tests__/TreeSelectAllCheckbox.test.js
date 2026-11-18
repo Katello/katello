@@ -69,9 +69,9 @@ describe('TreeSelectAllCheckbox', () => {
     const dropdownToggle = screen.getByRole('button', { name: 'Select' });
     fireEvent.click(dropdownToggle);
 
-    // Check that select all has aria-disabled
-    const selectAllOption = screen.getByText('Select all (10)');
-    expect(selectAllOption.closest('button')).toHaveAttribute('aria-disabled', 'true');
+    // Check that select all is disabled
+    const selectAllOption = screen.getByRole('menuitem', { name: 'Select all (10)' });
+    expect(selectAllOption).toBeDisabled();
   });
 
   it('disables select none when no items are selected', () => {
@@ -86,8 +86,8 @@ describe('TreeSelectAllCheckbox', () => {
     const dropdownToggle = screen.getByRole('button', { name: 'Select' });
     fireEvent.click(dropdownToggle);
 
-    // Check that select none has aria-disabled
-    const selectNoneOption = screen.getByText('Select none (0)');
-    expect(selectNoneOption.closest('button')).toHaveAttribute('aria-disabled', 'true');
+    // Check that select none is disabled
+    const selectNoneOption = screen.getByRole('menuitem', { name: 'Select none (0)' });
+    expect(selectNoneOption).toBeDisabled();
   });
 });

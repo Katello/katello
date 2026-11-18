@@ -1,16 +1,13 @@
 import React, { useState } from 'react';
 import {
-  Modal,
   Button,
-} from '@patternfly/react-core';
-import {
   Dropdown,
   DropdownItem,
-  DropdownToggle,
-  DropdownDirection,
-  DropdownToggleAction,
-} from '@patternfly/react-core/deprecated';
-import { CaretDownIcon, CaretUpIcon } from '@patternfly/react-icons';
+  DropdownList,
+  MenuToggle,
+  MenuToggleAction,
+} from '@patternfly/react-core';
+import { Modal } from '@patternfly/react-core/deprecated';
 import { useSelector } from 'react-redux';
 import { FormattedMessage } from 'react-intl';
 import { Thead, Th, Tbody, Tr, Td, TableVariant } from '@patternfly/react-table';
@@ -18,13 +15,12 @@ import { noop } from 'foremanReact/common/helpers';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { urlBuilder } from 'foremanReact/common/urlHelpers';
 import { selectAPIResponse } from 'foremanReact/redux/API/APISelectors';
-import { useBulkSelect } from 'foremanReact/components/PF4/TableIndexPage/Table/TableHooks';
+import { useBulkSelect } from 'foremanReact/components/PF/TableIndexPage/Table/TableHooks';
 import PropTypes from 'prop-types';
 import TableWrapper from '../../../../Table/TableWrapper';
 import { HOST_YUM_INSTALLABLE_PACKAGES_KEY } from './YumInstallablePackagesConstants';
 import { selectHostYumInstallablePackagesStatus } from './YumInstallablePackagesSelectors';
 import { getHostYumInstallablePackages } from './YumInstallablePackagesActions';
-import './PackageInstallModal.scss';
 import { katelloPackageInstallBySearchUrl, katelloPackageInstallUrl } from '../customizedRexUrlHelpers';
 import hostIdNotReady from '../../HostDetailsActions';
 
@@ -41,14 +37,14 @@ const InstallDropdown = ({
   };
 
   const dropdownItems = [
-    <DropdownItem key="install-rex" ouiaId="install-rex" component="button" onClick={installViaRex}>
+    <DropdownItem key="install-rex" ouiaId="install-rex" onClick={installViaRex}>
       {__('Install via remote execution')}
     </DropdownItem>,
     <DropdownItem
       key="install-customized-rex"
       ouiaId="install-customized-rex"
       component="a"
-      href={bulkCustomizedRexUrl}
+      to={bulkCustomizedRexUrl}
       onClick={onActionSelect}
     >
       {__('Install via customized remote execution')}
@@ -57,27 +53,32 @@ const InstallDropdown = ({
 
   return (
     <Dropdown
-      ouiaId="action-dropdown"
-      direction={DropdownDirection.up}
+      containerOuiaId="action-dropdown"
       onSelect={onActionSelect}
-      toggle={
-        <DropdownToggle
-          ouiaId="install-action-toggle"
-          isDisabled={isDisabled}
-          splitButtonItems={[
-            <DropdownToggleAction key="install" onClick={installViaRex}>
-              Install
-            </DropdownToggleAction>,
-          ]}
-          splitButtonVariant="action"
-          toggleVariant="primary"
-          toggleIndicator={isActionOpen ? CaretUpIcon : CaretDownIcon}
-          onToggle={onActionToggle}
-        />
-      }
+      popperProps={{ direction: 'up' }}
       isOpen={isActionOpen}
-      dropdownItems={dropdownItems}
-    />
+      onOpenChange={setIsActionOpen}
+      toggle={toggleRef => (
+        <MenuToggle
+          ref={toggleRef}
+          variant="primary"
+          ouiaId="install-action-toggle"
+          aria-label={__('Select')}
+          isDisabled={isDisabled}
+          onClick={onActionToggle}
+          isExpanded={isActionOpen}
+          splitButtonItems={[
+            <MenuToggleAction isDisabled={isDisabled} key="install" onClick={installViaRex}>
+              Install
+            </MenuToggleAction>,
+          ]}
+        />
+      )}
+    >
+      <DropdownList>
+        {dropdownItems}
+      </DropdownList>
+    </Dropdown>
   );
 };
 

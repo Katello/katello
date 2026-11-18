@@ -86,7 +86,7 @@ test('Save button is disabled when no CVE is added', async () => {
   await patientlyWaitFor(() => {
     const saveButton = getAllByRole('button', { name: 'Save' })[0];
     expect(saveButton).toBeInTheDocument();
-    expect(saveButton).toHaveAttribute('aria-disabled', 'true');
+    expect(saveButton).toBeDisabled();
   });
 
   assertNockRequest(environmentPathsScope, false);

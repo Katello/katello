@@ -2,13 +2,12 @@ import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import {
   EmptyState,
-  EmptyStateIcon,
   EmptyStateBody,
   EmptyStateVariant,
   Button,
   Flex,
   FlexItem,
-  Spinner, EmptyStateHeader, EmptyStateFooter,
+  Spinner, EmptyStateFooter,
 } from '@patternfly/react-core';
 import { WrenchIcon } from '@patternfly/react-icons';
 import { translate as __ } from 'foremanReact/common/I18n';
@@ -66,12 +65,12 @@ const TracesEnabler = ({ hostname, tracerAvailable, isDebHost }) => {
   } = useRexJobPolling(initialAction, successAction);
 
   return (
-    <EmptyState variant={EmptyStateVariant.sm}>
-      {pollingStarted ?
-        <Spinner /> :
-        <EmptyStateIcon icon={WrenchIcon} />
-      }
-      <EmptyStateHeader titleText={<>{pollingStarted ? enablingTitle : title}</>} headingLevel="h2" />
+    <EmptyState
+      headingLevel="h2"
+      titleText={pollingStarted ? enablingTitle : title}
+      icon={pollingStarted ? Spinner : WrenchIcon}
+      variant={EmptyStateVariant.sm}
+    >
       <EmptyStateBody>
         <Flex direction={{ default: 'column' }}>
           <FlexItem>{body}</FlexItem>

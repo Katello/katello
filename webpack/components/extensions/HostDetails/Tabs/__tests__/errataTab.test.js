@@ -174,21 +174,21 @@ test('Can display expanded errata details', async (done) => {
   await patientlyWaitFor(() => expect(getAllByText(firstErrata.severity)[0]).toBeInTheDocument());
   const firstExpansion = getAllByLabelText('Details')[0];
 
-  firstExpansion.click();
+  fireEvent.click(firstExpansion);
   expect(getAllByText('CVEs').length).toBeGreaterThan(0);
   // the errata details should now be visible
   expect(getByText(firstErrata.summary)).toBeVisible();
 
   const cveTreeItem = getAllByText('CVEs')[0];
   expect(cveTreeItem).toBeVisible();
-  cveTreeItem.click();
+  fireEvent.click(cveTreeItem);
   // the CVE should now be visible
   expect(getByText(firstErrata.cves[0].cve_id)).toBeInTheDocument();
-  cveTreeItem.click();
+  fireEvent.click(cveTreeItem);
   // the CVE should now have disappeared
   expect(queryByText(firstErrata.cves[0].cve_id)).not.toBeInTheDocument();
 
-  firstExpansion.click();
+  fireEvent.click(firstExpansion);
   // the errata details should now be gone
   expect(queryByText(firstErrata.summary)).not.toBeInTheDocument();
   // Assert request was made and completed, see helper function
@@ -219,7 +219,7 @@ test('Can select one errata', async (done) => {
   expect(queryByText('1 selected')).not.toBeInTheDocument();
 
   const firstCheckBox = getByLabelText('Select row 0');
-  firstCheckBox.click();
+  fireEvent.click(firstCheckBox);
 
   const selectAllCheckbox = getByLabelText('Select all');
   expect(selectAllCheckbox.checked).toEqual(false);
@@ -259,11 +259,11 @@ test('Can select all errata across pages through checkbox', async (done) => {
   await patientlyWaitFor(() => expect(getAllByText('Important')[0]).toBeInTheDocument());
 
   const selectAllCheckbox = getByLabelText('Select all');
-  selectAllCheckbox.click();
+  fireEvent.click(selectAllCheckbox);
   expect(queryByText(`${mockErrata.total} selected`)).toBeInTheDocument();
   expect(getByLabelText('Select row 0').checked).toEqual(true);
 
-  getAllByLabelText('Go to next page')[0].click();
+  fireEvent.click(getAllByLabelText('Go to next page')[0]);
   await patientlyWaitFor(() => expect(getAllByText('Important')[0]).toBeInTheDocument());
   expect(getByLabelText('Select row 0').checked).toEqual(true);
 
@@ -302,15 +302,15 @@ test('Can deselect all errata across pages through checkbox', async (done) => {
   await patientlyWaitFor(() => expect(getAllByText('Important')[0]).toBeInTheDocument());
 
   const selectAllCheckbox = getByLabelText('Select all');
-  selectAllCheckbox.click();
+  fireEvent.click(selectAllCheckbox);
   expect(queryByText(`${mockErrata.total} selected`)).toBeInTheDocument();
   expect(getByLabelText('Select row 0').checked).toEqual(true);
 
-  selectAllCheckbox.click();
+  fireEvent.click(selectAllCheckbox);
   expect(queryByText(`${mockErrata.total} selected`)).not.toBeInTheDocument();
   expect(getByLabelText('Select row 0').checked).toEqual(false);
 
-  getAllByLabelText('Go to next page')[0].click();
+  fireEvent.click(getAllByLabelText('Go to next page')[0]);
   await patientlyWaitFor(() => expect(getAllByText('Important')[0]).toBeInTheDocument());
   expect(getByLabelText('Select row 0').checked).toEqual(false);
 
@@ -347,14 +347,14 @@ test('Can select & deselect errata across pages', async (done) => {
   // Assert that the errata are now showing on the screen, but wait for them to appear.
   await patientlyWaitFor(() => expect(getAllByText('Important')[0]).toBeInTheDocument());
 
-  getByLabelText('Select row 0').click();
-  getByLabelText('Select row 1').click();
+  fireEvent.click(getByLabelText('Select row 0'));
+  fireEvent.click(getByLabelText('Select row 1'));
 
-  getAllByLabelText('Go to next page')[0].click();
+  fireEvent.click(getAllByLabelText('Go to next page')[0]);
   await patientlyWaitFor(() => expect(getAllByText('Important')[0]).toBeInTheDocument());
 
-  getByLabelText('Select row 0').click();
-  getByLabelText('Select row 1').click();
+  fireEvent.click(getByLabelText('Select row 0'));
+  fireEvent.click(getByLabelText('Select row 1'));
 
   expect(queryByText('4 selected')).toBeInTheDocument();
 
@@ -385,19 +385,19 @@ test('Can select & de-select all errata through selectDropDown', async (done) =>
   // Assert that the errata are now showing on the screen, but wait for them to appear.
   await patientlyWaitFor(() => expect(getAllByText('Important')[0]).toBeInTheDocument());
 
-  const selectDropDown = getByLabelText('Select');
-  selectDropDown.click();
+  const selectDropDown = getByLabelText('Select all options');
+  fireEvent.click(selectDropDown);
 
   const selectAll = getByText(`Select all (${mockErrata.total})`);
   expect(selectAll).toBeInTheDocument();
-  selectAll.click();
+  fireEvent.click(selectAll);
 
   expect(queryByText(`${mockErrata.total} selected`)).toBeInTheDocument();
   expect(getByLabelText('Select row 0').checked).toEqual(true);
 
-  selectDropDown.click();
-  const selectNone = getByText('Select none (0)');
-  selectNone.click();
+  fireEvent.click(selectDropDown);
+  const selectNone = await patientlyWaitFor(() => getByText('Select none (0)'));
+  fireEvent.click(selectNone);
 
   expect(queryByText(`${mockErrata.total} selected`)).not.toBeInTheDocument();
   expect(getByLabelText('Select row 0').checked).toEqual(false);
@@ -439,32 +439,32 @@ test('Can de-select items in select all mode across pages', async (done) => {
   await patientlyWaitFor(() => expect(getAllByText('Important')[0]).toBeInTheDocument());
 
   const selectAllCheckbox = getByLabelText('Select all');
-  selectAllCheckbox.click();
+  fireEvent.click(selectAllCheckbox);
   expect(queryByText(`${mockErrata.total} selected`)).toBeInTheDocument();
 
   expect(getByLabelText('Select row 0').checked).toEqual(true);
-  getByLabelText('Select row 0').click(); // de select
+  fireEvent.click(getByLabelText('Select row 0')); // de select
 
   expect(queryByText(`${mockErrata.total - 1} selected`)).toBeInTheDocument();
   expect(getByLabelText('Select row 0').checked).toEqual(false);
 
   // goto next page
-  getAllByLabelText('Go to next page')[0].click();
+  fireEvent.click(getAllByLabelText('Go to next page')[0]);
   await patientlyWaitFor(() => expect(getAllByText('Important')[0]).toBeInTheDocument());
 
   expect(getByLabelText('Select row 0').checked).toEqual(true);
-  getByLabelText('Select row 0').click(); // de select
+  fireEvent.click(getByLabelText('Select row 0')); // de select
 
   expect(queryByText(`${mockErrata.total - 2} selected`)).toBeInTheDocument();
   expect(getByLabelText('Select row 0').checked).toEqual(false);
 
   // goto previous page
-  getAllByLabelText('Go to previous page')[0].click();
+  fireEvent.click(getAllByLabelText('Go to previous page')[0]);
   await patientlyWaitFor(() => expect(getAllByText('Important')[0]).toBeInTheDocument());
 
   expect(getByLabelText('Select row 0').checked).toEqual(false);
   expect(getByLabelText('Select row 1').checked).toEqual(true);
-  getByLabelText('Select row 1').click(); // de select
+  fireEvent.click(getByLabelText('Select row 1')); // de select
 
   expect(queryByText(`${mockErrata.total - 3} selected`)).toBeInTheDocument();
   expect(getByLabelText('Select row 1').checked).toEqual(false);
@@ -498,12 +498,12 @@ test('Can select page and select only items on the page', async (done) => {
   // Assert that the errata are now showing on the screen, but wait for them to appear.
   await patientlyWaitFor(() => expect(getAllByText('Important')[0]).toBeInTheDocument());
 
-  const selectDropDown = getByLabelText('Select');
-  selectDropDown.click();
+  const selectDropDown = getByLabelText('Select all options');
+  fireEvent.click(selectDropDown);
 
   const selectPage = getByText('Select page (20)');
   expect(selectPage).toBeInTheDocument();
-  selectPage.click();
+  fireEvent.click(selectPage);
 
   expect(queryByText('20 selected')).toBeInTheDocument();
   expect(getByLabelText('Select row 0').checked).toEqual(true);
@@ -524,7 +524,7 @@ test('Select all is disabled if all rows are selected', async (done) => {
     .reply(200, mockErrata);
 
   const {
-    getByText,
+    getByRole,
     queryByText,
     getAllByText,
     getByLabelText,
@@ -533,35 +533,39 @@ test('Select all is disabled if all rows are selected', async (done) => {
   // Assert that the errata are now showing on the screen, but wait for them to appear.
   await patientlyWaitFor(() => expect(getAllByText('Important')[0]).toBeInTheDocument());
 
-  const selectDropDown = getByLabelText('Select');
-  selectDropDown.click();
+  const selectDropDown = getByLabelText('Select all options');
+  fireEvent.click(selectDropDown);
 
-  const selectAll = getByText(`Select all (${mockErrata.total})`);
+  const selectAllName = `Select all (${mockErrata.total})`;
+  const selectAll = getByRole('menuitem', { name: selectAllName });
   expect(selectAll).toBeInTheDocument();
-  expect(selectAll).toHaveAttribute('aria-disabled', 'false');
-  selectAll.click();
+  expect(selectAll).toBeEnabled();
+  fireEvent.click(selectAll);
 
   expect(queryByText(`${mockErrata.total} selected`)).toBeInTheDocument();
 
   // click the dropdown again and  make sure select all is disabled
-  selectDropDown.click();
-  expect(getByText(`Select all (${mockErrata.total})`)).toHaveAttribute('aria-disabled', 'true');
-  expect(getByText('Select page (20)')).toHaveAttribute('aria-disabled', 'true');
-  expect(getByText('Select none (0)')).toHaveAttribute('aria-disabled', 'false');
+  fireEvent.click(selectDropDown);
+  await patientlyWaitFor(() => expect(getByRole('menuitem', { name: selectAllName })).toBeInTheDocument());
+  expect(getByRole('menuitem', { name: selectAllName })).toBeDisabled();
+  expect(getByRole('menuitem', { name: 'Select page (20)' })).toBeDisabled();
+  expect(getByRole('menuitem', { name: 'Select none (0)' })).toBeEnabled();
 
   // Select none
-  getByText('Select none (0)').click();
-  selectDropDown.click();
-  expect(getByText(`Select all (${mockErrata.total})`)).toHaveAttribute('aria-disabled', 'false');
-  expect(getByText('Select page (20)')).toHaveAttribute('aria-disabled', 'false');
-  expect(getByText('Select none (0)')).toHaveAttribute('aria-disabled', 'true');
+  fireEvent.click(getByRole('menuitem', { name: 'Select none (0)' }));
+  fireEvent.click(selectDropDown);
+  await patientlyWaitFor(() => expect(getByRole('menuitem', { name: selectAllName })).toBeInTheDocument());
+  expect(getByRole('menuitem', { name: selectAllName })).toBeEnabled();
+  expect(getByRole('menuitem', { name: 'Select page (20)' })).toBeEnabled();
+  expect(getByRole('menuitem', { name: 'Select none (0)' })).toBeDisabled();
 
   // Select page
-  getByText('Select page (20)').click();
-  selectDropDown.click();
-  expect(getByText(`Select all (${mockErrata.total})`)).toHaveAttribute('aria-disabled', 'false');
-  expect(getByText('Select page (20)')).toHaveAttribute('aria-disabled', 'true');
-  expect(getByText('Select none (0)')).toHaveAttribute('aria-disabled', 'false');
+  fireEvent.click(getByRole('menuitem', { name: 'Select page (20)' }));
+  fireEvent.click(selectDropDown);
+  await patientlyWaitFor(() => expect(getByRole('menuitem', { name: selectAllName })).toBeInTheDocument());
+  expect(getByRole('menuitem', { name: selectAllName })).toBeEnabled();
+  expect(getByRole('menuitem', { name: 'Select page (20)' })).toBeDisabled();
+  expect(getByRole('menuitem', { name: 'Select none (0)' })).toBeEnabled();
 
   assertNockRequest(autocompleteScope);
   assertNockRequest(scope);
@@ -665,11 +669,11 @@ test('Can select only installable errata across pages through checkbox', async (
   await patientlyWaitFor(() => expect(getAllByText('Important')[0]).toBeInTheDocument());
 
   const selectAllCheckbox = getByLabelText('Select all');
-  selectAllCheckbox.click();
+  fireEvent.click(selectAllCheckbox);
   expect(queryByText(`${mockErrata.selectable} selected`)).toBeInTheDocument();
   expect(queryByText(`${mockErrata.total} selected`)).not.toBeInTheDocument();
   expect(getByLabelText('Select row 0')).toBeDisabled();
-  getAllByLabelText('Go to next page')[0].click();
+  fireEvent.click(getAllByLabelText('Go to next page')[0]);
   await patientlyWaitFor(() => expect(getAllByText('Important')[0]).toBeInTheDocument());
   expect(getByLabelText('Select row 0').checked).toEqual(true);
 
@@ -774,7 +778,7 @@ test('Can filter by severity', async (done) => {
   await patientlyWaitFor(() => expect(getAllByText('Important')[0]).toBeInTheDocument());
   // the Bugfix text in the table is just a text node, while the dropdown is a button
   expect(getByText('Moderate', { ignore: ['button', 'title'] })).toBeInTheDocument();
-  expect(getByText('Important', { ignore: ['.pf-v5-c-select__toggle-text', 'title'] })).toBeInTheDocument();
+  expect(getByText('Important', { ignore: ['.pf-v6-c-menu-toggle__text', 'title'] })).toBeInTheDocument();
   expect(getByText('Critical', { ignore: ['button', 'title'] })).toBeInTheDocument();
   const severityContainer = queryByLabelText('select Severity container', { ignore: 'th' });
   const severityDropdown = within(severityContainer).queryByText('Severity');
@@ -783,11 +787,11 @@ test('Can filter by severity', async (done) => {
   const important = getByRole('option', { name: 'select Important' });
   fireEvent.click(important);
   await patientlyWaitFor(() => {
-    expect(queryByText('Moderate', { ignore: ['.pf-v5-c-select__toggle-text'] })).not.toBeInTheDocument();
-    expect(queryByText('Critical', { ignore: ['.pf-v5-c-select__toggle-text'] })).not.toBeInTheDocument();
+    expect(queryByText('Moderate', { ignore: ['.pf-v6-c-menu-toggle__text'] })).not.toBeInTheDocument();
+    expect(queryByText('Critical', { ignore: ['.pf-v6-c-menu-toggle__text'] })).not.toBeInTheDocument();
   });
   await patientlyWaitFor(() => {
-    expect(getByText('Important', { ignore: ['.pf-v5-c-select__toggle-text', 'title'] })).toBeInTheDocument();
+    expect(getByText('Important', { ignore: ['.pf-v6-c-menu-toggle__text', 'title'] })).toBeInTheDocument();
   });
 
 
@@ -824,15 +828,15 @@ test('Can bulk apply via remote execution', async (done) => {
   // Assert that the errata are now showing on the screen, but wait for them to appear.
   await patientlyWaitFor(() => expect(getAllByText('Important')[0]).toBeInTheDocument());
 
-  getByLabelText('Select row 0').click();
-  getByLabelText('Select row 1').click();
+  fireEvent.click(getByLabelText('Select row 0'));
+  fireEvent.click(getByLabelText('Select row 1'));
 
   const actionMenu = getByLabelText('expand_errata_toggle');
-  actionMenu.click();
+  fireEvent.click(actionMenu);
   const viaRexAction = queryByText('Apply via remote execution');
   expect(viaRexAction).toBeInTheDocument();
   await act(async () => {
-    viaRexAction.click();
+    fireEvent.click(viaRexAction);
   });
 
   assertNockRequest(autocompleteScope);
@@ -866,16 +870,16 @@ test('Can select all, exclude and bulk apply via remote execution', async (done)
   // Assert that the errata are now showing on the screen, but wait for them to appear.
   await patientlyWaitFor(() => expect(getAllByText('Important')[0]).toBeInTheDocument());
   const selectAllCheckbox = getByLabelText('Select all');
-  selectAllCheckbox.click();
+  fireEvent.click(selectAllCheckbox);
 
-  getByLabelText('Select row 0').click(); // de select
+  fireEvent.click(getByLabelText('Select row 0')); // de select
 
   const actionMenu = getByLabelText('expand_errata_toggle');
-  actionMenu.click();
+  fireEvent.click(actionMenu);
   const viaRexAction = queryByText('Apply via remote execution');
   expect(viaRexAction).toBeInTheDocument();
   await act(async () => {
-    viaRexAction.click();
+    fireEvent.click(viaRexAction);
   });
 
   assertNockRequest(autocompleteScope);
@@ -893,20 +897,20 @@ test('Can apply errata in bulk via customized remote execution', async (done) =>
     .query(defaultQuery)
     .reply(200, mockErrata);
 
-  const { getAllByText, getByLabelText, queryByText } = renderWithRedux(
+  const { getAllByText, getByLabelText, getByText } = renderWithRedux(
     <ErrataTab />,
     renderOptions(cfWithErrataTotal(mockErrata.total)),
   );
 
   await patientlyWaitFor(() => expect(getAllByText('Important')[0]).toBeInTheDocument());
 
-  getByLabelText('Select row 0').click();
-  getByLabelText('Select row 1').click();
+  fireEvent.click(getByLabelText('Select row 0'));
+  fireEvent.click(getByLabelText('Select row 1'));
   const errata = `${results[0].errata_id},${results[1].errata_id}`;
   const feature = REX_FEATURES.KATELLO_HOST_ERRATA_INSTALL_BY_SEARCH;
   const actionMenu = getByLabelText('expand_errata_toggle');
-  actionMenu.click();
-  const viaRexAction = queryByText('Apply via customized remote execution');
+  fireEvent.click(actionMenu);
+  const viaRexAction = getByText('Apply via customized remote execution').closest('a');
   expect(viaRexAction).toBeInTheDocument();
   expect(viaRexAction).toHaveAttribute(
     'href',
@@ -914,7 +918,7 @@ test('Can apply errata in bulk via customized remote execution', async (done) =>
   );
 
   await act(async () => {
-    viaRexAction.click();
+    fireEvent.click(viaRexAction);
   });
   assertNockRequest(autocompleteScope);
   assertNockRequest(scope);
@@ -945,7 +949,7 @@ test('Can apply a single erratum to the host via remote execution', async (done)
   const erratumActionMenu = within(getByLabelText('Select row 0').closest('tr')).getByLabelText('Kebab toggle');
   expect(erratumActionMenu).toHaveAttribute('aria-label', 'Kebab toggle');
   await act(async () => {
-    erratumActionMenu.click();
+    fireEvent.click(erratumActionMenu);
   });
 
   let viaRexAction;
@@ -954,7 +958,7 @@ test('Can apply a single erratum to the host via remote execution', async (done)
     expect(viaRexAction).toBeInTheDocument();
   });
   await act(async () => {
-    viaRexAction.click();
+    fireEvent.click(viaRexAction);
   });
 
   assertNockRequest(autocompleteScope);
@@ -982,7 +986,7 @@ test('Can apply a single erratum to the host via customized remote execution', a
   const erratumActionMenu = within(getByLabelText('Select row 0').closest('tr')).getByLabelText('Kebab toggle');
   expect(erratumActionMenu).toHaveAttribute('aria-label', 'Kebab toggle');
   await act(async () => {
-    erratumActionMenu.click();
+    fireEvent.click(erratumActionMenu);
   });
   let viaRexAction;
   await patientlyWaitFor(() => {
@@ -990,7 +994,7 @@ test('Can apply a single erratum to the host via customized remote execution', a
     expect(viaRexAction).toBeInTheDocument();
   });
   await act(async () => {
-    viaRexAction.click();
+    fireEvent.click(viaRexAction);
   });
   expect(viaRexAction).toHaveAttribute(
     'href',

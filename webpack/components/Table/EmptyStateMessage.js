@@ -2,26 +2,30 @@ import React from 'react';
 import {
   EmptyState,
   EmptyStateBody,
-  EmptyStateIcon,
   EmptyStateVariant,
   Bullseye,
-  Button, EmptyStateActions, EmptyStateHeader, EmptyStateFooter,
+  Button, EmptyStateActions, EmptyStateFooter,
 } from '@patternfly/react-core';
 import PropTypes from 'prop-types';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { CubeIcon, ExclamationCircleIcon, SearchIcon, CheckCircleIcon, PlusCircleIcon } from '@patternfly/react-icons';
-import { global_danger_color_200 as dangerColor, global_success_color_100 as successColor } from '@patternfly/react-tokens';
 import { useDispatch, useSelector } from 'react-redux';
 import { selectSearchBarClearSearch } from '../extensions/SearchBar/SearchBarSelectors';
 
-const KatelloEmptyStateIcon = ({
+const katelloEmptyStateIcon = ({
   error, search, customIcon, happyIcon,
 }) => {
-  if (error) return <EmptyStateIcon icon={ExclamationCircleIcon} color={dangerColor.value} />;
-  if (search) return <EmptyStateIcon icon={SearchIcon} />;
-  if (happyIcon) return <EmptyStateIcon icon={CheckCircleIcon} color={successColor.value} />;
-  if (customIcon) return <EmptyStateIcon icon={customIcon} />;
-  return <EmptyStateIcon icon={CubeIcon} />;
+  if (error) return ExclamationCircleIcon;
+  if (search) return SearchIcon;
+  if (happyIcon) return CheckCircleIcon;
+  if (customIcon) return customIcon;
+  return CubeIcon;
+};
+
+const katelloEmptyStateStatus = ({ error, happyIcon }) => {
+  if (error) return 'danger';
+  if (happyIcon) return 'success';
+  return undefined;
 };
 
 const EmptyStateMessage = ({
@@ -68,22 +72,24 @@ const EmptyStateMessage = ({
   };
 
   const actionButton = primaryActionButton ?? (
-    <Button ouiaId="empty-state-primary-action-button">
-      <a href={primaryActionLink} style={{ color: 'white', textDecoration: 'none' }}>{primaryActionTitle}</a>
+    <Button ouiaId="empty-state-primary-action-button" component="a" href={primaryActionLink}>
+      {primaryActionTitle}
     </Button>
   );
   return (
     <Bullseye>
       <EmptyState
+        headingLevel={headingLevel || 'h2'}
+        titleText={emptyStateTitle}
+        icon={katelloEmptyStateIcon({
+          error: !!error,
+          search: search && !showPrimaryAction,
+          customIcon: PlusCircleIcon,
+          happyIcon: happy,
+        })}
+        status={katelloEmptyStateStatus({ error: !!error, happyIcon: happy })}
         variant={happy ? EmptyStateVariant.xl : EmptyStateVariant.sm}
       >
-        <KatelloEmptyStateIcon
-          error={!!error}
-          search={search && !showPrimaryAction}
-          customIcon={PlusCircleIcon}
-          happyIcon={happy}
-        />
-        <EmptyStateHeader titleText={<>{emptyStateTitle}</>} headingLevel={headingLevel || 'h2'} />
         <EmptyStateBody>
           {emptyStateBody}
         </EmptyStateBody>
@@ -115,20 +121,6 @@ const EmptyStateMessage = ({
   );
 };
 
-
-KatelloEmptyStateIcon.propTypes = {
-  error: PropTypes.bool,
-  search: PropTypes.bool,
-  customIcon: PropTypes.elementType,
-  happyIcon: PropTypes.bool,
-};
-
-KatelloEmptyStateIcon.defaultProps = {
-  error: false,
-  search: false,
-  customIcon: undefined,
-  happyIcon: undefined,
-};
 
 EmptyStateMessage.propTypes = {
   title: PropTypes.string,

@@ -127,10 +127,10 @@ test('Can enable and disable add filter button', async (done) => {
     expect(getByText(cvFilterName)).toBeInTheDocument();
     expect(getByLabelText('Select all rows')).toBeInTheDocument();
   });
-  expect(getByLabelText('add_filter_rule')).toHaveAttribute('aria-disabled', 'true');
-  getByLabelText('Select all rows').click();
+  expect(getByLabelText('add_filter_rule')).toBeDisabled();
+  fireEvent.click(getByLabelText('Select all rows'));
   await patientlyWaitFor(() => {
-    expect(getByLabelText('add_filter_rule')).toHaveAttribute('aria-disabled', 'false');
+    expect(getByLabelText('add_filter_rule')).toBeEnabled();
   });
 
   assertNockRequest(autocompleteScope);

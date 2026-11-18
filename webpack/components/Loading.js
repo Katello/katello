@@ -4,10 +4,8 @@ import {
   Bullseye,
   Title,
   EmptyState,
-  EmptyStateIcon,
   Spinner,
   Skeleton,
-  EmptyStateHeader,
   EmptyStateFooter,
 } from '@patternfly/react-core';
 import { translate as __ } from 'foremanReact/common/I18n';
@@ -20,8 +18,7 @@ const Loading = ({
   }
   return (
     <Bullseye>
-      <EmptyState>
-        <EmptyStateHeader icon={<EmptyStateIcon size={size} icon={Spinner} />} />
+      <EmptyState icon={Spinner} >
         <EmptyStateFooter>
           {showText && (
             <Title size={size} headingLevel="h4" ouiaId="loading-title">

@@ -1,7 +1,6 @@
 import nock from 'nock';
 import { act } from '@testing-library/react';
 import * as Services from './services/api';
-// import checkForOuiaIds from './ouia_id_check';
 
 // React 18 does not flush updates from a raw DOM click before the next assertion.
 // @testing-library/react fireEvent already wraps dispatch in act(); mirror that for .click().

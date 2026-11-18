@@ -1,7 +1,4 @@
-import React, {
-  useContext,
-  useState,
-} from 'react';
+import React, { useContext } from 'react';
 
 import { translate as __ } from 'foremanReact/common/I18n';
 import { first } from 'lodash';
@@ -18,10 +15,6 @@ import {
   Popover,
   PopoverPosition,
 } from '@patternfly/react-core';
-import {
-  SelectDirection,
-  SelectOption,
-} from '@patternfly/react-core/deprecated';
 import { OutlinedQuestionCircleIcon } from '@patternfly/react-icons';
 
 import EnvironmentPaths
@@ -57,7 +50,6 @@ export default () => {
   const { results = [] } = useSelector(selectContentViews);
   const { content_view: { name: cvName, id: cvId } } = first(versions);
   const contentViewsInEnvStatus = useSelector(selectContentViewStatus);
-  const [toggleCVSelect, setToggleCVSelect] = useState(false);
 
   const numberOfHosts = getNumberOfHosts(versions);
   const numberOfAKs = getNumberOfActivationKeys(versions);
@@ -85,13 +77,7 @@ export default () => {
   };
 
   const selectOptions = results.filter(({ id }) => contentViewEligible(id))
-    .map(({ id, name }) => (
-      <SelectOption
-        key={id}
-        value={id}
-      >
-        {name}
-      </SelectOption>));
+    .map(({ id, name }) => ({ value: id, content: name }));
 
   const placeholderText = getCVPlaceholderText({
     contentSourceId: null,
@@ -123,7 +109,6 @@ export default () => {
     if (numberOfAKs) {
       setSelectedCVForAK(selection);
     }
-    setToggleCVSelect(false);
   };
 
   const disableCVSelect = shouldDisableCVSelect({
@@ -177,9 +162,7 @@ export default () => {
                   </>
                 }
               >
-                <Button ouiaId="reassign-hosts-info" style={{ padding: '8px' }} variant="plain" aria-label="popoverButton">
-                  <OutlinedQuestionCircleIcon />
-                </Button>
+                <Button icon={<OutlinedQuestionCircleIcon />} ouiaId="reassign-hosts-info" style={{ padding: '8px' }} variant="plain" aria-label="popoverButton" />
               </Popover>
             </>
           </>
@@ -205,20 +188,16 @@ export default () => {
         multiSelect={false}
       />
       <ContentViewSelect
-        selections={selectedCVForHosts}
+        selectOptions={selectOptions}
+        selected={selectedCVForHosts}
         onSelect={onSelect}
         onClear={onClear}
         isDisabled={disableCVSelect}
         placeholderText={placeholderText}
-        isOpen={toggleCVSelect}
-        onToggle={setToggleCVSelect}
-        menuAppendTo={() => document.body}
-        direction={SelectDirection.up}
-        maxHeight={300}
-        width={350}
-      >
-        {selectOptions}
-      </ContentViewSelect>
+        popperProps={{ appendTo: () => document.body, direction: 'up' }}
+        maxMenuHeight="300px"
+        toggleWidth="350px"
+      />
     </>
   );
 };

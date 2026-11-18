@@ -80,10 +80,10 @@ test('Can enable and disable add filter button', async (done) => {
     expect(getByText(cvFilterName)).toBeInTheDocument();
     expect(getByLabelText('Select all rows')).toBeInTheDocument();
   });
-  expect(getByLabelText('add_filter_rule')).toHaveAttribute('aria-disabled', 'true');
+  expect(getByLabelText('add_filter_rule')).toBeDisabled();
   getByLabelText('Select all rows').click();
   await patientlyWaitFor(() => {
-    expect(getByLabelText('add_filter_rule')).toHaveAttribute('aria-disabled', 'false');
+    expect(getByLabelText('add_filter_rule')).toBeEnabled();
   });
 
   assertNockRequest(autocompleteScope);
@@ -470,13 +470,13 @@ test('Can show affected repository tab on dropdown selection and add repos', asy
   await patientlyWaitFor(() => {
     expect(getByText(repoName)).toBeInTheDocument();
   });
-  expect(getByLabelText('add_repositories')).toHaveAttribute('aria-disabled', 'true');
+  expect(getByLabelText('add_repositories')).toBeDisabled();
   expect(getAllByLabelText('Select all rows')[1]).toBeInTheDocument();
   fireEvent.click(getAllByLabelText('Select all rows')[1]);
-  expect(getByLabelText('add_repositories')).toHaveAttribute('aria-disabled', 'false');
+  expect(getByLabelText('add_repositories')).toBeEnabled();
   fireEvent.click(getByLabelText('add_repositories'));
   await patientlyWaitFor(() => {
-    expect(getByLabelText('add_repositories')).toHaveAttribute('aria-disabled', 'true');
+    expect(getByLabelText('add_repositories')).toBeDisabled();
   });
   assertNockRequest(cvFilterScope);
   assertNockRequest(cvFiltersScope);
@@ -563,12 +563,12 @@ test('Can show affected repository tab and remove affected repos', async (done) 
   await patientlyWaitFor(() => {
     expect(getByText(repoName)).toBeInTheDocument();
   });
-  expect(getByLabelText('add_repositories')).toHaveAttribute('aria-disabled', 'true');
+  expect(getByLabelText('add_repositories')).toBeDisabled();
   expect(getAllByLabelText('Select all rows')[1]).toBeInTheDocument();
   fireEvent.click(getAllByLabelText('Select all rows')[1]);
   expect(getAllByLabelText('bulk_actions')[1]).toHaveAttribute('aria-expanded', 'false');
   fireEvent.click(getAllByLabelText('bulk_actions')[1]);
-  expect(getByLabelText('bulk_remove')).toHaveAttribute('aria-disabled', 'false');
+  expect(getByLabelText('bulk_remove')).toBeEnabled();
   fireEvent.click(getByLabelText('bulk_remove'));
 
   assertNockRequest(autocompleteScope);

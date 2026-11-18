@@ -1,6 +1,5 @@
 import React from 'react';
 import { renderWithRedux, patientlyWaitFor, fireEvent, act } from 'react-testing-lib-wrapper';
-import * as hooks from 'foremanReact/components/PF4/TableIndexPage/Table/TableHooks';
 import { nockInstance, assertNockRequest, mockForemanAutocomplete } from '../../../../../test-utils/nockWrapper';
 import { foremanApi } from '../../../../../services/api';
 import { HOST_DEBS_KEY, PACKAGES_SEARCH_QUERY, SELECTED_UPDATE_VERSIONS } from '../DebsTab/HostDebsConstants';
@@ -296,7 +295,6 @@ test('Can bulk upgrade via remote execution', async (done) => {
     .reply(201);
 
   const {
-    getAllByRole,
     getAllByText,
     getByRole,
     getByLabelText,
@@ -309,7 +307,7 @@ test('Can bulk upgrade via remote execution', async (done) => {
   getByRole('checkbox', { name: 'Select row 1' }).click();
   expect(getByLabelText('Select row 1').checked).toEqual(true);
 
-  const upgradeDropdown = getAllByRole('button', { name: 'Select' })[1];
+  const upgradeDropdown = getByRole('button', { name: 'Select' });
   fireEvent.click(upgradeDropdown);
 
   const rexAction = getByLabelText('bulk_upgrade_rex');
@@ -333,7 +331,6 @@ test('Can bulk upgrade via customized remote execution', async (done) => {
     .reply(200, mockDebsData);
 
   const {
-    getAllByRole,
     getAllByText,
     getByRole,
     getByLabelText,
@@ -351,7 +348,7 @@ test('Can bulk upgrade via customized remote execution', async (done) => {
   getByRole('checkbox', { name: 'Select row 1' }).click();
   expect(getByLabelText('Select row 1').checked).toEqual(true);
 
-  const upgradeDropdown = getAllByRole('button', { name: 'Select' })[1];
+  const upgradeDropdown = getByRole('button', { name: 'Select' });
   fireEvent.click(upgradeDropdown);
   expect(upgradeDropdown).not.toHaveAttribute('disabled');
 
@@ -373,7 +370,6 @@ test('Upgrade is disabled when there are non-upgradable packages selected', asyn
     .reply(200, mockDebsData);
 
   const {
-    getAllByRole,
     getAllByText,
     getByLabelText,
     getByRole,
@@ -387,7 +383,7 @@ test('Upgrade is disabled when there are non-upgradable packages selected', asyn
   getByRole('checkbox', { name: 'Select row 2' }).click();
   expect(getByLabelText('Select row 2').checked).toEqual(true);
 
-  const upgradeDropdown = getAllByRole('button', { name: 'Select' })[1];
+  const upgradeDropdown = getByRole('button', { name: 'Select' });
   expect(upgradeDropdown).toHaveAttribute('disabled');
 
   assertNockRequest(autocompleteScope);
@@ -413,9 +409,8 @@ test('Remove is disabled when in select all mode', async (done) => {
   fireEvent.click(selectAllCheckbox);
   getByRole('button', { name: 'bulk_actions' }).click();
 
-  const removeButton = getByRole('menuitem', { name: 'bulk_remove' });
-  await patientlyWaitFor(() => expect(removeButton).toBeInTheDocument());
-  expect(removeButton).toHaveAttribute('aria-disabled', 'true');
+  await patientlyWaitFor(() => expect(getByRole('menuitem', { name: 'bulk_remove' })).toBeInTheDocument());
+  expect(getByRole('menuitem', { name: 'bulk_remove' })).toBeDisabled();
 
   assertNockRequest(autocompleteScope);
   assertNockRequest(scope);
@@ -430,11 +425,10 @@ test('Sets initial search query from url params', async (done) => {
     .query({ ...defaultQuery, search: `name=${firstDeb.name}` })
     .reply(200, { ...mockDebsData, results: [firstDeb] });
 
-  jest.spyOn(hooks, 'useUrlParams').mockImplementation(() => ({
-    searchParam: `name=${firstDeb.name}`,
-  }));
-
-  const { getAllByText, queryByText } = renderWithRedux(<DebsTab />, renderOptions());
+  const { getAllByText, queryByText } = renderWithRedux(<DebsTab />, {
+    ...renderOptions(),
+    routerParams: { initialEntries: [`/?search=${encodeURIComponent(`name=${firstDeb.name}`)}`] },
+  });
 
   await patientlyWaitFor(() => expect(getAllByText(firstDeb.name)[0]).toBeInTheDocument());
   expect(queryByText(secondDeb.name)).not.toBeInTheDocument();

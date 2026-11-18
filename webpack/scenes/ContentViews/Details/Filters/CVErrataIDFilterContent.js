@@ -1,10 +1,12 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import useDeepCompareEffect from 'use-deep-compare-effect';
 import PropTypes from 'prop-types';
 import { shallowEqual, useSelector, useDispatch } from 'react-redux';
 import { capitalize, omit, isEqual } from 'lodash';
 import { TableVariant } from '@patternfly/react-table';
 import {
+  Label,
+  LabelGroup,
   Tabs,
   Tab,
   TabTitleText,
@@ -15,18 +17,14 @@ import {
   FlexItem,
   Bullseye,
   DatePicker,
-  ChipGroup,
-  Chip,
-  Text,
-} from '@patternfly/react-core';
-import {
+  Content,
   Dropdown,
   DropdownItem,
-  KebabToggle,
-  Select,
-  SelectVariant,
-  SelectOption,
-} from '@patternfly/react-core/deprecated';
+  DropdownList,
+  MenuToggle,
+} from '@patternfly/react-core';
+import { CheckboxSelect, SimpleSelect } from '@patternfly/react-templates';
+import { EllipsisVIcon } from '@patternfly/react-icons';
 import { STATUS } from 'foremanReact/constants';
 import { translate as __ } from 'foremanReact/common/I18n';
 
@@ -45,7 +43,7 @@ import getContentViewDetails, {
 import AddedStatusLabel from '../../../../components/AddedStatusLabel';
 import ErratumTypeLabel from '../../../../components/ErratumTypeLabel';
 import AffectedRepositoryTable from './AffectedRepositories/AffectedRepositoryTable';
-import { ADDED, ALL_STATUSES, NOT_ADDED, ERRATA_TYPES } from '../../ContentViewsConstants';
+import { ALL_STATUSES, ALL_ADDED_NOT_ADDED, ERRATA_TYPES } from '../../ContentViewsConstants';
 import SelectableDropdown from '../../../../components/SelectableDropdown/SelectableDropdown';
 import { dateFormat, dateParse } from './CVErrataDateFilterContent';
 import { hasPermission } from '../../helpers';
@@ -77,7 +75,6 @@ const CVErrataIDFilterContent = ({
   const hasAddedSelected = rows.some(({ selected, added }) => selected && added);
   const hasNotAddedSelected = rows.some(({ selected, added }) => selected && !added);
   const [statusSelected, setStatusSelected] = useState(ALL_STATUSES);
-  const [typeSelectOpen, setTypeSelectOpen] = useState(false);
   const [selectedTypes, setSelectedTypes] = useState([...ERRATA_TYPES, 'other']);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
@@ -86,7 +83,6 @@ const CVErrataIDFilterContent = ({
   const [apiStartDate, setApiStartDate] = useState('');
   const [apiEndDate, setApiEndDate] = useState('');
   const [dateType, setDateType] = useState('issued');
-  const [dateTypeSelectOpen, setDateTypeSelectOpen] = useState(false);
   const [startEntry, setStartEntry] = useState(false);
   const [endEntry, setEndEntry] = useState(false);
 
@@ -211,8 +207,7 @@ const CVErrataIDFilterContent = ({
     return month && month.length === 2 && day && day.length === 2 && year && year.length === 4;
   };
 
-  const singleSelection = selection => (selectedTypes.length === 1
-    && selectedTypes.includes(selection));
+  const isOnlySelectedType = type => selectedTypes.length === 1 && selectedTypes.includes(type);
 
   const onTypeSelect = (selection) => {
     if (selectedTypes.includes(selection)) {
@@ -225,8 +220,25 @@ const CVErrataIDFilterContent = ({
       // Add the current selection to the selected types
       setSelectedTypes([...selectedTypes, selection]);
     }
-    setTypeSelectOpen(false);
   };
+
+  const errataTypeOptions = useMemo(() => [
+    {
+      value: 'security', content: __('Security'), 'aria-label': 'security_selection', disabledBy: 'security',
+    },
+    { value: 'enhancement', content: __('Enhancement'), disabledBy: 'enhancement' },
+    { value: 'bugfix', content: __('Bugfix'), disabledBy: 'bugfix' },
+    { value: 'other', content: __('Other'), disabledBy: 'bugfix' },
+  ].map(({ disabledBy, ...option }) => ({
+    ...option,
+    selected: selectedTypes.includes(option.value),
+    isDisabled: selectedTypes.length === 1 && selectedTypes.includes(disabledBy),
+  })), [selectedTypes]);
+
+  const dateTypeOptions = useMemo(() => [
+    { value: 'issued', content: __('Issued from'), selected: dateType === 'issued' },
+    { value: 'updated', content: __('Updated from'), selected: dateType === 'updated' },
+  ], [dateType]);
 
   const setValidStartDate = (e, value) => {
     setStartDate(value);
@@ -314,7 +326,7 @@ const CVErrataIDFilterContent = ({
                 <Split hasGutter>
                   <SplitItem data-testid="allAddedNotAdded">
                     <SelectableDropdown
-                      items={[ALL_STATUSES, ADDED, NOT_ADDED]}
+                      items={ALL_ADDED_NOT_ADDED}
                       title=""
                       selected={statusSelected}
                       setSelected={setStatusSelected}
@@ -324,38 +336,12 @@ const CVErrataIDFilterContent = ({
                     />
                   </SplitItem>
                   <SplitItem>
-                    <Select
-                      aria-label="errata_type_selector"
-                      ouiaId="errata_type_selector"
-                      variant={SelectVariant.checkbox}
-                      onToggle={(_event, val) => setTypeSelectOpen(val)}
+                    <CheckboxSelect
+                      initialOptions={errataTypeOptions}
                       onSelect={(_event, selection) => onTypeSelect(selection)}
-                      selections={selectedTypes}
-                      isOpen={typeSelectOpen}
-                      placeholderText={__('Errata type')}
-                      isCheckboxSelectionBadgeHidden
-                    >
-                      <SelectOption aria-label="security_selection" isDisabled={singleSelection('security')} key="security" value="security">
-                        <p style={{ marginTop: '4px' }}>
-                          {__('Security')}
-                        </p>
-                      </SelectOption>
-                      <SelectOption isDisabled={singleSelection('enhancement')} key="enhancement" value="enhancement">
-                        <p style={{ marginTop: '4px' }}>
-                          {__('Enhancement')}
-                        </p>
-                      </SelectOption>
-                      <SelectOption isDisabled={singleSelection('bugfix')} key="bugfix" value="bugfix">
-                        <p style={{ marginTop: '4px' }}>
-                          {__('Bugfix')}
-                        </p>
-                      </SelectOption>
-                      <SelectOption isDisabled={singleSelection('bugfix')} key="other" value="other">
-                        <p style={{ marginTop: '4px' }}>
-                          {__('Other')}
-                        </p>
-                      </SelectOption>
-                    </Select>
+                      toggleContent={__('Errata type')}
+                      toggleProps={{ ouiaId: 'errata_type_selector', 'aria-label': 'errata_type_selector' }}
+                    />
                   </SplitItem>
                   {hasPermission(permissions, 'edit_content_views') &&
                   <SplitItem>
@@ -367,16 +353,27 @@ const CVErrataIDFilterContent = ({
                   {hasPermission(permissions, 'edit_content_views') &&
                   <SplitItem>
                     <Dropdown
-                      toggle={<KebabToggle aria-label="bulk_actions" onToggle={toggleBulkAction} />}
+                      containerOuiaId="cv-errata-id-bulk-action-dropdown"
                       isOpen={bulkActionOpen}
-                      ouiaId="cv-errata-id-bulk-action-dropdown"
-                      isPlain
-                      dropdownItems={[
-                        <DropdownItem ouiaId="bulk-remove" aria-label="bulk_remove" key="bulk_remove" isDisabled={!hasAddedSelected} component="button" onClick={bulkRemove}>
+                      onSelect={() => setBulkActionOpen(false)}
+                      onOpenChange={setBulkActionOpen}
+                      toggle={toggleRef => (
+                        <MenuToggle
+                          ref={toggleRef}
+                          variant="plain"
+                          aria-label="bulk_actions"
+                          onClick={toggleBulkAction}
+                          isExpanded={bulkActionOpen}
+                          icon={<EllipsisVIcon />}
+                        />
+                      )}
+                    >
+                      <DropdownList>
+                        <DropdownItem ouiaId="bulk-remove" aria-label="bulk_remove" key="bulk_remove" isDisabled={!hasAddedSelected} onClick={bulkRemove}>
                           {__('Remove')}
-                        </DropdownItem>]
-                      }
-                    />
+                        </DropdownItem>
+                      </DropdownList>
+                    </Dropdown>
                   </SplitItem>
                 }
                 </Split>
@@ -385,22 +382,11 @@ const CVErrataIDFilterContent = ({
               <>
                 <Flex>
                   <FlexItem span={2} spacer={{ default: 'spacerNone' }}>
-                    <Select
-                      selections={dateType}
-                      onSelect={(_event, selection) => {
-                        setDateType(selection);
-                        setDateTypeSelectOpen(false);
-                      }}
-                      isOpen={dateTypeSelectOpen}
-                      onToggle={(_event, val) => setDateTypeSelectOpen(val)}
-                      id="date_type_selector"
-                      name="date_type_selector"
-                      ouiaId="date_type_selector"
-                      aria-label="date_type_selector"
-                    >
-                      <SelectOption key="issued" value="issued">{__('Issued from')}</SelectOption>
-                      <SelectOption key="updated" value="updated">{__('Updated from')}</SelectOption>
-                    </Select>
+                    <SimpleSelect
+                      initialOptions={dateTypeOptions}
+                      onSelect={(_event, selection) => setDateType(selection)}
+                      toggleProps={{ ouiaId: 'date_type_selector', id: 'date_type_selector', 'aria-label': 'date_type_selector' }}
+                    />
                   </FlexItem>
                   <FlexItem span={2} spacer={{ default: 'spacerNone' }}>
                     <Bullseye
@@ -420,7 +406,7 @@ const CVErrataIDFilterContent = ({
                   </FlexItem>
                   <FlexItem spacer={{ default: 'spacerNone' }}>
                     <Bullseye style={{ padding: '0 5px' }}>
-                      <Text ouiaId="to-text">{__('to')}</Text>
+                      <Content component="p" ouiaId="to-text">{__('to')}</Content>
                     </Bullseye>
                   </FlexItem>
                   <FlexItem span={2}>
@@ -442,36 +428,52 @@ const CVErrataIDFilterContent = ({
                 </Flex>
                 <Flex>
                   <FlexItem>
-                    <ChipGroup ouiaId="status-chipgroup" categoryName={__('Status')}>
-                      <Chip ouiaId="status" key="status" onClick={() => setStatusSelected(ALL_STATUSES)} isReadOnly={statusSelected === ALL_STATUSES}>
+                    <LabelGroup data-ouia-component-id="status-chipgroup" categoryName={__('Status')}>
+                      <Label
+                        variant="outline"
+                        data-ouia-component-id="status"
+                        key="status"
+                        onClose={statusSelected === ALL_STATUSES ?
+                          undefined : () => setStatusSelected(ALL_STATUSES)}
+                      >
                         {statusSelected}
-                      </Chip>
-                    </ChipGroup>
+                      </Label>
+                    </LabelGroup>
                   </FlexItem>
                   <FlexItem>
-                    <ChipGroup ouiaId="issued-chipgroup" categoryName={dateType === 'issued' ? __('Issued from') : __('Updated from')}>
-                      <Chip ouiaId="startDate" key="startDate" onClick={() => setValidStartDate('')} isReadOnly={startDate === ''}>
+                    <LabelGroup data-ouia-component-id="issued-chipgroup" categoryName={dateType === 'issued' ? __('Issued from') : __('Updated from')}>
+                      <Label
+                        variant="outline"
+                        data-ouia-component-id="startDate"
+                        key="startDate"
+                        onClose={startDate === '' ? undefined : () => setValidStartDate('')}
+                      >
                         {startDate || __('ANY')}
-                      </Chip>
+                      </Label>
                       {__('to')}
-                      <Chip ouiaId="endDate" key="endDate" onClick={() => setValidEndDate('')} isReadOnly={endDate === ''}>
+                      <Label
+                        variant="outline"
+                        data-ouia-component-id="endDate"
+                        key="endDate"
+                        onClose={endDate === '' ? undefined : () => setValidEndDate('')}
+                      >
                         {endDate || __('ANY')}
-                      </Chip>
-                    </ChipGroup>
+                      </Label>
+                    </LabelGroup>
                   </FlexItem>
                   <FlexItem>
-                    <ChipGroup ouiaId="type-chipgroup" categoryName={__('Type')}>
+                    <LabelGroup data-ouia-component-id="type-chipgroup" categoryName={__('Type')}>
                       {selectedTypes.map(type => (
-                        <Chip
-                          ouiaId={`chip-${type}`}
+                        <Label
+                          variant="outline"
+                          data-ouia-component-id={`chip-${type}`}
                           key={type}
-                          onClick={() => onTypeSelect(type)}
-                          isReadOnly={singleSelection(type)}
+                          onClose={isOnlySelectedType(type) ? undefined : () => onTypeSelect(type)}
                         >
                           {capitalize(type)}
-                        </Chip>
+                        </Label>
                       ))}
-                    </ChipGroup>
+                    </LabelGroup>
                   </FlexItem>
                   <FlexItem>
                     <Button ouiaId="errata-reset-filters-button" isDisabled={resetFiltersDisabled} variant="link" onClick={resetFilters} isInline>

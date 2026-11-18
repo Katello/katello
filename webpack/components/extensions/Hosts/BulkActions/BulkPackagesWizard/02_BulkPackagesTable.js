@@ -3,17 +3,16 @@ import PropTypes from 'prop-types';
 import {
   Alert,
   ToolbarItem,
-  Text,
-  TextContent,
-  TextVariants,
+  Content,
+  ContentVariants,
 } from '@patternfly/react-core';
-import TableIndexPage from 'foremanReact/components/PF4/TableIndexPage/TableIndexPage';
+import TableIndexPage from 'foremanReact/components/PF/TableIndexPage/TableIndexPage';
 import { translate as __ } from 'foremanReact/common/I18n';
-import SelectAllCheckbox from 'foremanReact/components/PF4/TableIndexPage/Table/SelectAllCheckbox';
+import SelectAllCheckbox from 'foremanReact/components/PF/TableIndexPage/Table/SelectAllCheckbox';
 import { getControllerSearchProps } from 'foremanReact/constants';
 import { noop } from 'foremanReact/common/helpers';
-import { RowSelectTd } from 'foremanReact/components/PF4/TableIndexPage/RowSelectTd';
-import { getPageStats } from 'foremanReact/components/PF4/TableIndexPage/Table/helpers';
+import { RowSelectTd } from 'foremanReact/components/PF/TableIndexPage/RowSelectTd';
+import { getPageStats } from 'foremanReact/components/PF/TableIndexPage/Table/helpers';
 import { BulkPackagesWizardContext, getPackagesUrl } from './BulkPackagesWizard';
 import katelloApi from '../../../../../services/api';
 import PACKAGE_CONTENT_TYPE_NAMES from '../BulkActionsConstants';
@@ -104,14 +103,12 @@ const BulkPackagesTable = ({
 
   return (
     <>
-      <TextContent>
-        <Text ouiaId="mpw-step-3-header" component={TextVariants.h3}>
-          {packageActionsNames[tableType]}
-        </Text>
-        <Text ouiaId="mpw-step-3-content" component={TextVariants.p}>
-          {packageActionsDescriptions[tableType]}
-        </Text>
-      </TextContent>
+      <Content ouiaId="mpw-step-3-header" component={ContentVariants.h3}>
+        {packageActionsNames[tableType]}
+      </Content>
+      <Content ouiaId="mpw-step-3-content" component={ContentVariants.p}>
+        {packageActionsDescriptions[tableType]}
+      </Content>
       {selectedCount === 0 && hasInteracted && (
         <Alert
           ouiaId="no-packages-alert"

@@ -1,7 +1,7 @@
 import React from 'react';
 import {
-  TextListItem,
-  TextListItemVariants,
+  Content,
+  ContentVariants,
   Tooltip,
   TooltipPosition,
   Spinner,
@@ -12,7 +12,7 @@ import PropTypes from 'prop-types';
 import EditableTextInput from './EditableTextInput';
 import EditableSwitch from './EditableSwitch';
 
-// To be used within a TextList
+// To be used within a <Content component={ContentVariants.dl}>
 const ActionableDetail = ({
   attribute,
   label,
@@ -42,7 +42,7 @@ const ActionableDetail = ({
   return (
     <React.Fragment key={label}>
       {label &&
-        <TextListItem component={TextListItemVariants.dt}>
+        <Content component={ContentVariants.dt}>
           {label}
           {tooltip &&
             <span className="foreman-spaced-icon">
@@ -54,9 +54,9 @@ const ActionableDetail = ({
               </Tooltip>
             </span>
           }
-        </TextListItem>
+        </Content>
       }
-      <TextListItem component={TextListItemVariants.dd} className="foreman-spaced-list">
+      <Content component={ContentVariants.dd} className="foreman-spaced-list">
         {loading ?
           <Spinner
             key={label + currentAttribute}
@@ -69,7 +69,7 @@ const ActionableDetail = ({
             }}
             />}
           </>}
-      </TextListItem>
+      </Content>
     </React.Fragment>
   );
 };

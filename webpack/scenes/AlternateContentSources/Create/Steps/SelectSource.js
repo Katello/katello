@@ -9,8 +9,10 @@ import {
   FormGroup,
   FormSelect,
   FormSelectOption,
-  Tile,
 } from '@patternfly/react-core';
+import {
+  Tile,
+} from '@patternfly/react-core/deprecated';
 import { FormattedMessage } from 'react-intl';
 import ACSCreateContext from '../ACSCreateContext';
 import WizardHeader from '../../../ContentViews/components/WizardHeader';

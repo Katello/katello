@@ -17,8 +17,8 @@ import {
   DescriptionListGroup,
   DescriptionListDescription as Dd,
   DescriptionListTerm as Dt,
-  Text,
-  TextVariants,
+  Content,
+  ContentVariants,
 } from '@patternfly/react-core';
 import { translate as __ } from 'foremanReact/common/I18n';
 import RelativeDateTime from 'foremanReact/components/common/dates/RelativeDateTime';
@@ -32,7 +32,7 @@ const hostsIndexColumnExtensions = [
   {
     columnName: 'bootc_booted_image',
     title: (
-      <Text title={__('Image mode / package mode')} ouiaId="image-mode-column-title" className="pf-c-table__text">{__('Type')}</Text>
+      <Content component="p" title={__('Image mode / package mode')} ouiaId="image-mode-column-title">{__('Type')}</Content>
     ),
     wrapper: (hostDetails) => {
       const imageMode = hostDetails?.content_facet_attributes?.bootc_booted_image;
@@ -52,7 +52,7 @@ const hostsIndexColumnExtensions = [
                       <FlexItem>
                         <FontAwesomeImageModeIcon />
                       </FlexItem>
-                      <Text ouiaId="image-mode-popover-h4" component={TextVariants.h4}>{__('Image-mode host')}</Text>
+                      <Content ouiaId="image-mode-popover-h4" component={ContentVariants.h4}>{__('Image-mode host')}</Content>
                     </Flex>
                   </FlexItem>
                   <DescriptionList isCompact isHorizontal>
@@ -70,7 +70,7 @@ const hostsIndexColumnExtensions = [
             >
               <FontAwesomeImageModeIcon title={__('Image mode')} />
             </Popover>
-            : <span style={{ color: 'var(--pf-v5-global--palette--black-600)' }}><RepoIcon type="yum" customTooltip={__('Package mode')} /></span>
+            : <span style={{ color: 'var(--pf-t--global--icon--color--subtle)' }}><RepoIcon type="yum" customTooltip={__('Package mode')} /></span>
           }
         </span>
       );
@@ -104,7 +104,7 @@ const hostsIndexColumnExtensions = [
           {security !== undefined &&
             <FlexItem>
               <span style={{ marginRight: '0.25rem' }} title={__('Security')}>
-                <SecurityIcon color={security > 0 ? 'var(--pf-v5-global--primary-color--100)' : 'var(--pf-v5-global--palette--black-600)'} />
+                <SecurityIcon color={security > 0 ? 'var(--pf-t--global--icon--color--brand--default)' : 'var(--pf-t--global--icon--color--subtle)'} />
               </span>
               <Link to={hostErrataUrl('security')}>{security}</Link>
             </FlexItem>
@@ -112,7 +112,7 @@ const hostsIndexColumnExtensions = [
           {bugfix !== undefined &&
             <FlexItem>
               <span style={{ marginRight: '0.25rem' }} title={__('Bugfix')}>
-                <BugIcon color={bugfix > 0 ? 'var(--pf-v5-global--palette--blue-100)' : 'var(--pf-v5-global--palette--black-600)'} />
+                <BugIcon color={bugfix > 0 ? 'var(--pf-t--color--blue--30)' : 'var(--pf-t--global--icon--color--subtle)'} />
               </span>
               <Link to={hostErrataUrl('bugfix')}>{bugfix}</Link>
             </FlexItem>
@@ -120,7 +120,7 @@ const hostsIndexColumnExtensions = [
           {enhancement !== undefined &&
             <FlexItem>
               <span style={{ marginRight: '0.25rem' }} title={__('Enhancement')}>
-                <EnhancementIcon color={enhancement > 0 ? 'var(--pf-v5-global--palette--blue-500)' : 'var(--pf-v5-global--palette--black-600)'} />
+                <EnhancementIcon color={enhancement > 0 ? 'var(--pf-t--color--blue--70)' : 'var(--pf-t--global--icon--color--subtle)'} />
               </span>
               <Link to={hostErrataUrl('enhancement')}>{enhancement}</Link>
             </FlexItem>
@@ -130,8 +130,8 @@ const hostsIndexColumnExtensions = [
               <span style={{ marginRight: '0.25rem' }} title={__('Packages')}>
                 <PackageIcon color={
                   (hostDetails?.operatingsystem_family === 'Debian' ? upgradableDebCount : upgradableRpmCount) > 0
-                    ? 'var(--pf-v5-global--primary-color--100)'
-                    : 'var(--pf-v5-global--palette--black-600)'
+                    ? 'var(--pf-t--global--icon--color--brand--default)'
+                    : 'var(--pf-t--global--icon--color--subtle)'
                 }
                 />
               </span>
@@ -190,9 +190,7 @@ const hostsIndexColumnExtensions = [
               </Flex>
             }
           >
-            <Button variant="plain" style={{ padding: 0, color: 'inherit' }} ouiaId="content-view-environments-button">
-              {truncate(contentViewEnvironments.map(cvEnv => cvEnv.label).join(', '), 35)}
-            </Button>
+            <Button icon={truncate(contentViewEnvironments.map(cvEnv => cvEnv.label).join(', '), 35)} variant="plain" style={{ padding: 0, color: 'inherit' }} ouiaId="content-view-environments-button" />
           </Popover>
         </Flex>
       );
@@ -244,15 +242,13 @@ const hostsIndexColumnExtensions = [
                 <Flex direction={{ default: 'column' }}>
                   {hostCollections.map((hc, index) => (
                     <FlexItem key={hc.id}>
-                      <Text component={TextVariants.p} ouiaId={`host-collection-name-${index}`}>{hc.name}</Text>
+                      <Content component={ContentVariants.p} ouiaId={`host-collection-name-${index}`}>{hc.name}</Content>
                     </FlexItem>
                   ))}
                 </Flex>
               }
             >
-              <Button variant="plain" style={{ padding: 0, color: 'inherit' }} ouiaId="host-collections-button">
-                {truncate(hostCollections.map(hc => hc.name).join(', '), 35)}
-              </Button>
+              <Button icon={truncate(hostCollections.map(hc => hc.name).join(', '), 35)} variant="plain" style={{ padding: 0, color: 'inherit' }} ouiaId="host-collections-button" />
             </Popover>
           </Flex>
         );

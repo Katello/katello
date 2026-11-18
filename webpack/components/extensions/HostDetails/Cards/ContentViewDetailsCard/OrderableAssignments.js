@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import PropTypes from 'prop-types';
 import { useSelector, useDispatch } from 'react-redux';
 import { DndProvider } from 'react-dnd';
@@ -20,7 +20,7 @@ import EnvironmentPaths from '../../../../../scenes/ContentViews/components/Envi
 import { selectContentViews, selectContentViewStatus } from '../../../../../scenes/ContentViews/ContentViewSelectors';
 import { selectEnvironmentPaths } from '../../../../../scenes/ContentViews/components/EnvironmentPaths/EnvironmentPathSelectors';
 import ContentViewSelect from '../../../../../scenes/ContentViews/components/ContentViewSelect/ContentViewSelect';
-import ContentViewSelectOption, { relevantVersionObjFromCv }
+import getContentViewSelectOption, { relevantVersionObjFromCv }
   from '../../../../../scenes/ContentViews/components/ContentViewSelect/ContentViewSelectOption';
 import { getCVPlaceholderText } from '../../../../../scenes/ContentViews/components/ContentViewSelect/helpers';
 import getContentViews from '../../../../../scenes/ContentViews/ContentViewsActions';
@@ -51,7 +51,6 @@ const AssignmentShape = PropTypes.shape({
   environment: EnvironmentShape,
   cvEnvLabel: PropTypes.string,
   isExpanded: PropTypes.bool,
-  cvSelectOpen: PropTypes.bool,
   selectedEnv: PropTypes.arrayOf(EnvironmentShape),
   selectedCV: PropTypes.string,
 });
@@ -71,7 +70,6 @@ const AssignmentSection = ({
   onEnvSelect,
   onCVSelect,
   onToggleExpanded,
-  onToggleCVSelect,
   assignmentStatus,
   isDragging,
   allowZeroAssignments,
@@ -94,6 +92,13 @@ const AssignmentSection = ({
     .map(a => a.contentView.id);
   const availableContentViews = contentViewsInEnv.filter(cv =>
     !assignedCVsInSameEnv.includes(cv.id));
+
+  const selectedEnv = assignment.selectedEnv[0];
+  const cvSelectOptions = useMemo(() => (selectedEnv ?
+    availableContentViews.map(cv => getContentViewSelectOption({
+      cv, env: selectedEnv, value: cv.name,
+    })) :
+    []), [availableContentViews, selectedEnv]);
 
   const cvPlaceholderText = getCVPlaceholderText({
     environments: assignment.selectedEnv,
@@ -165,27 +170,17 @@ const AssignmentSection = ({
             </div>
 
             <ContentViewSelect
-              selections={assignment.selectedCV}
+              selectOptions={cvSelectOptions}
+              selected={assignment.selectedCV}
               onClear={() => onCVSelect(null, null, null)}
               onSelect={(event, selection) => {
                 const selectedCVObj = availableContentViews.find(cv => cv.name === selection);
                 onCVSelect(event, selection, selectedCVObj);
               }}
-              isOpen={assignment.cvSelectOpen}
               isDisabled={stillLoading || noContentViewsAvailable}
-              onToggle={onToggleCVSelect}
               placeholderText={cvPlaceholderText}
-            >
-              {(availableContentViews.length !== 0 && assignment.selectedEnv.length !== 0) &&
-              availableContentViews?.map(cv => (
-                <ContentViewSelectOption
-                  key={cv.id}
-                  value={cv.name}
-                  cv={cv}
-                  env={assignment.selectedEnv[0]}
-                />
-              ))}
-            </ContentViewSelect>
+              popperProps={{ appendTo: 'inline' }}
+            />
 
             {contentViewsStatus === STATUS.RESOLVED &&
             assignment.selectedEnv.length > 0 &&
@@ -222,7 +217,7 @@ const AssignmentSection = ({
             isDisabled={isDisabled}
             className="remove-assignment-button"
             ouiaId={`remove-assignment-${index}`}
-            style={isDisabled ? { color: 'var(--pf-v5-global--disabled-color--100)', cursor: 'not-allowed' } : {}}
+            style={isDisabled ? { color: 'var(--pf-t--global--text--color--disabled)', cursor: 'not-allowed' } : {}}
           >
             {__('Remove')}
           </Button>
@@ -240,7 +235,6 @@ AssignmentSection.propTypes = {
   onEnvSelect: PropTypes.func.isRequired,
   onCVSelect: PropTypes.func.isRequired,
   onToggleExpanded: PropTypes.func.isRequired,
-  onToggleCVSelect: PropTypes.func.isRequired,
   assignmentStatus: PropTypes.string,
   isDragging: PropTypes.bool,
   allowZeroAssignments: PropTypes.bool,
@@ -308,7 +302,6 @@ export const OrderableAssignmentList = ({
         environment: assignment.environment,
         cvEnvLabel: assignment.cvEnvLabel, // Preserve the content view environment label from API
         isExpanded: !shouldCollapseByDefault,
-        cvSelectOpen: false,
         selectedEnv: assignment.environment ? [assignment.environment] : [],
         selectedCV: assignment.contentView?.name || null,
       }));
@@ -335,7 +328,6 @@ export const OrderableAssignmentList = ({
         contentView: null,
         environment: null,
         isExpanded: true,
-        cvSelectOpen: false,
         selectedEnv: [],
         selectedCV: null,
       };
@@ -361,7 +353,6 @@ export const OrderableAssignmentList = ({
       contentView: null,
       environment: null,
       isExpanded: true,
-      cvSelectOpen: false,
       selectedEnv: [],
       selectedCV: null,
     };
@@ -397,10 +388,6 @@ export const OrderableAssignmentList = ({
 
   const handleToggleExpanded = (assignmentId, isExpanded) => {
     updateAssignment(assignmentId, { isExpanded });
-  };
-
-  const handleToggleCVSelect = (assignmentId, cvSelectOpen) => {
-    updateAssignment(assignmentId, { cvSelectOpen });
   };
 
   const handleEnvSelect = (assignmentId, selection) => {
@@ -447,7 +434,6 @@ export const OrderableAssignmentList = ({
 
     updateAssignment(assignmentId, {
       selectedCV: selection,
-      cvSelectOpen: false,
       contentView: contentViewWithVersion,
       cvEnvLabel: null, // Clear CVEnv label when CV changes
     });
@@ -472,8 +458,6 @@ export const OrderableAssignmentList = ({
               handleCVSelect(assignment.id, event, selection, selectedCVObj)}
             onToggleExpanded={() =>
               handleToggleExpanded(assignment.id, !assignment.isExpanded)}
-            onToggleCVSelect={() =>
-              handleToggleCVSelect(assignment.id, !assignment.cvSelectOpen)}
             assignmentStatus={assignmentStatus}
             allowZeroAssignments={allowZeroAssignments}
           />

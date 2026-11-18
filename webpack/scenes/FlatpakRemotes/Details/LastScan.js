@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types';
-import { Flex, Text, Spinner } from '@patternfly/react-core';
+import { Flex, Content, Spinner } from '@patternfly/react-core';
 import { translate as __ } from 'foremanReact/common/I18n';
 import React from 'react';
 import {
@@ -20,21 +20,21 @@ const LastScan = ({
         alignItems={{ default: 'alignItemsCenter' }}
         spaceItems={{ default: 'spaceItemsXs' }}
       >
-        <Text ouiaId="fr-last-scan-text" component="span" style={{ fontWeight: 'bold' }}>
+        <Content ouiaId="fr-last-scan-text" component="span" style={{ fontWeight: 'bold' }}>
           {__('Last scan:')}
-        </Text>
+        </Content>
         <Spinner size="sm" isInline aria-label="Spinner" />
         {taskId ? (
           <a href={foremanUrl(`/foreman_tasks/tasks/${taskId}`)}>
             {__('In progress')}
           </a>
         ) : (
-          <Text
+          <Content
             component="span"
             ouiaId="fr-in-progress-text"
           >
             {__('In progress')}
-          </Text>
+          </Content>
         )
         }
       </Flex >
@@ -43,16 +43,16 @@ const LastScan = ({
 
   if (lastScan && lastScanWords) {
     let Icon;
-    let color = 'black';
+    let color = 'var(--pf-t--global--icon--color--regular)';
 
     const { result } = lastScan;
 
     if (result === 'warning') {
       Icon = ExclamationTriangleIcon;
-      color = 'orange';
+      color = 'var(--pf-t--global--icon--color--status--warning--default)';
     } else if (result === 'error' || result === 'failed') {
       Icon = ExclamationCircleIcon;
-      color = 'red';
+      color = 'var(--pf-t--global--icon--color--status--danger--default)';
     }
 
     return (
@@ -60,13 +60,13 @@ const LastScan = ({
         alignItems={{ default: 'alignItemsCenter' }}
         spaceItems={{ default: 'spaceItemsXs' }}
       >
-        <Text ouiaId="fr-last-scan-text" component="span" style={{ fontWeight: 'bold' }}>
+        <Content ouiaId="fr-last-scan-text" component="span" style={{ fontWeight: 'bold' }}>
           {__('Last scan:')}
-        </Text>
-        <Text component="span" ouiaId="fr-last-scan-words-text">
+        </Content>
+        <Content component="span" ouiaId="fr-last-scan-words-text">
           {Icon && <Icon style={{ color, marginRight: '5px' }} />}
           <span>{lastScanWords} {__('ago')}</span>
-        </Text>
+        </Content>
       </Flex>
     );
   }

@@ -1,8 +1,8 @@
 /* eslint-disable max-len, react/forbid-prop-types */
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import PropTypes from 'prop-types';
 import { FormGroup, FormHelperText, HelperText, HelperTextItem } from '@patternfly/react-core';
-import { Select, SelectOption, SelectVariant } from '@patternfly/react-core/deprecated';
+import { MultiTypeaheadSelect } from '@patternfly/react-templates';
 
 import LabelIcon from 'foremanReact/components/common/LabelIcon';
 import { ExclamationCircleIcon } from '@patternfly/react-icons';
@@ -20,7 +20,6 @@ const ActivationKeys = ({
   isLoading,
   handleInvalidField,
 }) => {
-  const [isOpen, setIsOpen] = useState(false);
   const [hasInteraction, setHasInteraction] = useState(false);
 
   const updatePluginValues = (keys) => {
@@ -31,13 +30,12 @@ const ActivationKeys = ({
     );
   };
 
-  const onSelect = (_e, value) => {
-    if (selectedKeys.find(key => key === value)) {
-      updatePluginValues(selectedKeys.filter(sk => sk !== value));
-    } else {
-      updatePluginValues([...selectedKeys, value]);
-    }
-  };
+  const activationKeyOptions = useMemo(() => (activationKeys ?? []).map(ack => ({
+    value: ack.name,
+    content: ack.name,
+    description: ack?.cvEnvs ? ack.cvEnvs : __('No content view environments'),
+    selected: selectedKeys.includes(ack.name),
+  })), [activationKeys, selectedKeys]);
 
   // Validate field when hostgroup is changed (host group may have some keys)
   useEffect(() => {
@@ -46,6 +44,17 @@ const ActivationKeys = ({
       akHasValidValue(hostGroupId, pluginValues?.activationKeys, hostGroupActivationKeys),
     );
   }, [handleInvalidField, hostGroupId, hostGroupActivationKeys, pluginValues]);
+
+  const validated = activationKeys?.length > 0
+    ? validateAKField(
+      hasInteraction,
+      hostGroupId,
+      activationKeys,
+      pluginValues?.activationKeys,
+      hostGroupActivationKeys,
+    )
+    : 'default';
+  const toggleStatus = { error: 'danger', success: 'success' }[validated];
 
   const isError =
     validateAKField(
@@ -60,45 +69,20 @@ const ActivationKeys = ({
       onFocus={() => setHasInteraction(true)}
       label={__('Activation Keys')}
       fieldId="activation_keys_field"
-      labelIcon={<LabelIcon text={__('Activation key(s) to use during registration')} />}
+      labelHelp={<LabelIcon text={__('Activation key(s) to use during registration')} />}
       isRequired
     >
-      <Select
-        ouiaId="activation-keys-field"
-        selections={selectedKeys}
-        variant={SelectVariant.typeaheadMulti}
-        onToggle={() => {
-          setHasInteraction(true);
-          setIsOpen(!isOpen);
-        }}
-        onSelect={onSelect}
-        onClear={() => updatePluginValues([])}
-        isOpen={isOpen}
-        validated={
-          activationKeys?.length > 0
-            ? validateAKField(
-              hasInteraction,
-              hostGroupId,
-              activationKeys,
-                pluginValues?.activationKeys,
-                hostGroupActivationKeys,
-            )
-            : 'default'
-        }
-        id="activation_keys_field"
-        className="without_select2"
+      <MultiTypeaheadSelect
+        initialOptions={activationKeyOptions}
+        onToggle={() => setHasInteraction(true)}
+        onSelectionChange={(_event, selections) => updatePluginValues(selections)}
         isDisabled={isLoading || activationKeys?.length === 0}
-        placeholderText={activationKeys?.length === 0 ? __('No Activation keys to select') : ''}
-      >
-        {activationKeys &&
-          activationKeys.map(ack => (
-            <SelectOption
-              key={ack.name}
-              value={ack.name}
-              description={ack?.cvEnvs ? ack.cvEnvs : __('No content view environments')}
-            />
-          ))}
-      </Select>
+        placeholder={activationKeys?.length === 0 ? __('No Activation keys to select') : ''}
+        noOptionsFoundMessage={filter => sprintf(__('No results found for "%s"'), filter)}
+        toggleProps={{
+          ouiaId: 'activation-keys-field', id: 'activation_keys_field', className: 'without_select2', status: toggleStatus,
+        }}
+      />
       {isError && (
         <FormHelperText>
           <HelperText>

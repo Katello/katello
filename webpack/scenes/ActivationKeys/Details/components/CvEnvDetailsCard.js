@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { DropdownItem } from '@patternfly/react-core/deprecated';
+import { DropdownItem } from '@patternfly/react-core';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { isEqual } from 'lodash';
 import { useForemanPermissions } from 'foremanReact/Root/Context/ForemanContext';
@@ -73,7 +73,6 @@ export const CvEnvDetailsCard = () => { // used as foreman-react-component, take
       aria-label="assign-content-view-environments"
       ouiaId="assign-content-view-environments"
       key="assign-content-view-environments"
-      component="button"
       onClick={openModal}
     >
       {__('Assign content view environments')}

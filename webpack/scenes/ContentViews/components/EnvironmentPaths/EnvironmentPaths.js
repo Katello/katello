@@ -3,7 +3,7 @@ import { useSelector } from 'react-redux';
 import { STATUS } from 'foremanReact/constants';
 import PropTypes from 'prop-types';
 import { translate as __ } from 'foremanReact/common/I18n';
-import { FormGroup, Checkbox, Radio, TextContent } from '@patternfly/react-core';
+import { FormGroup, Checkbox, Radio, Content } from '@patternfly/react-core';
 import { selectEnvironmentPaths, selectEnvironmentPathsStatus } from './EnvironmentPathSelectors';
 import EnvironmentLabels from '../EnvironmentLabels';
 import './EnvironmentPaths.scss';
@@ -38,7 +38,7 @@ const EnvironmentPaths = ({
   /* eslint-disable react/no-array-index-key */
   return (
     <>
-      <TextContent>{headerText}</TextContent>
+      <Content>{headerText}</Content>
       <div>
         {results?.map((path, index) => {
           const {

@@ -3,9 +3,8 @@ import PropTypes from 'prop-types';
 import { urlBuilder } from 'foremanReact/common/urlHelpers';
 import { translate as __ } from 'foremanReact/common/I18n';
 import {
-  Text,
-  TextContent,
-  TextVariants,
+  Content,
+  ContentVariants,
 } from '@patternfly/react-core';
 
 const ComponentVersion = ({ componentCV }) => {
@@ -26,11 +25,9 @@ const ComponentVersion = ({ componentCV }) => {
         <a href={`${urlBuilder('content_views', '')}${cvId}#/versions/${versionId}`}>
           {version ? `Version ${version}` : noVersionText}
         </a>
-        <TextContent>
-          <Text ouiaId="version" component={TextVariants.small}>
-            {latest ? latestDescription : manualVersionText}
-          </Text>
-        </TextContent>
+        <Content ouiaId="version" component={ContentVariants.small}>
+          {latest ? latestDescription : manualVersionText}
+        </Content>
       </>
     );
   }

@@ -5,7 +5,16 @@ import {
 import PropTypes from 'prop-types';
 import { noop } from 'foremanReact/common/helpers';
 import { translate as __ } from 'foremanReact/common/I18n';
-import { Modal, ModalVariant, Button, Icon, Title, Flex } from '@patternfly/react-core';
+import {
+  Button,
+  Icon,
+  Title,
+  Flex,
+} from '@patternfly/react-core';
+import {
+  Modal,
+  ModalVariant,
+} from '@patternfly/react-core/deprecated';
 import { ExclamationTriangleIcon } from '@patternfly/react-icons';
 import { deleteActivationKey } from '../ActivationKeyActions';
 

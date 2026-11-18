@@ -144,7 +144,7 @@ test('Displays all expected tabs', async () => {
 
   await patientlyWaitFor(() => {
     // Check for tab navigation specifically
-    const tabsContainer = container.querySelector('.pf-v5-c-tabs');
+    const tabsContainer = container.querySelector('.pf-v6-c-tabs');
     expect(tabsContainer).toBeInTheDocument();
     expect(tabsContainer.textContent).toContain('Details');
     expect(tabsContainer.textContent).toContain('Products');
@@ -165,7 +165,9 @@ test('opens delete modal from kebab menu and confirms deletion', async () => {
     .delete(credentialDetailsPath)
     .reply(200, {});
 
-  const { getByLabelText, getByText, queryByText } = renderWithRedux(
+  const {
+    getByLabelText, getByText, getByRole, queryByText,
+  } = renderWithRedux(
     withCredentialRoute(<ContentCredentialsDetails />),
     renderOptions,
   );
@@ -187,7 +189,7 @@ test('opens delete modal from kebab menu and confirms deletion', async () => {
   });
 
   // Confirm deletion
-  fireEvent.click(getByText('Delete', { selector: '[data-ouia-component-id="delete-confirm-button"]' }));
+  fireEvent.click(getByRole('button', { name: 'Delete' }));
 
   assertNockRequest(getScope);
   assertNockRequest(deleteScope);
@@ -239,7 +241,9 @@ test('closes modal when delete fails', async () => {
       message: 'Cannot delete credential in use',
     });
 
-  const { getByLabelText, getByText, queryByText } = renderWithRedux(
+  const {
+    getByLabelText, getByText, getByRole, queryByText,
+  } = renderWithRedux(
     withCredentialRoute(<ContentCredentialsDetails />),
     renderOptions,
   );
@@ -255,7 +259,7 @@ test('closes modal when delete fails', async () => {
     expect(queryByText('Delete Content Credential')).toBeInTheDocument();
   });
 
-  fireEvent.click(getByText('Delete', { selector: '[data-ouia-component-id="delete-confirm-button"]' }));
+  fireEvent.click(getByRole('button', { name: 'Delete' }));
 
   await patientlyWaitFor(() => {
     expect(queryByText('Delete Content Credential')).not.toBeInTheDocument();
@@ -324,7 +328,7 @@ test('Tabs are not rendered during loading state', () => {
   expect(queryByText('Loading')).toBeInTheDocument();
 
   // Tabs should not be rendered while loading
-  const tabsContainer = container.querySelector('.pf-v5-c-tabs');
+  const tabsContainer = container.querySelector('.pf-v6-c-tabs');
   expect(tabsContainer).not.toBeInTheDocument();
 });
 
@@ -383,7 +387,7 @@ test('breadcrumb shows current credential name as active item', async () => {
   );
 
   await patientlyWaitFor(() => {
-    const activeItem = container.querySelector('.pf-v5-c-breadcrumb__item:last-child');
+    const activeItem = container.querySelector('.pf-v6-c-breadcrumb__item:last-child');
     expect(activeItem).toHaveTextContent('Test GPG Key');
   });
 

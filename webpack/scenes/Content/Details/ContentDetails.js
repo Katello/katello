@@ -4,9 +4,8 @@ import { Link, useParams } from 'react-router-dom';
 import {
   Grid,
   GridItem,
-  TextContent,
-  Text,
-  TextVariants,
+  Content,
+  ContentVariants,
   Flex,
   Breadcrumb,
   BreadcrumbItem,
@@ -78,11 +77,11 @@ const ContentDetails = () => {
         </Breadcrumb>
         <GridItem span={12} className="margin-top-24">
           <Flex>
-            <TextContent className={sizingStyles.w_100}>
-              <Text ouiaId="content-details-text" component={TextVariants.h1}>
+            <Content className={sizingStyles.w_100}>
+              <Content ouiaId="content-details-text" component={ContentVariants.h1}>
                 {contentDetailsResponse.name}
-              </Text>
-            </TextContent>
+              </Content>
+            </Content>
           </Flex>
           {headerFields.length > 0 && (
           <Grid hasGutter className="margin-top-16">

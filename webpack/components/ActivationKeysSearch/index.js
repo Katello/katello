@@ -1,22 +1,16 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useDispatch } from 'react-redux';
-import {
-  Form,
+import { Form,
   FormGroup,
   Spinner,
   EmptyState,
   Button,
-  Alert, EmptyStateHeader,
-} from '@patternfly/react-core';
-import {
-  Select,
-  SelectOption,
-  SelectVariant,
-} from '@patternfly/react-core/deprecated';
+  Alert } from '@patternfly/react-core';
 import { FormattedMessage } from 'react-intl';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { get } from 'foremanReact/redux/API';
 import { foremanUrl } from 'foremanReact/common/helpers';
+import ActivationKeysTypeahead from './ActivationKeysTypeahead';
 
 const getOrganizationIds = () => {
   const orgIdsElem = document.querySelector('#hostgroup_organization_ids');
@@ -45,7 +39,6 @@ const ActivationKeysSearch = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [activationKeys, setActivationKeys] = useState([]);
   const [selectedKeys, setSelectedKeys] = useState([]);
-  const [isOpen, setIsOpen] = useState(false);
   const dispatch = useDispatch();
 
   const ktLoadActivationKeys = useCallback(() => {
@@ -167,58 +160,33 @@ const ActivationKeysSearch = () => {
     ktSetParam();
   }, [getParamContainer, selectedKeys]);
 
-  if (organizationIds.length === 0) {
-    return (
-      <EmptyState>
-        <EmptyStateHeader
-          titleText={
-            <>{__('Please select an organization to view activation keys.')}</>
-          }
-          headingLevel="h4"
-        />
-      </EmptyState>
-    );
-  }
-
   const multiOrg = organizationIds.length > 1;
 
-  const onSelect = (_event, selection) => {
-    setIsOpen(false);
-    if (selectedKeys.includes(selection)) {
-      setSelectedKeys(prevState => prevState.filter(item => item !== selection));
-    } else {
-      setSelectedKeys(prevState => [...prevState, selection]);
-    }
-  };
+  const activationKeyOptions = useMemo(() => activationKeys.map(({ name, organization }) =>
+    (multiOrg ? `${name} — ${organization?.name}` : name)), [activationKeys, multiOrg]);
+
+  if (organizationIds.length === 0) {
+    return (
+      <EmptyState
+        headingLevel="h4"
+        titleText={__('Please select an organization to view activation keys.')}
+      />
+    );
+  }
 
   const isEmptyResults = activationKeys.length === 0;
   return (
     <div>
       <Form isHorizontal>
         <FormGroup label={__('Activation Keys')}>
-          <Select
+          <ActivationKeysTypeahead
             ouiaId="ak-select"
-            variant={SelectVariant.typeaheadMulti}
-            onToggle={(_event, val) => setIsOpen(val)}
-            onSelect={onSelect}
+            options={activationKeyOptions}
             selections={selectedKeys}
-            isOpen={isOpen}
-            isCreatable
-            shouldResetOnSelect
+            onChange={setSelectedKeys}
             isDisabled={isLoading || isEmptyResults}
-            placeholderText={
-              isEmptyResults
-                ? __('No activation keys available')
-                : null
-            }
-          >
-            {activationKeys.map(({ id, name, organization }) => {
-              const label = multiOrg ? `${name} — ${organization?.name}` : name;
-              return (
-                <SelectOption key={id} value={label} />
-              );
-            })}
-          </Select>
+            placeholder={isEmptyResults ? __('No activation keys available') : ''}
+          />
         </FormGroup>
         <Alert title={__('Activation Key information')} variant="info" ouiaId="ak-info">
           <p>{__("The value will be available in templates as @host.params['kt_activation_keys']")}</p>

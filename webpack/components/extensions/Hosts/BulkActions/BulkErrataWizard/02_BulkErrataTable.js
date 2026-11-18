@@ -2,17 +2,16 @@ import React, { useEffect, useContext } from 'react';
 import {
   Alert,
   ToolbarItem,
-  Text,
-  TextContent,
-  TextVariants,
+  Content,
+  ContentVariants,
 } from '@patternfly/react-core';
 import { TableText } from '@patternfly/react-table';
-import TableIndexPage from 'foremanReact/components/PF4/TableIndexPage/TableIndexPage';
+import TableIndexPage from 'foremanReact/components/PF/TableIndexPage/TableIndexPage';
 import { translate as __ } from 'foremanReact/common/I18n';
-import SelectAllCheckbox from 'foremanReact/components/PF4/TableIndexPage/Table/SelectAllCheckbox';
+import SelectAllCheckbox from 'foremanReact/components/PF/TableIndexPage/Table/SelectAllCheckbox';
 import { STATUS, getControllerSearchProps } from 'foremanReact/constants';
-import { RowSelectTd } from 'foremanReact/components/PF4/TableIndexPage/RowSelectTd';
-import { getPageStats } from 'foremanReact/components/PF4/TableIndexPage/Table/helpers';
+import { RowSelectTd } from 'foremanReact/components/PF/TableIndexPage/RowSelectTd';
+import { getPageStats } from 'foremanReact/components/PF/TableIndexPage/Table/helpers';
 import { BulkErrataWizardContext, ERRATA_URL } from './BulkErrataWizard';
 import { ErrataType, ErrataSeverity } from '../../../../../components/Errata';
 import katelloApi from '../../../../../services/api';
@@ -117,14 +116,12 @@ const BulkErrataTable = () => {
 
   return (
     <>
-      <TextContent>
-        <Text ouiaId="mew-step-3-header" component={TextVariants.h3}>
-          {__('Apply errata')}
-        </Text>
-        <Text ouiaId="mew-step-3-content" component={TextVariants.p}>
-          {__('Select errata to apply on the selected hosts. Some errata may already be applied on some hosts.')}
-        </Text>
-      </TextContent>
+      <Content ouiaId="mew-step-3-header" component={ContentVariants.h3}>
+        {__('Apply errata')}
+      </Content>
+      <Content ouiaId="mew-step-3-content" component={ContentVariants.p}>
+        {__('Select errata to apply on the selected hosts. Some errata may already be applied on some hosts.')}
+      </Content>
       {selectedCount === 0 && hasInteracted && (
         <Alert
           ouiaId="no-errata-alert"

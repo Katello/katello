@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import PropTypes from 'prop-types';
 import {
-  Table /* data-codemods */, Thead, Tbody, Tr, Th,
+  Table, Thead, Tbody, Tr, Th,
   Td,
 } from '@patternfly/react-table';
 import { EnterpriseIcon, RegistryIcon } from '@patternfly/react-icons';
