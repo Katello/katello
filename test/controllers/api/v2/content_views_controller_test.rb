@@ -121,6 +121,84 @@ module Katello
       post :publish, params: { :id => target_view.id, :environment_ids => [2] }
     end
 
+    def test_publish_with_environment_ids_denied_without_env_permission
+      # Mirrors SAT-54723: user may promote only to @library/@dev, not to @staging
+      user = User.unscoped.find(users(:restricted).id)
+      view_search = "name=\"#{@library_dev_view.name}\""
+      allowed_env_search = "name=\"#{@dev.name}\""
+      setup_user_with_permissions([
+        {:name => :view_content_views, :search => view_search},
+        {:name => :publish_content_views, :search => view_search},
+        {:name => :promote_or_remove_content_views, :search => view_search},
+        {:name => :promote_or_remove_content_views_to_environments, :search => allowed_env_search},
+        :view_lifecycle_environments,
+      ], user)
+      login_user(user)
+
+      ::ForemanTasks.expects(:async_task).never
+
+      post :publish, params: { :id => @library_dev_view.id, :environment_ids => [@dev.id, @staging.id] }
+
+      assert_response :forbidden
+    end
+
+    def test_publish_with_environment_ids_denied_without_cv_promote_permission
+      user = User.unscoped.find(users(:restricted).id)
+      view_search = "name=\"#{@library_dev_view.name}\""
+      setup_user_with_permissions([
+        {:name => :view_content_views, :search => view_search},
+        {:name => :publish_content_views, :search => view_search},
+        :promote_or_remove_content_views_to_environments,
+        :view_lifecycle_environments,
+      ], user)
+      login_user(user)
+
+      ::ForemanTasks.expects(:async_task).never
+
+      post :publish, params: { :id => @library_dev_view.id, :environment_ids => [@dev.id] }
+
+      assert_response :forbidden
+    end
+
+    def test_publish_with_environment_ids_allowed_with_env_permission
+      user = User.unscoped.find(users(:restricted).id)
+      view_search = "name=\"#{@library_dev_view.name}\""
+      env_search = "name=\"#{@dev.name}\" or name=\"#{@staging.name}\""
+      setup_user_with_permissions([
+        {:name => :view_content_views, :search => view_search},
+        {:name => :publish_content_views, :search => view_search},
+        {:name => :promote_or_remove_content_views, :search => view_search},
+        {:name => :promote_or_remove_content_views_to_environments, :search => env_search},
+        :view_lifecycle_environments,
+      ], user)
+      login_user(user)
+
+      assert_async_task ::Actions::Katello::ContentView::Publish do |view, _description, params|
+        assert_equal @library_dev_view, view
+        assert_equal [@dev.id.to_s, @staging.id.to_s].sort, params[:environment_ids].map(&:to_s).sort
+      end
+
+      post :publish, params: { :id => @library_dev_view.id, :environment_ids => [@dev.id, @staging.id] }
+
+      assert_response :success
+    end
+
+    def test_publish_without_environment_ids_does_not_need_env_permission
+      user = User.unscoped.find(users(:restricted).id)
+      view_search = "name=\"#{@library_dev_view.name}\""
+      setup_user_with_permissions([
+        {:name => :view_content_views, :search => view_search},
+        {:name => :publish_content_views, :search => view_search},
+      ], user)
+      login_user(user)
+
+      assert_async_task ::Actions::Katello::ContentView::Publish
+
+      post :publish, params: { :id => @library_dev_view.id }
+
+      assert_response :success
+    end
+
     def test_create_fail_without_organization_id
       post :create, params: { :name => "My View", :label => "My_View", :description => "Cool" }
 
