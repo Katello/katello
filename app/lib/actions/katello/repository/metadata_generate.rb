@@ -17,12 +17,14 @@ module Actions
             ::Katello::Validators::RepositoryContainerPathValidator.validate_existing!(repository, user: ::User.current)
           end
 
-          plan_action(Pulp3::Orchestration::Repository::GenerateMetadata,
-                        repository, smart_proxy,
-                        :force_publication => force_publication,
-                        :source_repository => source_repository,
-                        :matching_content => matching_content,
-                        :contents_changed => options.fetch(:contents_changed, true))
+          generate_options = { :force_publication => force_publication,
+                               :source_repository => source_repository,
+                               :matching_content => matching_content }
+          generate_options[:contents_changed] = options[:contents_changed] if options.key?(:contents_changed)
+          generate_options.merge!(options.slice(:reuse_version, :source_version_href, :source_version_prn,
+                                                :source_publication_href, :source_publication_prn,
+                                                :source_content_index_id))
+          plan_action(Pulp3::Orchestration::Repository::GenerateMetadata, repository, smart_proxy, generate_options)
 
           if repository.deb? && repository.content && !repository.content.content_url.end_with?(repository.deb_content_url_options)
             plan_action(::Actions::Candlepin::Product::ContentUpdate,
