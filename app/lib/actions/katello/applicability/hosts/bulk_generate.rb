@@ -42,8 +42,9 @@ module Actions
           end
 
           def humanized_name
-            if input && input[:host_ids]&.length == 1
-              _("Bulk generate applicability for host %s" % hostname(input[:host_ids]&.first))
+            host_ids = input&.[](:host_ids)
+            if host_ids&.length == 1
+              _("Bulk generate applicability for host %s") % hostname(host_ids.first)
             else
               _("Bulk generate applicability for hosts")
             end
