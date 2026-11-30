@@ -636,7 +636,8 @@ Foreman::Plugin.register :katello do
         type: :integer,
         default: 50,
         full_name: N_('Applicability Batch Size'),
-        description: N_("Number of host applicability calculations to process per task.")
+        description: N_("Number of host applicability calculations to process per task."),
+        validate: { numericality: { greater_than: 0 } }
 
       setting 'bulk_load_size',
         type: :integer,
