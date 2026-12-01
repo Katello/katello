@@ -133,7 +133,14 @@ module Katello
               source_repo_ids.each do |source_repo_id|
                 source_repo_version = ::Katello::Repository.find(source_repo_id).version_href
                 config = { source_repo_version: source_repo_version, dest_repo: dest_repo_href, content: content_unit_hrefs }
-                config[:dest_base_version] = dest_repo_id_map[:base_version] if dest_repo_id_map[:base_version]
+                if dest_repo_id_map[:base_version]
+                  config[:dest_base_version] = dest_repo_id_map[:base_version]
+                else
+                  # A soft copy's local version is created at run time by the copy seed;
+                  # base the unit copy on it so the pre-copy content is not dropped.
+                  latest_version_href = dest_repo.backend_service(SmartProxy.pulp_primary).latest_version_href
+                  config[:dest_base_version] = latest_version_href.split('/')[-1].to_i if latest_version_href.present?
+                end
                 data.config << config
               end
             end

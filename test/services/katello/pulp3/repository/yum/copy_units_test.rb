@@ -160,6 +160,34 @@ module Katello
           assert_equal "task", @repo_service.copy_content_chunked(data)
         end
 
+        def test_multi_copy_units_bases_a_soft_copy_on_its_seeded_version
+          source_repo = katello_repositories(:fedora_17_x86_64)
+          dest_repo = katello_repositories(:fedora_17_x86_64_duplicate)
+          source_repo.stubs(:library_instance?).returns(true)
+          source_repo.stubs(:version_href).returns('/pulp/api/v3/repositories/rpm/rpm/source/versions/2/')
+          dest_repo.stubs(:soft_copy_of_library?).returns(true)
+          dest_repo.stubs(:backend_service).returns(stub(:latest_version_href => '/pulp/api/v3/repositories/rpm/rpm/dest/versions/7/'))
+          ::Katello::Repository.stubs(:find).with(source_repo.id).returns(source_repo)
+          ::Katello::Repository.stubs(:find).with(dest_repo.id).returns(dest_repo)
+          Katello::Pulp3::Repository::Yum.any_instance.stubs(:repository_reference)
+            .returns(stub(:repository_href => '/pulp/api/v3/repositories/rpm/rpm/dest/'))
+          Katello::Pulp3::Repository::Yum.any_instance.stubs(:modulemd_defaults).returns([])
+          Katello::Pulp3::Repository::Yum.any_instance.stubs(:packageenvironments).returns([])
+          copy_api = mock('copy_api')
+          Katello::Pulp3::Api::Yum.any_instance.stubs(:copy_api).returns(copy_api)
+          sent = nil
+          copy_api.expects(:copy_content).once.returns('task').with do |data|
+            sent = data.config.first
+            true
+          end
+
+          repo_map = { [source_repo.id] => { dest_repo: dest_repo.id, base_version: nil,
+                                             content_unit_hrefs: ['unit'] } }
+
+          assert_equal ['task'], @repo_service.multi_copy_units(repo_map, false)
+          assert_equal 7, sent[:dest_base_version]
+        end
+
         def test_copy_content_chunked_keeps_every_destination_for_dependency_solving
           data = PulpRpmClient::Copy.new
           data.dependency_solving = true
