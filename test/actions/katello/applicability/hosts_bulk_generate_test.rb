@@ -91,5 +91,18 @@ module ::Actions::Katello::Applicability::Hosts
       assert_equal [1, 3], ::Katello::HostQueueElement.pluck(:host_id).sort
       assert ::Katello::Event.where(event_type: ::Katello::Events::GenerateHostApplicability::EVENT_TYPE).exists?
     end
+
+    it 'requeues the rest of the batch when the worker stops mid-batch' do
+      shutdown = Class.new(Exception) # rubocop:disable Lint/InheritException
+      ::Katello::ApplicableHostQueue.push_hosts([1, 2, 3, 4])
+      stub_facets(1 => facet(ActiveRecord::Deadlocked), 2 => facet(shutdown))
+      Rails.logger.expects(:warn).with { |message| message.start_with?('Requeueing host 1 ') }
+      Rails.logger.expects(:warn).with('Requeueing hosts for applicability calculation: 1 after transient errors, 1 unfinished')
+
+      assert_raises(shutdown) { run_bulk_generate }
+
+      assert_equal [1, 2, 3, 4], ::Katello::HostQueueElement.pluck(:host_id).sort
+      assert ::Katello::Event.where(event_type: ::Katello::Events::GenerateHostApplicability::EVENT_TYPE).exists?
+    end
   end
 end
