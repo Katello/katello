@@ -33,7 +33,7 @@ module Actions
             fail "Error calculating applicability for one or more hosts" if output[:failed_host_count] > 0
           ensure
             # Requeued only now so this task doesn't keep retrying them
-            ::Katello::ApplicableHostQueue.push_hosts(@requeue_host_ids) if @requeue_host_ids&.any?
+            ::Katello::Host::ContentFacet.trigger_applicability_generation(@requeue_host_ids) if @requeue_host_ids&.any?
           end
 
           def rescue_strategy

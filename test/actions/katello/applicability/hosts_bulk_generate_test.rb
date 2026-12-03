@@ -89,6 +89,7 @@ module ::Actions::Katello::Applicability::Hosts
 
       assert_equal 1, action.output[:host_count]
       assert_equal [1, 3], ::Katello::HostQueueElement.pluck(:host_id).sort
+      assert ::Katello::Event.where(event_type: ::Katello::Events::GenerateHostApplicability::EVENT_TYPE).exists?
     end
   end
 end
