@@ -262,21 +262,6 @@ module ::Actions::Katello::ContentView
       assert_equal run.input[:content_view_version_id], run.output[:auto_publish_content_view_version_id]
       assert_equal [1, 2, 3], run.output[:auto_publish_content_view_ids]
     end
-
-    context 'finalize phase' do
-      it 'updates errata counts and status' do
-        content_facet = katello_content_facets(:content_facet_two)
-        action.stubs(:input).returns(
-          content_view_version_id: content_facet.content_view_environments.first.content_view_version.id,
-          content_view_id: content_facet.content_view_environments.first.content_view_id,
-          environment_id: content_facet.content_view_environments.first.environment_id,
-          history_id: Katello::ContentViewHistory.first.id
-        )
-        Katello::Host::ContentFacet.any_instance.expects(:update_applicability_counts)
-        Katello::Host::ContentFacet.any_instance.expects(:update_errata_status)
-        action.finalize
-      end
-    end
   end
 
   class RefreshRollingRepoTest < TestBase
@@ -545,18 +530,35 @@ module ::Actions::Katello::ContentView
       assert_action_planned(action, Actions::Katello::ContentView::CapsuleSync)
     end
 
-    context 'finalize phase' do
-      it 'updates errata counts and status' do
-        content_facet = katello_content_facets(:content_facet_two)
-        action.stubs(:input).returns(
-          content_view_id: content_facet.content_view_environments.first.content_view_id,
-          environment_id: content_facet.content_view_environments.first.environment_id,
-          history_id: Katello::ContentViewHistory.first.id
-        )
-        Katello::Host::ContentFacet.any_instance.expects(:update_applicability_counts)
-        Katello::Host::ContentFacet.any_instance.expects(:update_errata_status)
-        action.finalize
-      end
+    it 'schedules the host status refresh with the roots of the repositories it changed' do
+      action.stubs(:task).returns(success_task)
+      action.stubs(:sync_proxies?).returns(false)
+      repo = katello_repositories(:fedora_17_x86_64)
+
+      ForemanTasks.expects(:async_task).with(Actions::Katello::ContentView::UpdateHostStatus,
+                                             content_view_version.content_view, environment, [repo.root_id]).once
+      plan_action(action, content_view_version, environment, 'description', true, [repo.id])
+      action.trigger_post_tasks(nil)
+    end
+
+    it 'does not schedule the host status refresh when an incremental update changed nothing' do
+      action.stubs(:task).returns(success_task)
+      action.stubs(:sync_proxies?).returns(false)
+
+      ForemanTasks.expects(:async_task).with(Actions::Katello::ContentView::UpdateHostStatus,
+                                             content_view_version.content_view, environment, anything).never
+      plan_action(action, content_view_version, environment, 'description', true, [])
+      action.trigger_post_tasks(nil)
+    end
+
+    it 'schedules the host status refresh for every host of a plain promotion' do
+      action.stubs(:task).returns(success_task)
+      action.stubs(:sync_proxies?).returns(false)
+
+      ForemanTasks.expects(:async_task).with(Actions::Katello::ContentView::UpdateHostStatus,
+                                             content_view_version.content_view, environment).once
+      plan_action(action, content_view_version, environment, 'description')
+      action.trigger_post_tasks(nil)
     end
   end
 
