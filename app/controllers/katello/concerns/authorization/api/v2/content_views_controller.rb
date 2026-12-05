@@ -6,7 +6,8 @@ module Katello
       before_action :authorize_destroy, :only => [:destroy]
       before_action :authorize_remove_from_environment, :only => [:remove_from_environment]
       before_action :authorize_remove, :only => [:remove]
-      before_action :authorize_publish_environments, :only => [:publish]
+      # authorize_publish_environments is registered on the controller after
+      # find_authorized_katello_resource so out-of-scope views return 404.
     end
 
     private
@@ -197,16 +198,16 @@ module Katello
 
     # Publishing with environment_ids also promotes the new version.
     # Same permissions as ContentViewVersionsController#validate_promotable
-    # (SAT-54723 / #40111).
+    # (SAT-54723 / #40111). Runs after find_authorized_katello_resource so
+    # @content_view is already scoped via :publishable.
     def authorize_publish_environments
       environment_ids = sanitized_environment_ids
       return true if environment_ids.blank?
 
-      view = find_content_view_for_authorization
       environments = KTEnvironment.where(:id => environment_ids)
 
-      unless view.promotable_or_removable?
-        return deny_access(_("You are not allowed to promote Content View %s") % view.name)
+      unless @content_view.promotable_or_removable?
+        return deny_access(_("You are not allowed to promote Content View %s") % @content_view.name)
       end
 
       not_promotable = environments.reject(&:promotable_or_removable?)

@@ -203,6 +203,28 @@ module Katello
       assert_response :success
     end
 
+    def test_publish_with_environment_ids_out_of_scope_is_not_found
+      user = User.unscoped.find(users(:restricted).id)
+      other_view = ContentView.find(katello_content_views(:candlepin_default_cv).id)
+      view_search = "name=\"#{other_view.name}\""
+      permissions = [
+        {:name => :view_content_views, :search => view_search},
+        {:name => :publish_content_views, :search => view_search},
+        {:name => :promote_or_remove_content_views, :search => view_search},
+        :promote_or_remove_content_views_to_environments,
+        :view_lifecycle_environments,
+      ]
+      setup_user_with_permissions(permissions, user)
+      login_user(user)
+
+      ::ForemanTasks.expects(:async_task).never
+
+      post :publish, params: { :id => @library_dev_view.id, :environment_ids => [@dev.id] }
+
+      assert_response :not_found
+      refute_includes @response.body, @library_dev_view.name
+    end
+
     def test_create_fail_without_organization_id
       post :create, params: { :name => "My View", :label => "My_View", :description => "Cool" }
 
