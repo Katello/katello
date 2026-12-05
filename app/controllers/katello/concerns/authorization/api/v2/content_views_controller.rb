@@ -212,7 +212,7 @@ module Katello
 
       not_promotable = environments.reject(&:promotable_or_removable?)
       if not_promotable.any?
-        return deny_access(_("You are not allowed to promote to Environments %s") % not_promotable.map(&:name).join(', '))
+        return deny_access
       end
 
       true
