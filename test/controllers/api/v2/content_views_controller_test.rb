@@ -126,13 +126,14 @@ module Katello
       user = User.unscoped.find(users(:restricted).id)
       view_search = "name=\"#{@library_dev_view.name}\""
       allowed_env_search = "name=\"#{@dev.name}\""
-      setup_user_with_permissions([
+      permissions = [
         {:name => :view_content_views, :search => view_search},
         {:name => :publish_content_views, :search => view_search},
         {:name => :promote_or_remove_content_views, :search => view_search},
         {:name => :promote_or_remove_content_views_to_environments, :search => allowed_env_search},
         :view_lifecycle_environments,
-      ], user)
+      ]
+      setup_user_with_permissions(permissions, user)
       login_user(user)
 
       ::ForemanTasks.expects(:async_task).never
@@ -145,12 +146,13 @@ module Katello
     def test_publish_with_environment_ids_denied_without_cv_promote_permission
       user = User.unscoped.find(users(:restricted).id)
       view_search = "name=\"#{@library_dev_view.name}\""
-      setup_user_with_permissions([
+      permissions = [
         {:name => :view_content_views, :search => view_search},
         {:name => :publish_content_views, :search => view_search},
         :promote_or_remove_content_views_to_environments,
         :view_lifecycle_environments,
-      ], user)
+      ]
+      setup_user_with_permissions(permissions, user)
       login_user(user)
 
       ::ForemanTasks.expects(:async_task).never
@@ -164,13 +166,14 @@ module Katello
       user = User.unscoped.find(users(:restricted).id)
       view_search = "name=\"#{@library_dev_view.name}\""
       env_search = "name=\"#{@dev.name}\" or name=\"#{@staging.name}\""
-      setup_user_with_permissions([
+      permissions = [
         {:name => :view_content_views, :search => view_search},
         {:name => :publish_content_views, :search => view_search},
         {:name => :promote_or_remove_content_views, :search => view_search},
         {:name => :promote_or_remove_content_views_to_environments, :search => env_search},
         :view_lifecycle_environments,
-      ], user)
+      ]
+      setup_user_with_permissions(permissions, user)
       login_user(user)
 
       assert_async_task ::Actions::Katello::ContentView::Publish do |view, _description, params|
@@ -186,10 +189,11 @@ module Katello
     def test_publish_without_environment_ids_does_not_need_env_permission
       user = User.unscoped.find(users(:restricted).id)
       view_search = "name=\"#{@library_dev_view.name}\""
-      setup_user_with_permissions([
+      permissions = [
         {:name => :view_content_views, :search => view_search},
         {:name => :publish_content_views, :search => view_search},
-      ], user)
+      ]
+      setup_user_with_permissions(permissions, user)
       login_user(user)
 
       assert_async_task ::Actions::Katello::ContentView::Publish

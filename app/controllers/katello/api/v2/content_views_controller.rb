@@ -7,7 +7,6 @@ module Katello
 
     before_action :find_authorized_katello_resource, :except => [:index, :create, :copy, :auto_complete_search]
     before_action :ensure_non_generated, only: [:publish]
-    before_action :authorize_publish_environments, only: [:publish]
     before_action :ensure_non_default, :except => [:index, :create, :copy, :auto_complete_search]
     before_action :find_organization, :only => [:create]
     before_action :find_optional_organization, :only => [:index, :auto_complete_search]
@@ -259,31 +258,6 @@ module Katello
       ensure_non_default
       new_content_view = @content_view.copy(params[:content_view][:name])
       respond_for_create :resource => new_content_view
-    end
-
-    private
-
-    # Publishing with environment_ids also promotes the new version to those
-    # environments. That is a promotion, so it needs the same permissions as
-    # ContentViewVersionsController#promote: promote_or_remove_content_views on
-    # the content view and promote_or_remove_content_views_to_environments on
-    # every requested lifecycle environment (see SAT-54723 / #40111).
-    def authorize_publish_environments
-      environment_ids = sanitized_environment_ids
-      return true if environment_ids.blank?
-
-      environments = KTEnvironment.where(:id => environment_ids)
-
-      unless @content_view.promotable_or_removable?
-        return deny_access(_("You are not allowed to promote Content View %s") % @content_view.name)
-      end
-
-      not_promotable = environments.reject(&:promotable_or_removable?)
-      if not_promotable.any?
-        return deny_access(_("You are not allowed to promote to Environments %s") % not_promotable.map(&:name).join(', '))
-      end
-
-      true
     end
   end
 end
