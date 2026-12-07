@@ -6,6 +6,12 @@ module ::Actions::Katello::ContentView
     let(:action) { create_action action_class }
     let(:success_task) { ForemanTasks::Task::DynflowTask.create!(state: :success, result: "good") }
     let(:pending_task) { ForemanTasks::Task::DynflowTask.create!(state: :pending, result: "good", id: 123) }
+
+    def run_post_tasks_on_success
+      assert_includes action_class.execution_plan_hooks.on(:success), :trigger_post_tasks
+      action.trigger_post_tasks(action.execution_plan)
+    end
+
     before(:all) do
       set_user
     end
@@ -263,18 +269,34 @@ module ::Actions::Katello::ContentView
       assert_equal [1, 2, 3], run.output[:auto_publish_content_view_ids]
     end
 
-    context 'finalize phase' do
-      it 'updates errata counts and status' do
-        content_facet = katello_content_facets(:content_facet_two)
-        action.stubs(:input).returns(
-          content_view_version_id: content_facet.content_view_environments.first.content_view_version.id,
-          content_view_id: content_facet.content_view_environments.first.content_view_id,
-          environment_id: content_facet.content_view_environments.first.environment_id,
-          history_id: Katello::ContentViewHistory.first.id
-        )
-        Katello::Host::ContentFacet.any_instance.expects(:update_applicability_counts)
-        Katello::Host::ContentFacet.any_instance.expects(:update_errata_status)
-        action.finalize
+    context 'post-publish tasks' do
+      let(:library) { content_view.organization.library }
+
+      before { action.stubs(:task).returns(success_task) }
+
+      it 'enqueues the Library host refresh even when no capsule needs syncing' do
+        plan_action(action, content_view)
+        ::SmartProxy.stubs(:sync_needed?).with(library).returns(false)
+        ::ForemanTasks.expects(:async_task).with(UpdateHostStatus, content_view, library).once
+
+        run_post_tasks_on_success
+      end
+
+      it 'does not enqueue Library post-tasks when publish skips promotion' do
+        plan_action(action, content_view, '', skip_promotion: true)
+        ::SmartProxy.stubs(:sync_needed?).with(library).returns(true)
+        ::ForemanTasks.expects(:async_task).never
+
+        run_post_tasks_on_success
+      end
+
+      it 'enqueues both the Library host refresh and capsule sync when sync is needed' do
+        plan_action(action, content_view)
+        ::SmartProxy.stubs(:sync_needed?).with(library).returns(true)
+        ::ForemanTasks.expects(:async_task).with(UpdateHostStatus, content_view, library).once
+        ::ForemanTasks.expects(:async_task).with(CapsuleSync, content_view, library).once
+
+        run_post_tasks_on_success
       end
     end
   end
@@ -545,18 +567,14 @@ module ::Actions::Katello::ContentView
       assert_action_planned(action, Actions::Katello::ContentView::CapsuleSync)
     end
 
-    context 'finalize phase' do
-      it 'updates errata counts and status' do
-        content_facet = katello_content_facets(:content_facet_two)
-        action.stubs(:input).returns(
-          content_view_id: content_facet.content_view_environments.first.content_view_id,
-          environment_id: content_facet.content_view_environments.first.environment_id,
-          history_id: Katello::ContentViewHistory.first.id
-        )
-        Katello::Host::ContentFacet.any_instance.expects(:update_applicability_counts)
-        Katello::Host::ContentFacet.any_instance.expects(:update_errata_status)
-        action.finalize
-      end
+    it 'enqueues the host refresh for the environment that was promoted to' do
+      dev = katello_environments(:dev)
+      action.stubs(:task).returns(success_task)
+      plan_action(action, content_view_version, dev, 'description')
+      ::SmartProxy.stubs(:sync_needed?).with(dev).returns(false)
+      ::ForemanTasks.expects(:async_task).with(UpdateHostStatus, content_view_version.content_view, dev).once
+
+      run_post_tasks_on_success
     end
   end
 
@@ -998,6 +1016,20 @@ module ::Actions::Katello::ContentView
 
   class Dynflow::Testing::DummyPlannedAction
     def new_content_view_version
+    end
+  end
+
+  class UpdateHostStatusTest < TestBase
+    let(:action_class) { UpdateHostStatus }
+
+    it 'refreshes the view and environment passed to the worker' do
+      view = katello_content_views(:library_dev_view)
+      dev = katello_environments(:dev)
+      plan_action(action, view, dev)
+      ::Katello::ContentView.stubs(:find).with(view.id).returns(view)
+      view.expects(:update_host_statuses).with(dev).once
+
+      run_action(action)
     end
   end
 
