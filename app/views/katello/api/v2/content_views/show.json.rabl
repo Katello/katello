@@ -5,9 +5,7 @@ extends "katello/api/v2/content_views/base"
 attributes :content_host_count
 
 node :errors do
-  unless @resource.valid?
-    attribute :messages => @resource.errors.full_messages
-  end
+  { :messages => @resource.errors.full_messages } unless @resource.valid?
 end
 
 child :duplicate_repositories_to_publish => :duplicate_repositories_to_publish do
