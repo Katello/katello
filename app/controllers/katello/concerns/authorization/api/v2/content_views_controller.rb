@@ -194,6 +194,24 @@ module Katello
       return deny_access unless hostgroups.all? { |hg| hg.authorized?('edit_hostgroups') }
     end
 
+    def authorize_publish_environments
+      environment_ids = sanitized_environment_ids
+      return true if environment_ids.blank?
+
+      environments = KTEnvironment.where(:id => environment_ids)
+
+      unless @content_view.promotable_or_removable?
+        return deny_access(_("You are not allowed to promote Content View %s") % @content_view.name)
+      end
+
+      not_promotable = environments.reject(&:promotable_or_removable?)
+      if not_promotable.any?
+        return deny_access
+      end
+
+      true
+    end
+
     def find_content_view_for_authorization
       ContentView.find(params[:id])
     end
