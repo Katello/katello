@@ -1121,13 +1121,58 @@ module Katello
       full_index = options.fetch(:full_index, false)
       source_repository = options.fetch(:source_repository, nil)
       changes = options[:changed_from] && version_change_filters(options[:changed_from])
+      indexed_whole = false
       if self.yum? && !self.primary?
         index_linked_repo
       elsif changes
-        index_version_changes(changes)
-      elsif source_repository && !repository_type.unique_content_per_repo
+        index_whole_version { index_version_changes(changes) }
+        indexed_whole = true
+      elsif source_repository && !repository_type.unique_content_per_repo && source_repository.version_href == version_href
         copy_indexed_data(source_repository)
       else
+        run_content_index_passes(full_index)
+        indexed_whole = true
+      end
+      self.update_columns(last_indexed: DateTime.now) unless indexed_whole
+
+      true
+    end
+
+    # Runs a pass that leaves the repository's associations describing its whole
+    # current version, then points the repository at that version's index. The lock
+    # also keeps GC from reclaiming the index between the pass and the pointer.
+    def index_whole_version(seed_types: false)
+      return yield if version_href.blank?
+
+      attempts = 0
+      # With a caller-owned transaction the retry has to happen there; retrying this
+      # pass inside an aborted transaction cannot succeed.
+      caller_transaction = ::Katello::ContentIndex.connection.transaction_open?
+      begin
+        ::Katello::ContentIndex.with_version_lock(version_href) do |index|
+          prepare_content_index_pointer
+          yield
+          seed_content_index_types(index) if seed_types
+          publish_content_index_pointer
+          update_columns(last_indexed: DateTime.now)
+        end
+      rescue ActiveRecord::Deadlocked
+        raise if caller_transaction || (attempts += 1) > 3
+        sleep(rand(1..5))
+        retry
+      end
+    end
+
+    # A filtered upload only lists the uploaded unit type; the other types describe
+    # the same version, so seed them from the repository rows before publishing.
+    def seed_content_index_types(index)
+      repository_type.content_types_to_index.each do |type|
+        ::Katello::ContentUnitIndexer.new(content_type: type, repository: self).seed_content_index(index)
+      end
+    end
+
+    def run_content_index_passes(full_index)
+      index_whole_version do
         repository_type.content_types_to_index.each do |type|
           Katello::Logging.time("CONTENT_INDEX", data: {type: type.model_class}) do
             Katello::ContentUnitIndexer.new(content_type: type, repository: self, optimized: !full_index).import_all
@@ -1135,9 +1180,6 @@ module Katello
         end
         repository_type.index_additional_data_proc&.call(self)
       end
-      self.update!(last_indexed: DateTime.now)
-
-      true
     end
 
     def in_content_view?(content_view)
