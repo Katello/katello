@@ -489,6 +489,24 @@ module Katello
       end
     end
 
+    def test_available_incremental_updates_skips_content_view_without_errata
+      ::Host::Managed.any_instance.stubs(:update_candlepin_associations)
+      needed = katello_content_view_environments(:library_view_version_1_dev)
+      unrelated = katello_content_view_environments(:library_default_view_environment)
+      @host1.content_facet.content_view_environments = [needed, unrelated]
+
+      ::Katello::Host::ContentFacet.expects(:with_non_installable_errata).returns(
+        ::Katello::Host::ContentFacet.where(:id => @host1.content_facet.id)
+      )
+
+      post :available_incremental_updates, params: { :included => {:ids => [@host1.id]}, :organization_id => @org.id, :errata_ids => [katello_errata(:security).errata_id] }
+
+      assert_response :success
+      version_ids = JSON.parse(response.body).map { |item| item['content_view_version']['id'] }
+      assert_includes version_ids, needed.content_view_version_id
+      refute_includes version_ids, unrelated.content_view_version_id
+    end
+
     def test_available_incremental_updates
       ContentViewVersion.any_instance.stubs(:content_counts).returns(
                      :package_count => 0, :errata_count => 0, :puppet_module_count => 0)

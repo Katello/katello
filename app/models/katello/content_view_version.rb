@@ -246,10 +246,15 @@ module Katello
     end
 
     def components_needing_errata(errata)
-      component_repos = Repository.where(:content_view_version_id => self.components)
-      library_repos = Repository.where(:id => component_repos.pluck(:library_instance_id)).with_errata(errata)
-      component_repos -= component_repos.with_errata(errata) #find component repos without the errata
-      component_repos.select { |repo| library_repos.include?(repo.library_instance) }.map(&:content_view_version).uniq
+      repositories_missing_errata(Repository.where(:content_view_version_id => self.components), errata).
+        map(&:content_view_version).uniq
+    end
+
+    # A published version needs an incremental update when one of its archived
+    # repositories is missing an erratum that is present in the library repository
+    # it was copied from.
+    def needs_errata?(errata)
+      repositories_missing_errata(archived_repos, errata).any?
     end
 
     def packages
@@ -461,6 +466,38 @@ module Katello
     end
 
     private
+
+    # Repositories that are missing at least one requested erratum present in the
+    # library repository they were copied from. Each erratum is compared on its
+    # own, so a repository that already has one requested erratum still matches
+    # when another is missing.
+    def repositories_missing_errata(repositories, errata)
+      repos = repositories.to_a
+      errata_ids = Array(errata).map(&:id)
+      return [] if repos.empty? || errata_ids.empty?
+
+      library_ids = repos.filter_map(&:library_instance_id).uniq
+      return [] if library_ids.empty?
+
+      library_errata = errata_ids_by_repository(library_ids, errata_ids)
+      return [] if library_errata.empty?
+
+      present = errata_ids_by_repository(repos.map(&:id), errata_ids)
+      repos.select do |repo|
+        library_errata.fetch(repo.library_instance_id, []).any? do |erratum_id|
+          !present.fetch(repo.id, []).include?(erratum_id)
+        end
+      end
+    end
+
+    def errata_ids_by_repository(repository_ids, errata_ids)
+      RepositoryErratum.where(:repository_id => repository_ids, :erratum_id => errata_ids).
+        pluck(:repository_id, :erratum_id).
+        each_with_object({}) do |(repository_id, erratum_id), grouped|
+          grouped[repository_id] ||= []
+          grouped[repository_id] << erratum_id
+        end
+    end
 
     def remove_environment(env)
       content_view.remove_environment(env) unless content_view.content_view_versions.in_environment(env).count > 1
