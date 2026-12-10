@@ -14,7 +14,7 @@ const ManifestHistoryContent = ({ manifestHistory }) => {
         documentation={{
           label: __('Learn more about adding subscription manifests in '),
           buttonLabel: __('the documentation.'),
-          url: getDocsURL('Managing_Content', 'Managing_Red_Hat_Subscriptions_content-management'),
+          url: getDocsURL('Managing_Content', 'manage-red-hat-subscriptions'),
         }}
       />
     );

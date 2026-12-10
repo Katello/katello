@@ -141,7 +141,7 @@ const ContentViewRepositories = ({ cvId, details }) => {
     __('Status'),
   ];
 
-  const documentationUrl = getDocsURL('Managing_Content', 'Products_and_Repositories_content-management');
+  const documentationUrl = getDocsURL('Managing_Content', 'products-and-repositories');
 
   useEffect(() => {
     dispatch(getRepositoryTypes());
