@@ -780,6 +780,14 @@ module ::Actions::Katello::Repository
       assert_action_planned(action, ::Actions::Katello::Repository::ErrataMail)
     end
 
+    it 'plans boot file sync for Yum repositories' do
+      action = create_action action_class
+      action.stubs(:action_subject).with(repository)
+      plan_action action, repository, :skip_candlepin_check => true
+
+      assert_action_planned_with(action, ::Actions::Katello::Repository::SyncBootFiles, id: repository.id)
+    end
+
     it 'fails when planning if parent CV is being published' do
       action = create_action action_class
       repository.content_views = [content_view]

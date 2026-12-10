@@ -55,7 +55,7 @@ module Actions
               update_deb_content(repo)
               plan_action(Katello::Repository::IndexContent, :id => repo.id, :force_index => skip_metadata_check)
               plan_action(Katello::Foreman::ContentUpdate, repo.environment, repo.content_view, repo)
-              plan_action(Katello::Repository::FetchPxeFiles, :id => repo.id)
+              plan_boot_files(repo)
               concurrence do
                 plan_action(Katello::Repository::ErrataMail, repo)
                 plan_action(Actions::Katello::Applicability::Repository::Regenerate, :repo_ids => [repo.id]) if generate_applicability
@@ -66,6 +66,12 @@ module Actions
             end
           end
         end
+
+        def plan_boot_files(repo)
+          plan_action(Katello::Repository::FetchPxeFiles, id: repo.id)
+          plan_action(Katello::Repository::SyncBootFiles, id: repo.id) if repo.yum?
+        end
+        private :plan_boot_files
 
         def run
         end

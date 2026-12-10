@@ -38,20 +38,24 @@ module Actions
               end
 
               concurrence do
-                repo_batch.each do |repo|
-                  if repo.is_a?(::Katello::Repository) &&
-                      repo.distribution_bootable? &&
-                      repo.download_policy == ::Katello::RootRepository::DOWNLOAD_ON_DEMAND
-                    plan_action(Katello::Repository::FetchPxeFiles,
-                                id: repo.id,
-                                capsule_id: smart_proxy.id)
-                  end
-                end
+                repo_batch.each { |repo| plan_boot_files(repo, smart_proxy) }
               end
             end
           end
         end
         # rubocop:enable Metrics/MethodLength
+
+        def plan_boot_files(repo, smart_proxy)
+          return unless repo.is_a?(::Katello::Repository) && repo.distribution_bootable?
+
+          if repo.yum? && smart_proxy.pulp3_support?(repo)
+            plan_action(Katello::Repository::SyncBootFiles, id: repo.id, capsule_id: smart_proxy.id)
+          end
+          if repo.download_policy == ::Katello::RootRepository::DOWNLOAD_ON_DEMAND
+            plan_action(Katello::Repository::FetchPxeFiles, id: repo.id, capsule_id: smart_proxy.id)
+          end
+        end
+        private :plan_boot_files
 
         def repos_to_sync(smart_proxy, environment, content_view, repository, skip_metatadata_check = false)
           smart_proxy_helper = ::Katello::SmartProxyHelper.new(smart_proxy)
