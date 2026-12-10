@@ -59,10 +59,8 @@ module Katello
 
           event_instance = nil
           begin
-            ::User.as_anonymous_admin do
-              event_instance = ::Katello::EventQueue.create_instance(event)
-              event_instance.run
-            end
+            event_instance = ::Katello::EventQueue.create_instance(event)
+            event_instance.run
           rescue => e
             @failed_count += 1
             @logger.error("event_queue_error: type=#{event.event_type}, object_id=#{event.object_id}")
