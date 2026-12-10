@@ -207,6 +207,58 @@ module Katello
       assert_includes @composite_version.components_needing_errata([errata]), component
     end
 
+    def test_components_needing_errata_when_component_has_only_some_requested_errata
+      security = Erratum.find(katello_errata(:security).id)
+      bugfix = Erratum.find(katello_errata(:bugfix).id)
+      component = @composite_version.components.first
+      add_erratum_to_version_repositories(component, security)
+
+      assert_includes @composite_version.components_needing_errata([security, bugfix]), component
+      refute_includes @composite_version.components_needing_errata([security]), component
+    end
+
+    def test_needs_errata_when_archived_repository_is_missing_library_errata
+      version = ContentViewVersion.find(katello_content_view_versions(:library_view_version_1).id)
+      errata = Erratum.find(katello_errata(:security).id)
+
+      assert version.needs_errata?([errata])
+    end
+
+    def test_needs_errata_false_when_version_already_has_the_errata
+      version = ContentViewVersion.find(katello_content_view_versions(:library_view_version_1).id)
+      errata = Erratum.find(katello_errata(:security).id)
+      version.archived_repos.each do |repo|
+        next unless repo.library_instance_id
+        next if RepositoryErratum.exists?(:repository_id => repo.id, :erratum_id => errata.id)
+
+        RepositoryErratum.create!(:repository_id => repo.id, :erratum_id => errata.id, :erratum_pulp3_href => "already-present-#{repo.id}")
+      end
+
+      refute version.needs_errata?([errata])
+    end
+
+    def test_needs_errata_false_when_library_source_lacks_the_erratum
+      version = ContentViewVersion.find(katello_content_view_versions(:library_view_version_2).id)
+      archived = version.archived_repos.to_a
+      assert archived.any?(&:library_instance_id)
+
+      unrelated = Erratum.create!(:pulp_id => "unrelated-40143", :errata_id => "RHSA-40143-0001", :errata_type => "security", :title => "Unrelated")
+      library_ids = archived.filter_map(&:library_instance_id)
+      refute RepositoryErratum.where(:repository_id => library_ids + archived.map(&:id), :erratum_id => unrelated.id).exists?
+
+      refute version.needs_errata?([unrelated])
+    end
+
+    def test_needs_errata_when_archive_has_only_some_requested_errata
+      version = ContentViewVersion.find(katello_content_view_versions(:library_view_version_1).id)
+      security = Erratum.find(katello_errata(:security).id)
+      bugfix = Erratum.find(katello_errata(:bugfix).id)
+      add_erratum_to_version_repositories(version, security)
+
+      assert version.needs_errata?([security, bugfix])
+      refute version.needs_errata?([security])
+    end
+
     def test_with_organization_id
       assert_includes(Katello::ContentViewVersion.with_organization_id(@cvv.organization.id), @cvv)
     end
@@ -250,6 +302,15 @@ module Katello
       assert_match(/Database_filter/, filters_json["applied_filters"].first["filter"]["name"])
       assert_equal filters_json["applied_filters"].first["rules"].size, 1
       assert_equal filters_json["applied_filters"].first["rules"].first["name"], "abc*"
+    end
+
+    def add_erratum_to_version_repositories(version, erratum)
+      Repository.where(:content_view_version_id => version.id).where.not(:library_instance_id => nil).each do |repo|
+        next if RepositoryErratum.exists?(:repository_id => repo.id, :erratum_id => erratum.id)
+
+        RepositoryErratum.create!(:repository_id => repo.id, :erratum_id => erratum.id,
+                                  :erratum_pulp3_href => "partial-#{repo.id}-#{erratum.id}")
+      end
     end
   end
 end
