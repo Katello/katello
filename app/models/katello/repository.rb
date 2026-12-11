@@ -638,8 +638,12 @@ module Katello
       clone
     end
 
-    def self.synced_on_capsule(smart_proxy)
-      smart_proxy.smart_proxy_sync_histories.map { |sph| sph.repository unless sph.finished_at.nil? }
+    def self.synced_on_capsule(smart_proxy, repository_ids = nil)
+      scope = joins(:smart_proxy_sync_histories).
+        where(:katello_smart_proxy_sync_history => { :smart_proxy_id => smart_proxy.id }).
+        where.not(:katello_smart_proxy_sync_history => { :finished_at => nil })
+      scope = scope.where(:id => repository_ids) if repository_ids
+      scope
     end
 
     def clear_smart_proxy_sync_histories(smart_proxy = nil)

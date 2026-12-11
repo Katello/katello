@@ -1,3 +1,5 @@
+require 'set'
+
 module Katello
   module Pulp3
     class SmartProxyMirrorRepository < SmartProxyRepository
@@ -10,7 +12,7 @@ module Katello
         repo_map = {}
 
         smart_proxy_helper = ::Katello::SmartProxyHelper.new(smart_proxy)
-        katello_pulp_ids = smart_proxy_helper.combined_repos_available_to_capsule.map(&:pulp_id)
+        katello_pulp_ids = smart_proxy_helper.combined_repos_available_to_capsule.pluck(:pulp_id).to_set
         pulp3_enabled_repo_types.each do |repo_type|
           api = repo_type.pulp3_api(smart_proxy)
           repos = api.list_all
@@ -119,22 +121,25 @@ module Katello
 
       def orphan_distributions(repo_type)
         api = repo_type.pulp3_api(smart_proxy)
-        api.distributions_list_all.select do |distribution|
-          dist = api.get_distribution(distribution.pulp_href)
-          if self.class.orphan_cleanup_protected?(dist)
-            log_protected_orphan_cleanup('distributions', [dist])
+        distributions = api.distributions_list_all
+        return [] if distributions.empty?
+
+        known_pulp_ids = ::Katello::Repository.pluck(:pulp_id).to_set
+        distributions.select do |distribution|
+          if self.class.orphan_cleanup_protected?(distribution)
+            log_protected_orphan_cleanup('distributions', [distribution])
             false
           else
-            self.class.orphan_distribution?(dist)
+            self.class.orphan_distribution?(distribution, known_pulp_ids)
           end
         end
       end
 
-      def self.orphan_distribution?(distribution)
+      def self.orphan_distribution?(distribution, known_pulp_ids)
         distribution.try(:publication).nil? &&
             distribution.try(:repository).nil? &&
             distribution.try(:repository_version).nil? ||
-            ::Katello::Repository.pluck(:pulp_id).exclude?(distribution.name)
+            known_pulp_ids.exclude?(distribution.name)
       end
 
       def delete_orphan_alternate_content_sources
@@ -170,8 +175,8 @@ module Katello
       def delete_orphan_remotes
         tasks = []
         smart_proxy_helper = ::Katello::SmartProxyHelper.new(smart_proxy)
-        repo_names = smart_proxy_helper.combined_repos_available_to_capsule.map(&:pulp_id)
-        acs_remotes = Katello::SmartProxyAlternateContentSource.pluck(:remote_href)
+        repo_names = smart_proxy_helper.combined_repos_available_to_capsule.pluck(:pulp_id).to_set
+        acs_remotes = Katello::SmartProxyAlternateContentSource.pluck(:remote_href).to_set
         pulp3_enabled_repo_types.each do |repo_type|
           api = repo_type.pulp3_api(smart_proxy)
           _, eligible_remotes = partition_protected_orphan_cleanup(api.remotes_list_all(smart_proxy), 'remotes')
