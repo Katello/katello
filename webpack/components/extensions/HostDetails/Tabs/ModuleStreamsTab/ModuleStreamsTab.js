@@ -9,28 +9,26 @@ import {
   Split,
   SplitItem,
   Checkbox,
-  Text,
-  TextVariants,
-  Modal,
-  ModalVariant,
+  Content,
+  ContentVariants,
   Icon,
-} from '@patternfly/react-core';
-import {
   Dropdown,
   DropdownItem,
-  KebabToggle,
-  DropdownPosition,
-  DropdownSeparator,
-} from '@patternfly/react-core/deprecated';
+  DropdownList,
+  MenuToggle,
+  Divider,
+} from '@patternfly/react-core';
+import { Modal, ModalVariant } from '@patternfly/react-core/deprecated';
 import PropTypes from 'prop-types';
 import { upperFirst, lowerCase } from 'lodash';
 import { TableText, TableVariant, Thead, Tbody, Tr, Td } from '@patternfly/react-table';
 import {
   LongArrowAltUpIcon,
   CheckIcon,
+  EllipsisVIcon,
 } from '@patternfly/react-icons';
-import { useBulkSelect, useUrlParams } from 'foremanReact/components/PF4/TableIndexPage/Table/TableHooks';
-import { useTableSort } from 'foremanReact/components/PF4/Helpers/useTableSort';
+import { useBulkSelect, useUrlParams } from 'foremanReact/components/PF/TableIndexPage/Table/TableHooks';
+import { useTableSort } from 'foremanReact/components/PF/Helpers/useTableSort';
 import { selectModuleStreamStatus, selectModuleStream } from './ModuleStreamsSelectors';
 import { getHostModuleStreams } from './ModuleStreamsActions';
 import InactiveText from '../../../../../scenes/ContentViews/components/InactiveText';
@@ -61,9 +59,9 @@ const EnabledIcon = ({ streamText, streamInstallStatus, upgradable }) => {
   case (streamInstallStatus?.length > 0 && streamText === 'disabled'):
     return <TableText wrapModifier="nowrap">{INSTALLED_STATE.INSTALLED}</TableText>;
   case (streamInstallStatus?.length > 0 && streamText === 'enabled' && upgradable !== true):
-    return <><Icon color="green" ><CheckIcon /></Icon>{INSTALLED_STATE.UPTODATE}</>;
+    return <><Icon status="success"><CheckIcon /></Icon>{INSTALLED_STATE.UPTODATE}</>;
   case (streamInstallStatus?.length > 0 && streamText === 'enabled' && upgradable):
-    return <><Icon color="blue"><LongArrowAltUpIcon /></Icon> {INSTALLED_STATE.UPGRADEABLE}</>;
+    return <><Icon status="info"><LongArrowAltUpIcon /></Icon> {INSTALLED_STATE.UPGRADEABLE}</>;
   default:
     return <InactiveText text={INSTALLED_STATE.NOTINSTALLED} />;
   }
@@ -85,9 +83,9 @@ const StreamState = ({ moduleStreamStatus }) => {
   const streamText = stateText(moduleStreamStatus);
   switch (true) {
   case (streamText === 'Default'):
-    return <Label color="gray" variant="outline">{streamText}</Label>;
+    return <Label color="grey" variant="outline">{streamText}</Label>;
   case (streamText === 'Disabled'):
-    return <Label color="gray" variant="filled">{streamText}</Label>;
+    return <Label color="grey" variant="filled">{streamText}</Label>;
   case (streamText === 'Enabled'):
     return <Label color="green" variant="filled">{streamText}</Label>;
   default:
@@ -193,9 +191,9 @@ const ModuleActionConfirmationModal = ({
         </Button>,
       ]}
     >
-      <Text component={TextVariants.p} ouiaId="text">
+      <Content component={ContentVariants.p} ouiaId="text">
         {body}
-      </Text>
+      </Content>
 
     </Modal>
   );
@@ -443,7 +441,7 @@ export const ModuleStreamsTab = () => {
                     onChange={(_event, checked) => (checked ? setUseCustomizedRex(id) : setUseCustomizedRex(''))}
                   />
                 </DropdownItem>,
-                <DropdownSeparator key={`separator-${id}`} ouiaId={`separator-${id}`} />,
+                <Divider component="li" key={`separator-${id}`} />,
 
               ];
               if (id === useCustomizedRex) {
@@ -453,7 +451,7 @@ export const ModuleStreamsTab = () => {
                     ouiaId={`enable-${id}-href`}
                     key={`dropdownItem-enable-url-${id}`}
                     component="a"
-                    href={customizedActionURL('enable', moduleSpec)}
+                    to={customizedActionURL('enable', moduleSpec)}
                     isDisabled={stateText(moduleStreamStatus) ===
                     HOST_MODULE_STREAM_STATUSES.ENABLED}
                   >
@@ -464,7 +462,7 @@ export const ModuleStreamsTab = () => {
                     ouiaId={`disable-${id}-href`}
                     key={`dropdownItem-disable-url-${id}`}
                     component="a"
-                    href={customizedActionURL('disable', moduleSpec)}
+                    to={customizedActionURL('disable', moduleSpec)}
                     isDisabled={stateText(moduleStreamStatus) !==
                     HOST_MODULE_STREAM_STATUSES.ENABLED}
                   >
@@ -476,7 +474,7 @@ export const ModuleStreamsTab = () => {
                     ouiaId={`install-${id}-href`}
                     key={`dropdownItem-install-url-${id}`}
                     component="a"
-                    href={customizedActionURL('install', moduleSpec)}
+                    to={customizedActionURL('install', moduleSpec)}
                     isDisabled={(upgradable ||
                       (installedStatus !== INSTALLED_STATE.NOTINSTALLED) ||
                       !(stateText(moduleStreamStatus) === HOST_MODULE_STREAM_STATUSES.ENABLED ||
@@ -490,7 +488,7 @@ export const ModuleStreamsTab = () => {
                     ouiaId={`update-${id}-href`}
                     key={`dropdownItem-update-${id}`}
                     component="a"
-                    href={customizedActionURL('update', moduleSpec)}
+                    to={customizedActionURL('update', moduleSpec)}
                     isDisabled={!upgradable}
                   >
                     {__('Update')}
@@ -500,7 +498,7 @@ export const ModuleStreamsTab = () => {
                     ouiaId={`reset-${id}-href`}
                     key={`dropdownItem-reset-${id}`}
                     component="a"
-                    href={customizedActionURL('reset', moduleSpec)}
+                    to={customizedActionURL('reset', moduleSpec)}
                   >
                     {__('Reset')}
                     <InactiveText style={{ marginBottom: '1px' }} text={__('Reset to the default state')} />
@@ -510,7 +508,7 @@ export const ModuleStreamsTab = () => {
                     ouiaId={`remove-${id}-href`}
                     key={`dropdownItem-remove-${id}`}
                     component="a"
-                    href={customizedActionURL('remove', moduleSpec)}
+                    to={customizedActionURL('remove', moduleSpec)}
                   >
                     {__('Remove')}
                     <InactiveText style={{ marginBottom: '1px' }} text={__('Uninstall and reset')} />
@@ -522,7 +520,6 @@ export const ModuleStreamsTab = () => {
                     aria-label={`enable-${id}-button`}
                     ouiaId={`enable-${id}-button`}
                     key={`dropdownItem-enable-${id}`}
-                    component="button"
                     onClick={() => {
                       triggerModuleStreamAction({ hostname, action: 'enable', moduleSpec });
                       setUseCustomizedRex('');
@@ -537,7 +534,6 @@ export const ModuleStreamsTab = () => {
                     aria-label={`disable-${id}-button`}
                     ouiaId={`disable-${id}-button`}
                     key={`dropdownItem-disable-${id}`}
-                    component="button"
                     onClick={() => {
                       setActionableModuleSpec(moduleSpec);
                       setHostModuleStreamAction('disable');
@@ -555,7 +551,6 @@ export const ModuleStreamsTab = () => {
                     aria-label={`install-${id}-button`}
                     ouiaId={`install-${id}-button`}
                     key={`dropdownItem-install-${id}`}
-                    component="button"
                     onClick={() => {
                       triggerModuleStreamAction({ hostname, action: 'install', moduleSpec });
                       setUseCustomizedRex('');
@@ -573,7 +568,6 @@ export const ModuleStreamsTab = () => {
                     aria-label={`update-${id}-button`}
                     ouiaId={`update-${id}-button`}
                     key={`dropdownItem-update-${id}`}
-                    component="button"
                     onClick={() => {
                       triggerModuleStreamAction({ hostname, action: 'update', moduleSpec });
                       setUseCustomizedRex('');
@@ -587,7 +581,6 @@ export const ModuleStreamsTab = () => {
                     aria-label={`reset-${id}-button`}
                     ouiaId={`reset-${id}-button`}
                     key={`dropdownItem-reset-${id}`}
-                    component="button"
                     onClick={() => {
                       setActionableModuleSpec(moduleSpec);
                       setHostModuleStreamAction('reset');
@@ -604,7 +597,6 @@ export const ModuleStreamsTab = () => {
                     aria-label={`remove-${id}-button`}
                     ouiaId={`remove-${id}-button`}
                     key={`dropdownItem-remove-${id}`}
-                    component="button"
                     onClick={() => {
                       setActionableModuleSpec(moduleSpec);
                       setHostModuleStreamAction('remove');
@@ -646,20 +638,31 @@ export const ModuleStreamsTab = () => {
                     />
                   </Td>
                   {showActions && (
-                    <Td key={`actions-td-${id}-${dropdownOpen}`}>
+                    <Td key={`actions-td-${id}`}>
                       <Dropdown
                         aria-label={`actions-dropdown-${id}`}
-                        ouiaId={`actions-dropdown-${id}`}
-                        key={`actions-dropdown-${id}-${dropdownOpen}`}
-                        isPlain
-                        style={{ width: 'inherit' }}
-                        position={DropdownPosition.right}
-                        toggle={
-                          <KebabToggle aria-label={`kebab-dropdown-${id}`} onToggle={() => ((dropdownOpen === id) ? setDropdownOpen('') : setDropdownOpen(id))} id={`toggle-dropdown-${id}`} />
-                      }
+                        containerOuiaId={`actions-dropdown-${id}`}
+                        key={`actions-dropdown-${id}`}
+                        popperProps={{ position: 'right' }}
                         isOpen={id === dropdownOpen}
-                        dropdownItems={dropdownItems}
-                      />
+                        onSelect={() => setDropdownOpen('')}
+                        onOpenChange={isOpen => setDropdownOpen(isOpen ? id : '')}
+                        toggle={toggleRef => (
+                          <MenuToggle
+                            ref={toggleRef}
+                            variant="plain"
+                            aria-label={`kebab-dropdown-${id}`}
+                            id={`toggle-dropdown-${id}`}
+                            onClick={() => ((dropdownOpen === id) ? setDropdownOpen('') : setDropdownOpen(id))}
+                            isExpanded={id === dropdownOpen}
+                            icon={<EllipsisVIcon />}
+                          />
+                        )}
+                      >
+                        <DropdownList>
+                          {dropdownItems}
+                        </DropdownList>
+                      </Dropdown>
                     </Td>
                   )}
                 </Tr>

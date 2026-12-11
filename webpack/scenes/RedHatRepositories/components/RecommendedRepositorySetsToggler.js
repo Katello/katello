@@ -30,13 +30,12 @@ const RecommendedRepositorySetsToggler = ({
       {children}
       <Popover bodyContent={help}>
         <Button
+          icon={<InfoCircleIcon />}
           variant="plain"
           aria-label={__('Help')}
           ouiaId="recommended-repos-help-button"
           className="recommended-repos-help-button"
-        >
-          <InfoCircleIcon />
-        </Button>
+        />
       </Popover>
     </div>
   );

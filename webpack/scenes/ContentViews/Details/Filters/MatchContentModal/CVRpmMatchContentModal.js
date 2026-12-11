@@ -3,8 +3,13 @@ import { useSelector, shallowEqual } from 'react-redux';
 import PropTypes from 'prop-types';
 import { translate as __ } from 'foremanReact/common/I18n';
 import {
-  Modal, ModalVariant, Popover, Button,
+  Popover,
+  Button,
 } from '@patternfly/react-core';
+import {
+  Modal,
+  ModalVariant,
+} from '@patternfly/react-core/deprecated';
 import {
   HelpIcon,
 } from '@patternfly/react-icons';
@@ -13,7 +18,6 @@ import { urlBuilder } from 'foremanReact/common/urlHelpers';
 import TableWrapper from '../../../../../components/Table/TableWrapper';
 import { getRPMPackages } from '../../ContentViewDetailActions';
 import { selectRPMPackages, selectRPMPackagesStatus } from '../../ContentViewDetailSelectors';
-import './matchContentModal.scss';
 
 
 const columnHeaders = [
@@ -50,9 +54,7 @@ const CVRpmMatchContentModal = ({ filterId, onClose, filterRuleId }) => {
           headerContent={__('Help')}
           bodyContent={__("Matching RPMs based on your created filter rule. Remember, RPM filters don't apply to modular RPMs.")}
         >
-          <Button variant="plain" aria-label="Help" ouiaId="matching-content-modal-help">
-            <HelpIcon />
-          </Button>
+          <Button icon={<HelpIcon />} variant="plain" aria-label="Help" ouiaId="matching-content-modal-help" />
         </Popover>
       }
     >

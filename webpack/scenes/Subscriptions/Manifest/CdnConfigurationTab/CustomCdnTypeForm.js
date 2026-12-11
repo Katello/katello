@@ -10,7 +10,7 @@ import {
   FormSelect,
   FormSelectOption,
   TextInput,
-  Text,
+  Content,
 } from '@patternfly/react-core';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { noop } from 'foremanReact/common/helpers';
@@ -21,7 +21,6 @@ import {
   selectOrgLoading,
   selectUpdatingCdnConfiguration,
 } from '../../../Organizations/OrganizationSelectors';
-import './CdnConfigurationForm.scss';
 
 const CustomCdnTypeForm = ({
   typeChangeInProgress, onUpdate, contentCredentials, cdnConfiguration,
@@ -62,7 +61,7 @@ const CustomCdnTypeForm = ({
   return (
     <Form isHorizontal>
       <div id="update-hint-cdn" className="margin-top-16">
-        <Text ouiaId="cdn-configuration-type-text">
+        <Content component="p" ouiaId="cdn-configuration-type-text">
           <FormattedMessage
             id="cdn-configuration-type"
             defaultMessage={__('Red Hat content will be consumed from {type}.')}
@@ -80,7 +79,7 @@ const CustomCdnTypeForm = ({
             }}
           />
           }
-        </Text>
+        </Content>
       </div>
 
       <FormGroup
@@ -138,7 +137,7 @@ CustomCdnTypeForm.propTypes = {
     name: PropTypes.string,
   })),
   cdnConfiguration: PropTypes.shape({
-    type: PropTypes.string.isRequired,
+    type: PropTypes.string,
     url: PropTypes.string,
     ssl_ca_credential_id: PropTypes.number,
   }),

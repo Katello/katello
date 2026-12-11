@@ -4,20 +4,17 @@ import { FormattedMessage } from 'react-intl';
 import {
   TreeView,
   Button,
-  Text,
-  TextContent,
-  TextVariants,
+  Content,
+  ContentVariants,
   Flex,
   FlexItem,
   useWizardContext,
-} from '@patternfly/react-core';
-import {
   Dropdown,
   DropdownItem,
-  DropdownToggle,
-} from '@patternfly/react-core/deprecated';
+  DropdownList,
+  MenuToggle,
+} from '@patternfly/react-core';
 
-import { CaretDownIcon } from '@patternfly/react-icons';
 import { BulkErrataWizardContext } from './BulkErrataWizard';
 
 export const dropdownOptions = [
@@ -106,20 +103,18 @@ export const BulkErrataReview = () => {
 
   return (
     <>
-      <TextContent>
-        <Text ouiaId="mew-step-3-header" component={TextVariants.h3}>
-          {__('Review')}
-        </Text>
-        <Text ouiaId="mew-step-3-content" component={TextVariants.p}>
-          <FormattedMessage
-            id="bulkErrataReviewContent"
-            defaultMessage={__('Review and then click {submitBtnText}.')}
-            values={{
-              submitBtnText: <strong>{finishButtonText}</strong>,
-            }}
-          />
-        </Text>
-      </TextContent>
+      <Content ouiaId="mew-step-3-header" component={ContentVariants.h3}>
+        {__('Review')}
+      </Content>
+      <Content ouiaId="mew-step-3-content" component={ContentVariants.p}>
+        <FormattedMessage
+          id="bulkErrataReviewContent"
+          defaultMessage={__('Review and then click {submitBtnText}.')}
+          values={{
+            submitBtnText: <strong>{finishButtonText}</strong>,
+          }}
+        />
+      </Content>
       <div style={{ width: '70%', maxHeight: '50%', marginBottom: '2rem' }}>
         <TreeView
           data={treeViewData}
@@ -134,37 +129,40 @@ export const BulkErrataReview = () => {
       </div>
       <Flex direction={{ default: 'row' }}>
         <FlexItem>
-          <TextContent>
-            <Text ouiaId="mew-step-3-content" component={TextVariants.p}>
-              <FormattedMessage
-                id="bulkErrataReviewContent"
-                defaultMessage={__('Selected errata will be applied on {hostCount} hosts')}
-                values={{
-                  hostCount: currentSelectedHostsCount,
-                }}
-              />
-            </Text>
-          </TextContent>
+          <Content ouiaId="mew-step-3-content" component={ContentVariants.p}>
+            <FormattedMessage
+              id="bulkErrataReviewContent"
+              defaultMessage={__('Selected errata will be applied on {hostCount} hosts')}
+              values={{
+                hostCount: currentSelectedHostsCount,
+              }}
+            />
+          </Content>
         </FlexItem>
         <FlexItem>
           <Dropdown
-            ouiaId="bulk-errata-wizard-dropdown"
-            toggle={
-              <DropdownToggle
+            containerOuiaId="bulk-errata-wizard-dropdown"
+            onSelect={handleSelect}
+            popperProps={{ appendTo: 'inline' }}
+            isOpen={isDropdownOpen}
+            onOpenChange={setIsDropdownOpen}
+            toggle={toggleRef => (
+              <MenuToggle
+                ref={toggleRef}
                 id="toggle-bulk-errata-wizard-dropdown"
                 ouiaId="bulk-errata-wizard-dropdown-toggle"
-                onToggle={toggleDropdownOpen}
-                toggleIndicator={CaretDownIcon}
                 isDisabled={finishButtonLoading}
+                onClick={toggleDropdownOpen}
+                isExpanded={isDropdownOpen}
               >
                 {selectedRexOption}
-              </DropdownToggle>
-            }
-            onSelect={handleSelect}
-            isOpen={isDropdownOpen}
-            dropdownItems={dropdownItems}
-            menuAppendTo="parent"
-          />
+              </MenuToggle>
+            )}
+          >
+            <DropdownList>
+              {dropdownItems}
+            </DropdownList>
+          </Dropdown>
         </FlexItem>
       </Flex>
     </>

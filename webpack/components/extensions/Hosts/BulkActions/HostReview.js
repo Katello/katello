@@ -3,16 +3,15 @@ import PropTypes from 'prop-types';
 import {
   Alert,
   ToolbarItem,
-  Text,
-  TextContent,
-  TextVariants,
+  Content,
+  ContentVariants,
 } from '@patternfly/react-core';
-import TableIndexPage from 'foremanReact/components/PF4/TableIndexPage/TableIndexPage';
+import TableIndexPage from 'foremanReact/components/PF/TableIndexPage/TableIndexPage';
 import { HOSTS_API_PATH } from 'foremanReact/routes/Hosts/constants';
 import { translate as __ } from 'foremanReact/common/I18n';
-import SelectAllCheckbox from 'foremanReact/components/PF4/TableIndexPage/Table/SelectAllCheckbox';
-import { RowSelectTd } from 'foremanReact/components/PF4/TableIndexPage/RowSelectTd';
-import { getPageStats } from 'foremanReact/components/PF4/TableIndexPage/Table/helpers';
+import SelectAllCheckbox from 'foremanReact/components/PF/TableIndexPage/Table/SelectAllCheckbox';
+import { RowSelectTd } from 'foremanReact/components/PF/TableIndexPage/RowSelectTd';
+import { getPageStats } from 'foremanReact/components/PF/TableIndexPage/Table/helpers';
 
 const HostReview = ({
   initialSelectedHosts,
@@ -107,14 +106,12 @@ const HostReview = ({
 
   return (
     <>
-      <TextContent>
-        <Text ouiaId="mpw-step-3-header" component={TextVariants.h3}>
-          {__('Review hosts')}
-        </Text>
-        <Text ouiaId="mpw-step-3-content" component={TextVariants.p}>
-          {__('Review and optionally exclude hosts from your selection. Note that package actions on any image mode hosts will be transient and lost on the next reboot.')}
-        </Text>
-      </TextContent>
+      <Content ouiaId="mpw-step-3-header" component={ContentVariants.h3}>
+        {__('Review hosts')}
+      </Content>
+      <Content ouiaId="mpw-step-3-content" component={ContentVariants.p}>
+        {__('Review and optionally exclude hosts from your selection. Note that package actions on any image mode hosts will be transient and lost on the next reboot.')}
+      </Content>
       {selectedCount === 0 && hasInteracted && (
         <Alert
           ouiaId="no-hosts-alert"

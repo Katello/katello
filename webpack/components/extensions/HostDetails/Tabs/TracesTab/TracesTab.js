@@ -7,20 +7,19 @@ import {
   ActionList,
   ActionListItem,
   Alert,
-} from '@patternfly/react-core';
-import {
   Dropdown,
   DropdownItem,
-  DropdownToggle,
-  DropdownToggleAction,
-} from '@patternfly/react-core/deprecated';
+  DropdownList,
+  MenuToggle,
+  MenuToggleAction,
+} from '@patternfly/react-core';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { TableVariant, Thead, Tbody, Tr, Th, Td } from '@patternfly/react-table';
 import { ExclamationTriangleIcon } from '@patternfly/react-icons';
 import { useSelector } from 'react-redux';
 import { selectAPIResponse } from 'foremanReact/redux/API/APISelectors';
-import { useBulkSelect, useUrlParams } from 'foremanReact/components/PF4/TableIndexPage/Table/TableHooks';
-import { useTableSort } from 'foremanReact/components/PF4/Helpers/useTableSort';
+import { useBulkSelect, useUrlParams } from 'foremanReact/components/PF/TableIndexPage/Table/TableHooks';
+import { useTableSort } from 'foremanReact/components/PF/Helpers/useTableSort';
 import TracesEnabler from './TracesEnabler';
 import TableWrapper from '../../../../Table/TableWrapper';
 import { getHostTraces } from './HostTracesActions';
@@ -151,7 +150,6 @@ const TracesTab = () => {
       aria-label="bulk_rex"
       ouiaId="bulk_rex"
       key="bulk_rex"
-      component="button"
       onClick={onBulkRestartApp}
     >
       {__('Restart via remote execution')}
@@ -162,7 +160,7 @@ const TracesTab = () => {
       ouiaId="bulk_rex_customized"
       key="bulk_rex_customized"
       component="a"
-      href={bulkCustomizedRexUrl()}
+      to={bulkCustomizedRexUrl()}
     >
       {__('Restart via customized remote execution')}
     </DropdownItem>,
@@ -175,25 +173,31 @@ const TracesTab = () => {
           <ActionListItem>
             <Dropdown
               aria-label="bulk_actions_dropdown"
-              ouiaId="bulk_actions_dropdown"
-              toggle={
-                <DropdownToggle
+              containerOuiaId="bulk_actions_dropdown"
+              isOpen={isBulkActionOpen}
+              onSelect={() => setIsBulkActionOpen(false)}
+              onOpenChange={setIsBulkActionOpen}
+              toggle={toggleRef => (
+                <MenuToggle
+                  ref={toggleRef}
+                  variant="primary"
                   aria-label="bulk_actions"
                   ouiaId="bulk_actions"
-                  splitButtonItems={[
-                    <DropdownToggleAction key="action" onClick={onBulkRestartApp}>
-                      {willRestartHost ? __('Reboot host') : __('Restart app')}
-                    </DropdownToggleAction>,
-                  ]}
                   isDisabled={selectedCount === 0}
-                  splitButtonVariant="action"
-                  toggleVariant="primary"
-                  onToggle={toggleBulkAction}
+                  onClick={toggleBulkAction}
+                  isExpanded={isBulkActionOpen}
+                  splitButtonItems={[
+                    <MenuToggleAction isDisabled={selectedCount === 0} key="action" onClick={onBulkRestartApp}>
+                      {willRestartHost ? __('Reboot host') : __('Restart app')}
+                    </MenuToggleAction>,
+                  ]}
                 />
-              }
-              isOpen={isBulkActionOpen}
-              dropdownItems={dropdownItems}
-            />
+              )}
+            >
+              <DropdownList>
+                {dropdownItems}
+              </DropdownList>
+            </Dropdown>
           </ActionListItem>
         </ActionList>
       </SplitItem>

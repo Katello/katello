@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import useDeepCompareEffect from 'use-deep-compare-effect';
 import { Redirect } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
@@ -6,8 +6,6 @@ import { STATUS } from 'foremanReact/constants';
 import PropTypes from 'prop-types';
 import { translate as __ } from 'foremanReact/common/I18n';
 import {
-  Modal,
-  ModalVariant,
   Form,
   FormGroup,
   TextInput,
@@ -18,10 +16,8 @@ import {
   Split,
   SplitItem,
 } from '@patternfly/react-core';
-import {
-  Select,
-  SelectOption,
-} from '@patternfly/react-core/deprecated';
+import { Modal, ModalVariant } from '@patternfly/react-core/deprecated';
+import { SimpleSelect } from '@patternfly/react-templates';
 import { addCVFilterRule, createContentViewFilter, getRepositoryTypes } from '../../ContentViewDetailActions';
 import { selectCreateContentViewFilter, selectCreateContentViewFilterStatus,
   selectCreateContentViewFilterError, selectCreateFilterRule,
@@ -36,7 +32,6 @@ const CVFilterAddModal = ({ cvId, onClose }) => {
   const [description, setDescription] = useState('');
   const [type, setType] = useState('rpm');
   const [saving, setSaving] = useState(false);
-  const [typeSelectOpen, setTypeSelectOpen] = useState(false);
   const dispatch = useDispatch();
   const response = useSelector(state => selectCreateContentViewFilter(state));
   const status = useSelector(state => selectCreateContentViewFilterStatus(state));
@@ -65,7 +60,6 @@ const CVFilterAddModal = ({ cvId, onClose }) => {
 
   const onSelect = (event, selection) => {
     setType(selection);
-    setTypeSelectOpen(false);
   };
 
   useDeepCompareEffect(() => {
@@ -105,14 +99,14 @@ const CVFilterAddModal = ({ cvId, onClose }) => {
     }
   }, [repoTypesResponse, repoTypesStatus]);
 
-  const filterTypeOptions = () => {
-    const filterTypeSelectOpions = FILTER_TYPES.map(item =>
-      <SelectOption key={item} value={item}><ContentType type={item} /></SelectOption>);
-    if (repoTypes.includes('deb')) {
-      filterTypeSelectOpions.push(<SelectOption key="deb" value="deb"><ContentType type="deb" /></SelectOption>);
-    }
-    return filterTypeSelectOpions;
-  };
+  const filterTypeOptions = useMemo(() => {
+    const filterTypes = repoTypes.includes('deb') ? [...FILTER_TYPES, 'deb'] : FILTER_TYPES;
+    return filterTypes.map(item => ({
+      value: item,
+      content: <ContentType type={item} />,
+      selected: item === type,
+    }));
+  }, [repoTypes, type]);
 
   if (redirect) {
     const { id } = response;
@@ -146,18 +140,12 @@ const CVFilterAddModal = ({ cvId, onClose }) => {
           />
         </FormGroup>
         <FormGroup label={__('Content type')} isRequired fieldId="content_type">
-          <Select
-            selections={type}
+          <SimpleSelect
+            initialOptions={filterTypeOptions}
             onSelect={onSelect}
-            isOpen={typeSelectOpen}
-            onToggle={(_event, val) => setTypeSelectOpen(val)}
-            ouiaId="content_type"
-            id="content_type"
-            name="content_type"
-            aria-label="ContentType"
-          >
-            { filterTypeOptions() }
-          </Select>
+            toggleWidth="100%"
+            toggleProps={{ ouiaId: 'content_type', id: 'content_type', 'aria-label': 'ContentType' }}
+          />
         </FormGroup>
         <FormGroup>
           <Split hasGutter>

@@ -162,7 +162,7 @@ test('Can install a package via customized remote execution', async (done) => {
     .reply(200, mockPackagesData);
 
   const {
-    getAllByText, queryByText, getByRole,
+    getAllByText, getByRole,
   } = renderWithRedux(<PackageInstallModal
     isOpen
     closeModal={jest.fn()}
@@ -181,7 +181,7 @@ test('Can install a package via customized remote execution', async (done) => {
   const footer = getByRole('contentinfo');
   const dropdown = await patientlyWaitFor(() => within(footer).getByRole('button', { name: 'Select' }));
   fireEvent.click(dropdown);
-  const customizedRexOption = queryByText('Install via customized remote execution');
+  const customizedRexOption = getByRole('menuitem', { name: 'Install via customized remote execution' });
   expect(customizedRexOption).toBeInTheDocument();
   expect(customizedRexOption).toHaveAttribute(
     'href',
@@ -200,7 +200,7 @@ test('Uses package_install_by_search_query template when in select all mode', as
     .reply(200, mockPackagesData);
 
   const {
-    getAllByText, queryByText, getByRole,
+    getAllByText, getByRole,
   } = renderWithRedux(<PackageInstallModal
     isOpen
     closeModal={jest.fn()}
@@ -220,7 +220,7 @@ test('Uses package_install_by_search_query template when in select all mode', as
   const footer = getByRole('contentinfo');
   const dropdown = await patientlyWaitFor(() => within(footer).getByRole('button', { name: 'Select' }));
   fireEvent.click(dropdown);
-  const customizedRexOption = queryByText('Install via customized remote execution');
+  const customizedRexOption = getByRole('menuitem', { name: 'Install via customized remote execution' });
   expect(customizedRexOption).toBeInTheDocument();
   expect(customizedRexOption).toHaveAttribute(
     'href',

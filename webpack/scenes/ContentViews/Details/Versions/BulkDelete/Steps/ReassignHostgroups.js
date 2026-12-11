@@ -13,10 +13,6 @@ import {
 import useDeepCompareEffect from 'use-deep-compare-effect';
 
 import { ExpandableSection } from '@patternfly/react-core';
-import {
-  SelectDirection,
-  SelectOption,
-} from '@patternfly/react-core/deprecated';
 
 import EnvironmentPaths
   from '../../../../components/EnvironmentPaths/EnvironmentPaths';
@@ -48,7 +44,6 @@ export default () => {
   const { results = [] } = useSelector(selectContentViews);
   const { content_view: { id: cvId } } = first(versions);
   const contentViewsInEnvStatus = useSelector(selectContentViewStatus);
-  const [toggleCVSelect, setToggleCVSelect] = useState(false);
   const [showHostgroups, setShowHostgroups] = useState(false);
 
   const numberOfHostgroups = getNumberOfHostgroups(versions);
@@ -76,13 +71,7 @@ export default () => {
   };
 
   const selectOptions = results.filter(({ id }) => contentViewEligible(id))
-    .map(({ id, name }) => (
-      <SelectOption
-        key={id}
-        value={id}
-      >
-        {name}
-      </SelectOption>));
+    .map(({ id, name }) => ({ value: id, content: name }));
 
   const placeholderText = getCVPlaceholderText({
     contentSourceId: null,
@@ -103,7 +92,6 @@ export default () => {
 
   const onSelect = (_event, selection) => {
     setSelectedCVForHostgroups(selection);
-    setToggleCVSelect(false);
   };
 
   const disableCVSelect = shouldDisableCVSelect({
@@ -154,20 +142,16 @@ export default () => {
         multiSelect={false}
       />
       <ContentViewSelect
-        selections={selectedCVForHostgroups}
+        selectOptions={selectOptions}
+        selected={selectedCVForHostgroups}
         onSelect={onSelect}
         onClear={onClear}
         isDisabled={disableCVSelect}
         placeholderText={placeholderText}
-        isOpen={toggleCVSelect}
-        onToggle={setToggleCVSelect}
-        menuAppendTo={() => document.body}
-        direction={SelectDirection.up}
-        maxHeight={300}
-        width={350}
-      >
-        {selectOptions}
-      </ContentViewSelect>
+        popperProps={{ appendTo: () => document.body, direction: 'up' }}
+        maxMenuHeight="300px"
+        toggleWidth="350px"
+      />
     </>
   );
 };

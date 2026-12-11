@@ -429,7 +429,7 @@ test('Displays Create Content View and opens modal with Form', async () => {
   expect(queryByText('Auto publish')).not.toBeInTheDocument();
   expect(queryByText('Lifecycle Environments')).not.toBeInTheDocument();
 
-  getByLabelText('create_content_view').click();
+  fireEvent.click(getByLabelText('create_content_view'));
 
   expect(getByText('Description')).toBeInTheDocument();
   expect(getByText('Name')).toBeInTheDocument();

@@ -1,11 +1,12 @@
-import React, { useState, useEffect } from 'react';
-import PropTypes from 'prop-types';
 import {
   Dropdown,
-  DropdownToggle,
-  DropdownToggleCheckbox,
   DropdownItem,
-} from '@patternfly/react-core/deprecated';
+  DropdownList,
+  MenuToggle,
+  MenuToggleCheckbox,
+} from '@patternfly/react-core';
+import React, { useState, useEffect } from 'react';
+import PropTypes from 'prop-types';
 import { translate as __ } from 'foremanReact/common/I18n';
 
 const TreeSelectAllCheckbox = ({
@@ -59,7 +60,6 @@ const TreeSelectAllCheckbox = ({
     <DropdownItem
       key="select-none"
       ouiaId="select-none"
-      component="button"
       isDisabled={selectedCount === 0}
       onClick={handleSelectNone}
     >
@@ -69,7 +69,6 @@ const TreeSelectAllCheckbox = ({
       key="select-all"
       id="all"
       ouiaId="select-all"
-      component="button"
       isDisabled={totalCount === 0 || areAllRowsSelected}
       onClick={handleSelectAll}
     >
@@ -79,31 +78,39 @@ const TreeSelectAllCheckbox = ({
 
   return (
     <Dropdown
-      toggle={
-        <DropdownToggle
-          onToggle={onSelectAllDropdownToggle}
+      id="tree-selection-checkbox"
+      containerOuiaId="tree-selection-checkbox"
+      isOpen={isSelectAllDropdownOpen}
+      onSelect={() => setSelectAllDropdownOpen(false)}
+      onOpenChange={setSelectAllDropdownOpen}
+      toggle={toggleRef => (
+        <MenuToggle
+          ref={toggleRef}
           id="tree-select-all-checkbox-dropdown-toggle"
           ouiaId="tree-select-all-checkbox-dropdown-toggle"
+          aria-label={__('Select')}
+          onClick={onSelectAllDropdownToggle}
+          isExpanded={isSelectAllDropdownOpen}
           splitButtonItems={[
-            <DropdownToggleCheckbox
+            <MenuToggleCheckbox
               className="tablewrapper-select-all-checkbox"
               key="tree-select-all-checkbox"
               ouiaId="tree-select-all-checkbox-dropdown-toggle-checkbox"
               aria-label="Select all"
-              onChange={(_event, checked) => onSelectAllCheckboxChange(checked)}
+              onChange={checked => onSelectAllCheckboxChange(checked)}
               isChecked={selectionToggle}
               isDisabled={totalCount === 0 && selectedCount === 0}
             >
               {selectedCount > 0 ? `${selectedCount} selected` : '\u00A0'}
-            </DropdownToggleCheckbox>,
+            </MenuToggleCheckbox>,
           ]}
         />
-      }
-      isOpen={isSelectAllDropdownOpen}
-      dropdownItems={selectAllDropdownItems}
-      id="tree-selection-checkbox"
-      ouiaId="tree-selection-checkbox"
-    />
+      )}
+    >
+      <DropdownList>
+        {selectAllDropdownItems}
+      </DropdownList>
+    </Dropdown>
   );
 };
 

@@ -3,13 +3,11 @@ import { useSelector } from 'react-redux';
 import PropTypes from 'prop-types';
 import { translate as __ } from 'foremanReact/common/I18n';
 import {
-  Alert, Switch, TextContent, Text,
-  TextVariants, Form, FormGroup, TextArea, AlertActionCloseButton,
+  Alert, Switch, Content, ContentVariants, Form, FormGroup, TextArea, AlertActionCloseButton,
 } from '@patternfly/react-core';
 import { EnterpriseIcon, RegistryIcon } from '@patternfly/react-icons';
 import EnvironmentPaths from '../components/EnvironmentPaths/EnvironmentPaths';
 import ComponentEnvironments from '../Details/ComponentContentViews/ComponentEnvironments';
-import './cvPublishForm.scss';
 import WizardHeader from '../components/WizardHeader';
 import { selectCVNeedsPublish } from '../Details/ContentViewDetailSelectors';
 import { truncate } from '../../../utils/helpers';
@@ -63,7 +61,7 @@ const CVPublishForm = ({
             }
                   style={{ marginBottom: '24px' }}
                 >
-                  <TextContent>{__('Newly published version will be the same as the previous version.')}</TextContent>
+                  <Content>{__('Newly published version will be the same as the previous version.')}</Content>
                 </Alert>)
             }
             {!duplicateReposAlertDismissed && composite &&
@@ -81,7 +79,7 @@ const CVPublishForm = ({
                         }
                   style={{ marginBottom: '24px' }}
                 >
-                  <TextContent>{__('Repositories common to the selected content view versions will merge, resulting in a composite content view that is a union of all content from each of the content view versions.')}</TextContent>
+                  <Content>{__('Repositories common to the selected content view versions will merge, resulting in a composite content view that is a union of all content from each of the content view versions.')}</Content>
                 </Alert>)
             }
             {__('A new version of ')}<b>{composite ? <RegistryIcon /> : <EnterpriseIcon />} {truncate(name)}</b>
@@ -91,11 +89,9 @@ const CVPublishForm = ({
           </>
       }
       />
-      <TextContent>
-        <Text ouiaId="next-version-text" component={TextVariants.h3}>
-          {__('Publish new version - ')}{nextVersion || '1.0'}
-        </Text>
-      </TextContent>
+      <Content ouiaId="next-version-text" component={ContentVariants.h3}>
+        {__('Publish new version - ')}{nextVersion || '1.0'}
+      </Content>
       <Form>
         <FormGroup label={__('Description')} fieldId="description">
           <TextArea
@@ -126,14 +122,14 @@ const CVPublishForm = ({
           title={__('Force promotion')}
           actionClose={<AlertActionCloseButton onClose={() => setAlertDismissed(true)} />}
         >
-          <TextContent>
+          <Content>
             {forcePromote.length > 1 ? __('Selected environments ') : __('Selected environment ')}
             <ComponentEnvironments environments={forcePromote} />
             {forcePromote.length > 1 ?
               __(' are out of the environment path order. The recommended practice is to promote to the next environment in the path.') :
               __(' is out of the environment path order. The recommended practice is to promote to the next environment in the path.')
             }
-          </TextContent>
+          </Content>
         </Alert>)}
       {promote &&
         <EnvironmentPaths

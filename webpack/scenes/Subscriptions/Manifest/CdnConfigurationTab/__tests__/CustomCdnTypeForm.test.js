@@ -91,8 +91,8 @@ test('update button disabled on incomplete information', async (done) => {
     contentCredentials={contentCredentials}
   />, { initialState });
 
-  expect(getByLabelText(updateButtonName)).toHaveAttribute('aria-disabled', 'true');
+  expect(getByLabelText(updateButtonName)).toBeDisabled();
   fireEvent.change(getByLabelText('cdn-url'), { target: { value: 'http://example.com' } });
-  expect(getByLabelText(updateButtonName)).toHaveAttribute('aria-disabled', 'false');
+  expect(getByLabelText(updateButtonName)).toBeEnabled();
   done();
 });

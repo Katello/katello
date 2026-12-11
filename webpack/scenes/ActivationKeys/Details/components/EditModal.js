@@ -8,8 +8,6 @@ import {
 import PropTypes from 'prop-types';
 import { translate as __ } from 'foremanReact/common/I18n';
 import {
-  Modal,
-  ModalVariant,
   Button,
   Form,
   FormGroup,
@@ -20,6 +18,10 @@ import {
   Stack,
   StackItem,
 } from '@patternfly/react-core';
+import {
+  Modal,
+  ModalVariant,
+} from '@patternfly/react-core/deprecated';
 import { getActivationKey, putActivationKey } from '../ActivationKeyActions';
 
 const EditModal = ({ akDetails, akId }) => {
@@ -150,7 +152,6 @@ const EditModal = ({ akDetails, akId }) => {
                   minusBtnAriaLabel="minus"
                   plusBtnAriaLabel="plus"
                   isDisabled={isUnlimited}
-
                 />
               </StackItem>
               <StackItem>

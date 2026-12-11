@@ -1,11 +1,8 @@
 import React, { useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import {
-  TextContent,
-  TextList,
-  TextListVariants,
-  TextListItem,
-  TextListItemVariants,
+  Content,
+  ContentVariants,
 } from '@patternfly/react-core';
 import { STATUS } from 'foremanReact/constants';
 import PropTypes from 'prop-types';
@@ -33,21 +30,21 @@ const ContentInfo = ({ contentType, id, tabKey }) => {
   }
 
   return (
-    <TextContent className="margin-0-24">
-      <TextList component={TextListVariants.dl}>
+    <Content className="margin-0-24">
+      <Content component={ContentVariants.dl}>
         {columnHeaders.map((col, index) => [
-          <TextListItem
+          <Content
             key={`${index}_${col.title}`}
-            component={TextListItemVariants.dt}
+            component={ContentVariants.dt}
           > {col.title}
-          </TextListItem>,
-          <TextListItem
+          </Content>,
+          <Content
             key={index}
-            component={TextListItemVariants.dd}
+            component={ContentVariants.dd}
           > {col.getProperty(detailsResponse)}
-          </TextListItem>])}
-      </TextList>
-    </TextContent>
+          </Content>])}
+      </Content>
+    </Content>
   );
 };
 

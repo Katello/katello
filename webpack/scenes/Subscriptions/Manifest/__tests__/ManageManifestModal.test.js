@@ -1,10 +1,9 @@
 import React from 'react';
 import { Provider } from 'react-redux';
-import { screen, fireEvent } from '@testing-library/react';
-import { rtlHelpers } from 'foremanReact/common/testHelpers';
+import { render, screen, fireEvent } from '@testing-library/react';
+import { createTestStore } from 'foremanReact/common/rtlTestHelpers';
+import { i18nProviderWrapperFactory } from 'foremanReact/common/i18nProviderWrapperFactory';
 import ManageManifestModal from '../ManageManifestModal';
-
-const { renderWithStore } = rtlHelpers;
 
 const defaultProps = {
   isOpen: true,
@@ -35,19 +34,23 @@ const tabInteractionProps = {
   isManifestImported: true,
 };
 
+// Not renderWithStoreAndI18n: it puts the providers in the UI tree, so rerender would drop them.
 const renderModal = (props = {}) => {
-  const {
-    store,
-    ...renderResult
-  } = renderWithStore(<ManageManifestModal {...defaultProps} {...props} />);
+  const store = createTestStore();
+  const IntlWrapper = i18nProviderWrapperFactory(new Date(), 'UTC')(({ children }) => children);
+  // eslint-disable-next-line react/prop-types
+  const Wrapper = ({ children }) => (
+    <Provider store={store}>
+      <IntlWrapper>{children}</IntlWrapper>
+    </Provider>
+  );
+  const renderResult = render(
+    <ManageManifestModal {...defaultProps} {...props} />,
+    { wrapper: Wrapper },
+  );
 
   const rerenderModal = (newProps = {}) => {
-    const updated = (
-      <Provider store={store}>
-        <ManageManifestModal {...defaultProps} {...newProps} />
-      </Provider>
-    );
-    renderResult.rerender(updated);
+    renderResult.rerender(<ManageManifestModal {...defaultProps} {...newProps} />);
   };
 
   return { ...renderResult, store, rerenderModal };

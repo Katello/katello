@@ -7,15 +7,17 @@ import { STATUS } from 'foremanReact/constants';
 import {
   ActionGroup,
   Button,
-  DualListSelector,
   Form,
   FormGroup,
-  Modal,
-  ModalVariant,
   Switch,
   Flex,
   FlexItem,
 } from '@patternfly/react-core';
+import {
+  Modal,
+  ModalVariant,
+  DualListSelector,
+} from '@patternfly/react-core/deprecated';
 import { editACS, getACSDetails } from '../../ACSActions';
 import { selectSmartProxy, selectSmartProxyStatus } from '../../../SmartProxy/SmartProxyContentSelectors';
 import { getSmartProxies } from '../../../SmartProxy/SmartProxyContentActions';

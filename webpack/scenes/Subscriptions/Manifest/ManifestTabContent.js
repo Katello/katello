@@ -7,8 +7,6 @@ import {
   FileUpload,
   Grid,
   GridItem,
-  Modal,
-  ModalVariant,
   Spinner,
   Title,
   Flex,
@@ -16,6 +14,10 @@ import {
   Stack,
   StackItem,
 } from '@patternfly/react-core';
+import {
+  Modal,
+  ModalVariant,
+} from '@patternfly/react-core/deprecated';
 import Slot from 'foremanReact/components/common/Slot';
 import { translate as __ } from 'foremanReact/common/I18n';
 import TooltipButton from '../../../components/TooltipButton';

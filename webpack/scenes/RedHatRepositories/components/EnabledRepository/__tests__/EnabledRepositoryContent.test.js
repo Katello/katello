@@ -15,10 +15,11 @@ describe('Enabled Repositories Content Component', () => {
     test('renders without errors when enabled', () => {
       const { getByLabelText } = render(<EnabledRepositoryContent {...getBaseProps()} />);
 
-      // Verify button is rendered and enabled (aria-disabled="false")
+      // Verify button is rendered and enabled (no aria-disabled attribute)
       const button = getByLabelText('Disable');
       expect(button).toBeInTheDocument();
-      expect(button).toHaveAttribute('aria-disabled', 'false');
+      expect(button).toBeEnabled();
+      expect(button).not.toHaveAttribute('aria-disabled');
     });
 
     test('renders disabled state when canDisable is false', () => {
@@ -41,8 +42,8 @@ describe('Enabled Repositories Content Component', () => {
       };
       const { container, queryByLabelText } = render(<EnabledRepositoryContent {...props} />);
 
-      // Verify spinner is shown (check for pf-v5-c-spinner class)
-      const spinner = container.querySelector('.pf-v5-c-spinner');
+      // Verify spinner is shown (check for pf-v6-c-spinner class)
+      const spinner = container.querySelector('.pf-v6-c-spinner');
       expect(spinner).toBeInTheDocument();
 
       // Verify button is not shown

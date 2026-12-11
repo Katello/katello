@@ -9,19 +9,16 @@ import {
   Title,
   Grid,
   GridItem,
-  Text,
-  TextContent,
-  TextList,
-  TextListVariants,
+  Content,
+  ContentVariants,
   Flex,
   FlexItem,
-} from '@patternfly/react-core';
-import {
   Dropdown,
   DropdownItem,
-  KebabToggle,
-  DropdownPosition,
-} from '@patternfly/react-core/deprecated';
+  DropdownList,
+  MenuToggle,
+} from '@patternfly/react-core';
+import { EllipsisVIcon } from '@patternfly/react-icons';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { selectFlatpakRemoteDetails } from './FlatpakRemoteDetailSelectors';
 import getFlatpakRemoteDetails, {
@@ -160,18 +157,27 @@ export default function FlatpakRemoteDetails() {
               {dropDownItems.length > 0 && (
                 <FlexItem>
                   <Dropdown
-                    position={DropdownPosition.right}
-                    ouiaId="fr-details-actions"
-                    toggle={
-                      <KebabToggle
-                        onToggle={(_event, val) => setDropdownOpen(val)}
-                        id="toggle-dropdown"
-                      />
-                    }
+                    containerOuiaId="fr-details-actions"
+                    popperProps={{ position: 'right' }}
                     isOpen={dropDownOpen}
-                    isPlain
-                    dropdownItems={dropDownItems}
-                  />
+                    onSelect={() => setDropdownOpen(false)}
+                    onOpenChange={setDropdownOpen}
+                    toggle={toggleRef => (
+                      <MenuToggle
+                        ref={toggleRef}
+                        variant="plain"
+                        id="toggle-dropdown"
+                        aria-label="Actions"
+                        onClick={() => setDropdownOpen(prev => !prev)}
+                        isExpanded={dropDownOpen}
+                        icon={<EllipsisVIcon />}
+                      />
+                    )}
+                  >
+                    <DropdownList>
+                      {dropDownItems}
+                    </DropdownList>
+                  </Dropdown>
                 </FlexItem>
               )}
             </Flex>
@@ -180,30 +186,28 @@ export default function FlatpakRemoteDetails() {
       </GridItem>
 
       <GridItem span={12}>
-        <TextContent>
-          <TextList component={TextListVariants.dl}>
-            <ActionableDetail
-              key={url}
-              label={__('URL:')}
-              attribute="url"
-              onEdit={onEdit}
-              disabled={!canEdit}
-              value={url}
-              {...{ currentAttribute, setCurrentAttribute }}
-            />
-          </TextList>
-        </TextContent>
+        <Content component={ContentVariants.dl}>
+          <ActionableDetail
+            key={url}
+            label={__('URL:')}
+            attribute="url"
+            onEdit={onEdit}
+            disabled={!canEdit}
+            value={url}
+            {...{ currentAttribute, setCurrentAttribute }}
+          />
+        </Content>
       </GridItem>
 
       <GridItem span={12}>
-        <TextContent>
+        <Content>
           <Title headingLevel="h2" size="xl" ouiaId="flatpak-remote-subtitle">Remote repositories</Title>
-          <Text component="p" ouiaId="flatpak-remote-description" style={{ color: 'gray' }}>
+          <Content component="p" ouiaId="flatpak-remote-description" style={{ color: 'var(--pf-t--global--text--color--subtle)' }}>
             This is a list of scanned flatpaks.
             Mirroring a scanned flatpak creates a repository in the product of your choice.
             Sync the repository after mirroring it from this remote to distribute its content.
-          </Text>
-        </TextContent>
+          </Content>
+        </Content>
       </GridItem>
 
       <GridItem span={12} id="remote-repositories-table">

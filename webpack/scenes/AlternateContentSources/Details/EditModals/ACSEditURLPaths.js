@@ -7,14 +7,16 @@ import {
   Button,
   Form,
   FormGroup,
-  Modal,
-  ModalVariant,
   TextArea,
   TextInput,
   FormHelperText,
   HelperText,
   HelperTextItem,
 } from '@patternfly/react-core';
+import {
+  Modal,
+  ModalVariant,
+} from '@patternfly/react-core/deprecated';
 import { editACS, getACSDetails } from '../../ACSActions';
 import { areSubPathsValid, isValidUrl, spaceSepOrEmpty, toList } from '../../helpers';
 

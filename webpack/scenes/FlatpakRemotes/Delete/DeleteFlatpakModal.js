@@ -1,7 +1,16 @@
 import React from 'react';
 import { useDispatch } from 'react-redux';
 import PropTypes from 'prop-types';
-import { Modal, ModalVariant, Button, Icon, Title, Flex } from '@patternfly/react-core';
+import {
+  Button,
+  Icon,
+  Title,
+  Flex,
+} from '@patternfly/react-core';
+import {
+  Modal,
+  ModalVariant,
+} from '@patternfly/react-core/deprecated';
 import { ExclamationTriangleIcon } from '@patternfly/react-icons';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { deleteFlatpakRemote } from '../Details/FlatpakRemoteDetailActions';

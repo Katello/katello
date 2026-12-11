@@ -2,8 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import {
   Alert,
-  TextList,
-  TextListItem,
+  Content,
 } from '@patternfly/react-core';
 import { ArrowRightIcon } from '@patternfly/react-icons';
 import { translate as __ } from 'foremanReact/common/I18n';
@@ -16,11 +15,11 @@ const TracerPrerequisites = ({ items, onLinkClick }) => (
       isInline
       title={__('Before continuing, ensure that all of the following prerequisites are met:')}
     />
-    <TextList className="enable-tracer-modal-prereq-list">
+    <Content component="ul" className="enable-tracer-modal-prereq-list">
       {items.map(({
         text, href, linkText, id, itemId,
       }) => (
-        <TextListItem key={id || text} id={itemId}>
+        <Content component="li" key={id || text} id={itemId}>
           {text}
           {href && (
             <>
@@ -28,9 +27,9 @@ const TracerPrerequisites = ({ items, onLinkClick }) => (
               <ArrowRightIcon />
             </>
           )}
-        </TextListItem>
+        </Content>
       ))}
-    </TextList>
+    </Content>
   </>
 );
 

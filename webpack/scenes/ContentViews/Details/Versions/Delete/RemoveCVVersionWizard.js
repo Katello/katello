@@ -5,7 +5,7 @@ import {
   Wizard,
 } from '@patternfly/react-core/deprecated';
 import { translate as __ } from 'foremanReact/common/I18n';
-import { useSet } from 'foremanReact/components/PF4/TableIndexPage/Table/TableHooks';
+import { useSet } from 'foremanReact/components/PF/TableIndexPage/Table/TableHooks';
 import getEnvironmentPaths from '../../../components/EnvironmentPaths/EnvironmentPathActions';
 import CVEnvironmentSelectionForm from './RemoveSteps/CVEnvironmentSelectionForm';
 import CVReassignActivationKeysForm from './RemoveSteps/CVReassignActivationKeysForm';

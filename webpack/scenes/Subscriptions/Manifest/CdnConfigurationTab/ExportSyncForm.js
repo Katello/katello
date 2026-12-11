@@ -16,7 +16,6 @@ import {
   selectUpdatingCdnConfiguration,
 } from '../../../Organizations/OrganizationSelectors';
 
-import './CdnConfigurationForm.scss';
 
 const ExportSyncForm = ({ typeChangeInProgress, onUpdate }) => {
   const [updateEnabled, setUpdateEnabled] = useState(typeChangeInProgress);

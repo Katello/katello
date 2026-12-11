@@ -1,18 +1,17 @@
 import React, { useState, createContext, useContext } from 'react';
 import {
-  Text,
-  TextVariants,
-  TextContent,
+  Content,
+  ContentVariants,
   Wizard,
   WizardHeader,
   WizardStep,
 } from '@patternfly/react-core';
 
 import { translate as __ } from 'foremanReact/common/I18n';
-import { useBulkSelect } from 'foremanReact/components/PF4/TableIndexPage/Table/TableHooks';
+import { useBulkSelect } from 'foremanReact/components/PF/TableIndexPage/Table/TableHooks';
 import { useForemanOrganization } from 'foremanReact/Root/Context/ForemanContext';
 import { ForemanActionsBarContext } from 'foremanReact/components/HostDetails/ActionsBar';
-import { useTableIndexAPIResponse, useSetParamsAndApiAndSearch } from 'foremanReact/components/PF4/TableIndexPage/Table/TableIndexHooks';
+import { useTableIndexAPIResponse, useSetParamsAndApiAndSearch } from 'foremanReact/components/PF/TableIndexPage/Table/TableIndexHooks';
 import { useBulkModalOpen } from 'foremanReact/common/BulkModalStateHelper';
 
 import { BulkRepositorySetsTable } from './01_BulkRepositorySetsTable';
@@ -128,14 +127,12 @@ const BulkRepositorySetsWizard = () => {
           footer={{ isNextDisabled: !step1Valid, onClose: closeModal }}
           status={step1Valid ? 'default' : 'error'}
         >
-          <TextContent>
-            <Text component={TextVariants.h3} ouiaId="bulk-repo-sets-wizard-header">
-              {__('Select repository sets')}
-            </Text>
-            <Text component={TextVariants.p} ouiaId="bulk-repo-sets-wizard-description">
-              {__('Below you can add content overrides, which change whether a repository is enabled or disabled. Change their state one by one, or use the checkboxes and select an action to perform.')}
-            </Text>
-          </TextContent>
+          <Content component={ContentVariants.h3} ouiaId="bulk-repo-sets-wizard-header">
+            {__('Select repository sets')}
+          </Content>
+          <Content component={ContentVariants.p} ouiaId="bulk-repo-sets-wizard-description">
+            {__('Below you can add content overrides, which change whether a repository is enabled or disabled. Change their state one by one, or use the checkboxes and select an action to perform.')}
+          </Content>
           <BulkRepositorySetsTable
             repoSetsBulkSelect={repoSetsBulkSelect}
             repoSetsResults={repoSetsResults}

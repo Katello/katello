@@ -12,9 +12,8 @@ import { propsToCamelCase } from 'foremanReact/common/helpers';
 import { selectAPIResponse } from 'foremanReact/redux/API/APISelectors';
 import {
   Title,
-  TextContent,
-  Text,
-  TextVariants,
+  Content,
+  ContentVariants,
   Breadcrumb,
   BreadcrumbItem,
   Grid,
@@ -100,16 +99,14 @@ const ActivationKeyDetails = ({ match }) => {
         </Grid>
         <div className="ak-details-description">
           {akDetails.description ?
-            <TextContent>
-              <Text ouiaId="ak-description" component={TextVariants.p}>
-                {akDetails.description}
-              </Text>
-            </TextContent> :
+            <Content ouiaId="ak-description" component={ContentVariants.p}>
+              {akDetails.description}
+            </Content> :
             <InactiveText text={__('No description provided')} />
           }
         </div>
       </Panel>
-      <PageSection className="ak-details-tab-page">
+      <PageSection hasBodyWrapper={false} className="ak-details-tab-page">
         <Grid className="ak-details-tab-page" hasGutter>
           <GridItem span={6}>
             <SystemPurposeCard akDetails={akDetails} />

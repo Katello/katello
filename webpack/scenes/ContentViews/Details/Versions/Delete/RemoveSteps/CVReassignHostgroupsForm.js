@@ -2,7 +2,6 @@ import React, { useState, useContext } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import useDeepCompareEffect from 'use-deep-compare-effect';
 import { ExpandableSection } from '@patternfly/react-core';
-import { SelectOption } from '@patternfly/react-core/deprecated';
 import { STATUS } from 'foremanReact/constants';
 import { translate as __ } from 'foremanReact/common/I18n';
 import EnvironmentPaths from '../../../../components/EnvironmentPaths/EnvironmentPaths';
@@ -19,7 +18,6 @@ const CVReassignHostgroupsForm = () => {
   const contentViewsInEnvStatus = useSelector(state => selectContentViewStatus(state, 'hostgroup'));
   const contentViewsInEnvError = useSelector(state => selectContentViewError(state, 'hostgroup'));
   const cvInEnvLoading = contentViewsInEnvStatus === STATUS.PENDING;
-  const [cvSelectOpen, setCVSelectOpen] = useState(false);
   const [cvSelectOptions, setCvSelectionOptions] = useState([]);
   const [showHostgroups, setShowHostgroups] = useState(false);
   const {
@@ -43,9 +41,8 @@ const CVReassignHostgroupsForm = () => {
           full_result: true,
         }, 'hostgroup'));
       }
-      setCVSelectOpen(false);
     },
-    [selectedEnvForHostgroup, dispatch, setCVSelectOpen],
+    [selectedEnvForHostgroup, dispatch],
   );
 
   // Upon receiving CVs in selected env, form select options for the content view drop down
@@ -60,14 +57,7 @@ const CVReassignHostgroupsForm = () => {
       }
     }
     if (!cvInEnvLoading && results && selectedEnvForHostgroup.length) {
-      setCvSelectionOptions(results.map(cv => (
-        <SelectOption
-          key={cv.id}
-          value={cv.id}
-        >
-          {cv.name}
-        </SelectOption>
-      )));
+      setCvSelectionOptions(results.map(cv => ({ value: cv.id, content: cv.name })));
     }
   }, [
     contentViewsInEnvResponse,
@@ -94,7 +84,6 @@ const CVReassignHostgroupsForm = () => {
   const onSelect = (event, selection) => {
     setSelectedCVForHostgroups(selection);
     setSelectedCVNameForHostgroups(fetchSelectedCVName(selection));
-    setCVSelectOpen(false);
   };
 
   const placeholderText = getCVPlaceholderText({
@@ -121,20 +110,15 @@ const CVReassignHostgroupsForm = () => {
         multiSelect={false}
       />
       <ContentViewSelect
-        onClear={onClear}
-        selections={selectedCVForHostgroups}
+        selectOptions={cvSelectOptions}
+        selected={selectedCVForHostgroups}
         onSelect={onSelect}
-        isOpen={cvSelectOpen}
+        onClear={onClear}
         isDisabled={disableCVSelect}
-        onToggle={isExpanded => setCVSelectOpen(isExpanded)}
-        id="selectCVForHostgroups"
-        ouiaId="selectCVForHostgroups"
-        name="selectCVForHostgroups"
-        aria-label="selectCVForHostgroups"
         placeholderText={placeholderText}
-      >
-        {cvSelectOptions}
-      </ContentViewSelect>
+        ouiaId="selectCVForHostgroups"
+        toggleProps={{ id: 'selectCVForHostgroups', 'aria-label': 'selectCVForHostgroups' }}
+      />
       <ExpandableSection
         toggleText={showHostgroups ? __('Hide host groups') : __('Show host groups')}
         onToggle={(_event, expanded) => setShowHostgroups(expanded)}

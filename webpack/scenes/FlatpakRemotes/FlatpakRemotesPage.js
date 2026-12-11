@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { useDispatch } from 'react-redux';
-import TableIndexPage from 'foremanReact/components/PF4/TableIndexPage/TableIndexPage';
+import TableIndexPage from 'foremanReact/components/PF/TableIndexPage/TableIndexPage';
 import {
   useSetParamsAndApiAndSearch,
   useTableIndexAPIResponse,
-} from 'foremanReact/components/PF4/TableIndexPage/Table/TableIndexHooks';
+} from 'foremanReact/components/PF/TableIndexPage/Table/TableIndexHooks';
 import { urlBuilder } from 'foremanReact/common/urlHelpers';
 import { truncate } from '../../utils/helpers';
 import CreateFlatpakModal from './CreateEdit/CreateFlatpakRemoteModal';

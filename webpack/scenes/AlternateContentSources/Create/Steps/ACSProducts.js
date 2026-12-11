@@ -1,7 +1,9 @@
 import React, { useContext, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { translate as __ } from 'foremanReact/common/I18n';
-import { DualListSelector } from '@patternfly/react-core';
+import {
+  DualListSelector,
+} from '@patternfly/react-core/deprecated';
 import ACSCreateContext from '../ACSCreateContext';
 import WizardHeader from '../../../ContentViews/components/WizardHeader';
 import { selectProducts } from '../../ACSSelectors';

@@ -51,10 +51,10 @@ describe('SetOrganization', () => {
       .query(true)
       .reply(200, mockOrganizations);
 
-    const { getByText } = renderWithRedux(<SetOrganization />);
+    const { getByRole } = renderWithRedux(<SetOrganization />);
 
     await patientlyWaitFor(() => {
-      const button = getByText('Select');
+      const button = getByRole('button', { name: 'Select' });
       expect(button).toBeInTheDocument();
       expect(button).toBeDisabled();
     });
@@ -68,7 +68,7 @@ describe('SetOrganization', () => {
       .query(true)
       .reply(200, mockOrganizations);
 
-    const { getByText, getByLabelText } = renderWithRedux(<SetOrganization />);
+    const { getByText, getByLabelText, getByRole } = renderWithRedux(<SetOrganization />);
 
     await patientlyWaitFor(() => {
       expect(getByText('Select an Organization')).toBeInTheDocument();
@@ -78,7 +78,7 @@ describe('SetOrganization', () => {
     fireEvent.change(select, { target: { value: '2' } });
 
     await patientlyWaitFor(() => {
-      const button = getByText('Select');
+      const button = getByRole('button', { name: 'Select' });
       expect(button).not.toBeDisabled();
     });
 
@@ -91,7 +91,7 @@ describe('SetOrganization', () => {
       .query(true)
       .reply(200, mockOrganizations);
 
-    const { getByText, getByLabelText } = renderWithRedux(<SetOrganization />);
+    const { getByText, getByLabelText, getByRole } = renderWithRedux(<SetOrganization />);
 
     await patientlyWaitFor(() => {
       expect(getByText('Select an Organization')).toBeInTheDocument();
@@ -100,7 +100,7 @@ describe('SetOrganization', () => {
     const select = getByLabelText('Select an organization');
     fireEvent.change(select, { target: { value: '2' } });
 
-    const button = getByText('Select');
+    const button = getByRole('button', { name: 'Select' });
     fireEvent.click(button);
 
     expect(window.location.href).toBe('/organizations/2/select');

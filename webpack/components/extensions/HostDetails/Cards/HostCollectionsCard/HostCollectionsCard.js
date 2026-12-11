@@ -10,17 +10,16 @@ import {
   Flex,
   FlexItem,
   GridItem,
-} from '@patternfly/react-core';
-import {
   Dropdown,
-  KebabToggle,
   DropdownItem,
-} from '@patternfly/react-core/deprecated';
-import { PlusCircleIcon } from '@patternfly/react-icons';
+  DropdownList,
+  MenuToggle,
+} from '@patternfly/react-core';
+import { PlusCircleIcon, EllipsisVIcon } from '@patternfly/react-icons';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { propsToCamelCase } from 'foremanReact/common/helpers';
 import PropTypes from 'prop-types';
-import { useSet } from 'foremanReact/components/PF4/TableIndexPage/Table/TableHooks';
+import { useSet } from 'foremanReact/components/PF/TableIndexPage/Table/TableHooks';
 import { HostCollectionsAddModal, HostCollectionsRemoveModal } from './HostCollectionsModal';
 import { hasRequiredPermissions, hostIsRegistered, userPermissionsFromHostDetails } from '../../hostDetailsHelpers';
 import EmptyStateMessage from '../../../../Table/EmptyStateMessage';
@@ -57,7 +56,6 @@ const HostCollectionsDetails = ({
       aria-label="add_host_to_collections"
       ouiaId="add_host_to_collections"
       key="add_host_to_collections"
-      component="button"
       onClick={openAddHostCollectionsModal}
     >
       {__('Add host to collections')}
@@ -66,7 +64,6 @@ const HostCollectionsDetails = ({
       aria-label="remove_host_from_collections"
       ouiaId="remove_host_from_collections"
       key="remove_host_from_collections"
-      component="button"
       isDisabled={!hostCollections.length}
       onClick={openRemoveHostCollectionsModal}
     >
@@ -109,13 +106,26 @@ const HostCollectionsDetails = ({
             {showKebab && hostCollections?.length > 0 && (
               <FlexItem>
                 <Dropdown
-                  toggle={<KebabToggle aria-label="host_collections_bulk_actions" onToggle={toggleBulkAction} />}
-                  ouiaId="host-collections-bulk-actions-dropdown"
+                  containerOuiaId="host-collections-bulk-actions-dropdown"
+                  popperProps={{ position: 'right' }}
                   isOpen={isDropdownOpen}
-                  isPlain
-                  position="right"
-                  dropdownItems={dropdownItems}
-                />
+                  onSelect={() => setIsDropdownOpen(false)}
+                  onOpenChange={setIsDropdownOpen}
+                  toggle={toggleRef => (
+                    <MenuToggle
+                      ref={toggleRef}
+                      variant="plain"
+                      aria-label="host_collections_bulk_actions"
+                      onClick={toggleBulkAction}
+                      isExpanded={isDropdownOpen}
+                      icon={<EllipsisVIcon />}
+                    />
+                  )}
+                >
+                  <DropdownList>
+                    {dropdownItems}
+                  </DropdownList>
+                </Dropdown>
               </FlexItem>)
             }
           </Flex>
@@ -154,7 +164,7 @@ const HostCollectionsDetails = ({
                     isIndented
                   >
                     <div style={{ fontSize: '14px' }}>
-                      {description || <span style={{ color: '#c1c1c1' }}>{__('No description provided')}</span>}
+                      {description || <span style={{ color: 'var(--pf-t--global--text--color--subtle)' }}>{__('No description provided')}</span>}
                     </div>
                   </ExpandableSection>
                 </FlexItem>

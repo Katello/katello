@@ -257,6 +257,7 @@ test('Can open Promote Modal', async (done) => {
   const scope = nockInstance
     .get(cvVersions)
     .query(true)
+    .times(2)
     .reply(200, cvVersionsData);
 
   const cvPromoteParams = {
@@ -299,6 +300,10 @@ test('Can open Promote Modal', async (done) => {
   assertNockRequest(scope);
   assertNockRequest(promoteScope);
   // Page is refreshed
+  await patientlyWaitFor(() => {
+    expect(scope.isDone()).toBe(true);
+    expect(cvScope.isDone()).toBe(true);
+  });
   assertNockRequest(scope);
   assertNockRequest(cvScope);
   act(done);
@@ -314,6 +319,7 @@ test('Can open Promote Modal and show out of path warnings', async (done) => {
   const scope = nockInstance
     .get(cvVersions)
     .query(true)
+    .times(2)
     .reply(200, cvVersionsOutOfEnvData);
 
   const cvPromoteParams = {
@@ -399,6 +405,10 @@ test('Can open Promote Modal and show out of path warnings', async (done) => {
   assertNockRequest(scope);
   assertNockRequest(promoteScope);
   // Page is refreshed
+  await patientlyWaitFor(() => {
+    expect(scope.isDone()).toBe(true);
+    expect(cvScope.isDone()).toBe(true);
+  });
   assertNockRequest(scope);
   assertNockRequest(cvScope);
   act(done);

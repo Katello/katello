@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import useDeepCompareEffect from 'use-deep-compare-effect';
 import PropTypes from 'prop-types';
 import { shallowEqual, useSelector, useDispatch } from 'react-redux';
@@ -11,15 +11,13 @@ import {
   Split,
   SplitItem,
   Button,
-} from '@patternfly/react-core';
-import {
   Dropdown,
   DropdownItem,
-  KebabToggle,
-  Select,
-  SelectOption,
-  SelectVariant,
-} from '@patternfly/react-core/deprecated';
+  DropdownList,
+  MenuToggle,
+} from '@patternfly/react-core';
+import { SimpleSelect } from '@patternfly/react-templates';
+import { EllipsisVIcon } from '@patternfly/react-icons';
 import { STATUS } from 'foremanReact/constants';
 import { translate as __ } from 'foremanReact/common/I18n';
 
@@ -37,7 +35,7 @@ import getContentViewDetails, {
 } from '../ContentViewDetailActions';
 import AddedStatusLabel from '../../../../components/AddedStatusLabel';
 import AffectedRepositoryTable from './AffectedRepositories/AffectedRepositoryTable';
-import { ADDED, ALL_STATUSES, NOT_ADDED } from '../../ContentViewsConstants';
+import { ALL_ADDED_NOT_ADDED } from '../../ContentViewsConstants';
 import { hasPermission } from '../../helpers';
 
 const CVModuleStreamFilterContent = ({
@@ -63,7 +61,6 @@ const CVModuleStreamFilterContent = ({
   const filterLoaded = filterLoad === 'RESOLVED';
   const loading = status === STATUS.PENDING;
   const [bulkActionOpen, setBulkActionOpen] = useState(false);
-  const [selectOpen, setSelectOpen] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const deselectAll = () => setRows(rows.map(row => ({ ...row, selected: false })));
   const toggleBulkAction = () => setBulkActionOpen(prevState => !prevState);
@@ -79,12 +76,13 @@ const CVModuleStreamFilterContent = ({
     __('Status'),
   ];
 
-  const allAddedNotAdded = [
-    ALL_STATUSES,
-    ADDED,
-    NOT_ADDED,
-  ];
-  const selectedAdded = allAddedNotAdded[selectedIndex];
+  const selectedAdded = ALL_ADDED_NOT_ADDED[selectedIndex];
+  const addedNotAddedOptions = useMemo(() => ALL_ADDED_NOT_ADDED.map(item => ({
+    value: item,
+    content: item,
+    'aria-label': item,
+    selected: item === ALL_ADDED_NOT_ADDED[selectedIndex],
+  })), [selectedIndex]);
 
   const resetFilters = () => setSelectedIndex(0);
 
@@ -242,7 +240,7 @@ const CVModuleStreamFilterContent = ({
             ouiaId="content-view-module-stream-filter-table"
             additionalListeners={[selectedIndex]}
             activeFilters={[selectedAdded]}
-            defaultFilters={[allAddedNotAdded[0]]}
+            defaultFilters={[ALL_ADDED_NOT_ADDED[0]]}
             cells={columnHeaders}
             variant={TableVariant.compact}
             autocompleteEndpoint="/katello/api/v2/module_streams"
@@ -255,21 +253,12 @@ const CVModuleStreamFilterContent = ({
                 status === STATUS.RESOLVED && rows.length !== 0 &&
                 <Split hasGutter>
                   <SplitItem data-testid="allAddedNotAdded">
-                    <Select
-                      variant={SelectVariant.single}
-                      onToggle={(_event, val) => setSelectOpen(val)}
-                      ouiaId="added-notAdded-selector"
-                      onSelect={(_event, selection) => {
-                        setSelectedIndex(allAddedNotAdded.indexOf(selection));
-                        setSelectOpen(false);
-                      }}
-                      selections={selectedAdded}
-                      isOpen={selectOpen}
-                      isCheckboxSelectionBadgeHidden
-                    >
-                      {allAddedNotAdded.map(item =>
-                        <SelectOption aria-label={item} key={item} value={item} />)}
-                    </Select>
+                    <SimpleSelect
+                      toggleProps={{ ouiaId: 'added-notAdded-selector' }}
+                      initialOptions={addedNotAddedOptions}
+                      onSelect={(_event, selection) =>
+                        setSelectedIndex(ALL_ADDED_NOT_ADDED.indexOf(selection))}
+                    />
                   </SplitItem>
                   <SplitItem>
                     <Button
@@ -284,16 +273,27 @@ const CVModuleStreamFilterContent = ({
                   </SplitItem>
                   <SplitItem>
                     <Dropdown
-                      toggle={<KebabToggle aria-label="bulk_actions" onToggle={toggleBulkAction} />}
+                      containerOuiaId="bulk-actions-dropdown"
                       isOpen={bulkActionOpen}
-                      ouiaId="bulk-actions-dropdown"
-                      isPlain
-                      dropdownItems={[
-                        <DropdownItem ouiaId="bulk-remove" aria-label="bulk_remove" key="bulk_remove" isDisabled={!hasAddedSelected} component="button" onClick={bulkRemove}>
+                      onSelect={() => setBulkActionOpen(false)}
+                      onOpenChange={setBulkActionOpen}
+                      toggle={toggleRef => (
+                        <MenuToggle
+                          ref={toggleRef}
+                          variant="plain"
+                          aria-label="bulk_actions"
+                          onClick={toggleBulkAction}
+                          isExpanded={bulkActionOpen}
+                          icon={<EllipsisVIcon />}
+                        />
+                      )}
+                    >
+                      <DropdownList>
+                        <DropdownItem ouiaId="bulk-remove" aria-label="bulk_remove" key="bulk_remove" isDisabled={!hasAddedSelected} onClick={bulkRemove}>
                           {__('Remove')}
-                        </DropdownItem>]
-                    }
-                    />
+                        </DropdownItem>
+                      </DropdownList>
+                    </Dropdown>
                   </SplitItem>
                 </Split>
             }

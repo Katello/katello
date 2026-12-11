@@ -10,12 +10,14 @@ import {
   FormGroup,
   FormSelect,
   FormSelectOption,
-  Modal,
-  ModalVariant,
   Radio,
   TextInput,
   Switch,
 } from '@patternfly/react-core';
+import {
+  Modal,
+  ModalVariant,
+} from '@patternfly/react-core/deprecated';
 import { editACS, getACSDetails } from '../../ACSActions';
 import {
   selectContentCredentials,

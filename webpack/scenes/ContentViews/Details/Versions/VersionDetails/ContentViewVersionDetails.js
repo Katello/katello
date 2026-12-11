@@ -3,7 +3,7 @@ import { useParams, Route, useHistory, useLocation, Redirect, Switch } from 'rea
 import { useDispatch, useSelector, shallowEqual } from 'react-redux';
 import { STATUS } from 'foremanReact/constants';
 import { first } from 'lodash';
-import { Grid, Tabs, Tab, TabTitleText, Label } from '@patternfly/react-core';
+import { Divider, Sidebar, SidebarPanel, SidebarContent, Tabs, Tab, TabTitleText, Label } from '@patternfly/react-core';
 import { number, shape } from 'prop-types';
 import './ContentViewVersionDetails.scss';
 
@@ -59,35 +59,38 @@ const ContentViewVersionDetails = ({ cvId, details }) => {
   const getCurrentActiveKey = tab ?? first(filteredTableConfigs)?.route;
 
   return (
-    <Grid>
+    <div>
       <ContentViewVersionDetailsHeader
         versionDetails={response}
         onEdit={editDiscription}
         loading={status === STATUS.PENDING}
         details={details}
       />
+      <Divider />
       {showTabs &&
-        <div className="grid-with-top-border">
-          <Tabs
-            activeKey={getCurrentActiveKey}
-            ouiaId="cv-version-details-tabs"
-            onSelect={onSelect}
-            isVertical
-          >
-            {filteredTableConfigs.map(({ route, name, getCountKey }) => (
-              <Tab
-                ouiaId={`cv-version-details-tabs-tab-${route}`}
-                key={route}
-                eventKey={route}
-                title={
-                  <>
-                    <TabTitleText>{name}</TabTitleText>
-                    <Label color="grey">{getCountKey(response)}</Label>
-                  </>
+        <Sidebar hasBorder>
+          <SidebarPanel>
+            <Tabs
+              activeKey={getCurrentActiveKey}
+              ouiaId="cv-version-details-tabs"
+              onSelect={onSelect}
+              isVertical
+            >
+              {filteredTableConfigs.map(({ route, name, getCountKey }) => (
+                <Tab
+                  ouiaId={`cv-version-details-tabs-tab-${route}`}
+                  key={route}
+                  eventKey={route}
+                  title={
+                    <>
+                      <TabTitleText>{name}</TabTitleText>
+                      <Label color="grey">{getCountKey(response)}</Label>
+                    </>
                 }
-              />
-            ))}
-          </Tabs>
+                />
+              ))}
+            </Tabs>
+          </SidebarPanel>
           <Switch ouiaId="cv-version-details-switch">
             {filteredTableConfigs.map(config => (
               <Route
@@ -95,19 +98,21 @@ const ContentViewVersionDetails = ({ cvId, details }) => {
                 exact
                 path={`/versions/:versionId([0-9]+)/${config.route}`}
               >
-                <ContentViewVersionDetailsTable
-                  tableConfig={config}
-                  repositories={repositories}
-                />
+                <SidebarContent>
+                  <ContentViewVersionDetailsTable
+                    tableConfig={config}
+                    repositories={repositories}
+                  />
+                </SidebarContent>
               </Route>))
             }
             <Redirect
               to={`/versions/${versionId}/${first(filteredTableConfigs).route}`}
             />
           </Switch>
-        </div>
+        </Sidebar>
       }
-    </Grid >
+    </div >
   );
 };
 

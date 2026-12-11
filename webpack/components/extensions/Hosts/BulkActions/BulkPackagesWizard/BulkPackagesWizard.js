@@ -1,9 +1,8 @@
 import React, { useState, createContext, useContext } from 'react';
 import {
   Radio,
-  Text,
-  TextVariants,
-  TextContent,
+  Content,
+  ContentVariants,
   Alert,
   Wizard,
   WizardHeader,
@@ -11,9 +10,9 @@ import {
 } from '@patternfly/react-core';
 
 import { translate as __ } from 'foremanReact/common/I18n';
-import { useBulkSelect } from 'foremanReact/components/PF4/TableIndexPage/Table/TableHooks';
+import { useBulkSelect } from 'foremanReact/components/PF/TableIndexPage/Table/TableHooks';
 import { ForemanActionsBarContext } from 'foremanReact/components/HostDetails/ActionsBar';
-import { useTableIndexAPIResponse } from 'foremanReact/components/PF4/TableIndexPage/Table/TableIndexHooks';
+import { useTableIndexAPIResponse } from 'foremanReact/components/PF/TableIndexPage/Table/TableIndexHooks';
 import { STATUS } from 'foremanReact/constants';
 import { HOSTS_API_PATH } from 'foremanReact/routes/Hosts/constants';
 import { useBulkModalOpen } from 'foremanReact/common/BulkModalStateHelper';
@@ -202,14 +201,12 @@ const BulkPackagesWizard = () => {
           id="mpw-step-1"
           footer={{ onClose: closeModal }}
         >
-          <TextContent>
-            <Text ouiaId="mpw-step-1-header" component={TextVariants.h2}>
-              {__('Select action')}
-            </Text>
-            <Text ouiaId="mpw-step-1-content" component={TextVariants.p}>
-              {__('To manage packages, select an action.')}
-            </Text>
-          </TextContent>
+          <Content ouiaId="mpw-step-1-header" component={ContentVariants.h2}>
+            {__('Select action')}
+          </Content>
+          <Content ouiaId="mpw-step-1-content" component={ContentVariants.p}>
+            {__('To manage packages, select an action.')}
+          </Content>
           {packagesStatus === STATUS.RESOLVED && !packagesResultsPresent && (
             <Alert
               ouiaId="no-packages-found-alert"

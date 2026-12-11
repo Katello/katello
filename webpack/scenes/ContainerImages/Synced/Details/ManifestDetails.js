@@ -8,9 +8,8 @@ import {
   PageSection,
   Grid,
   GridItem,
-  TextContent,
-  Text,
-  TextVariants,
+  Content,
+  ContentVariants,
   ClipboardCopy,
   Label,
   Flex,
@@ -94,7 +93,7 @@ const ManifestDetails = () => {
   const hasLabelsOrAnnotations = labelKeys.length > 0 || annotationKeys.length > 0;
 
   return (
-    <PageSection variant="light">
+    <PageSection hasBodyWrapper={false} >
       <Grid hasGutter span={12}>
         <GridItem span={12}>
           <Breadcrumb ouiaId="manifest-details-breadcrumb">
@@ -114,76 +113,70 @@ const ManifestDetails = () => {
         <GridItem span={12}>
           <Grid hasGutter>
             <GridItem span={6}>
-              <TextContent>
-                <Text component={TextVariants.h6} ouiaId="manifest-name-label">{__('Name')}</Text>
-                <Text ouiaId="manifest-name-value">{manifestData.name || 'N/A'}</Text>
-              </TextContent>
+              <Content component={ContentVariants.h6} ouiaId="manifest-name-label">{__('Name')}</Content>
+              <Content component="p" ouiaId="manifest-name-value">{manifestData.name || 'N/A'}</Content>
             </GridItem>
 
             <GridItem span={6}>
-              <TextContent>
-                <Text component={TextVariants.h6} ouiaId="manifest-creation-label">{__('Creation')}</Text>
+              <Content>
+                <Content component={ContentVariants.h6} ouiaId="manifest-creation-label">{__('Creation')}</Content>
                 {manifest?.created_at ? (
                   <LongDateTime date={manifest.created_at} showRelativeTimeTooltip />
                 ) : (
-                  <Text ouiaId="manifest-creation-value">N/A</Text>
+                  <Content component="p" ouiaId="manifest-creation-value">N/A</Content>
                 )}
-              </TextContent>
+              </Content>
             </GridItem>
 
             <GridItem span={6}>
-              <TextContent>
-                <Text component={TextVariants.h6} ouiaId="manifest-repository-label">{__('Repositories')}</Text>
-                <Text ouiaId="manifest-repository-value">
-                  {libraryRepositories.length === 0 ? (
-                    'N/A'
-                  ) : (
-                    libraryRepositories.map((repo, index) => (
-                      <React.Fragment key={repo.id}>
-                        {index > 0 && ', '}
-                        <a
-                          href={`/products/${repo.product_id}/repositories/${repo.id}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          {repo.name}
-                        </a>
-                      </React.Fragment>
-                    ))
-                  )}
-                </Text>
-              </TextContent>
+              <Content component={ContentVariants.h6} ouiaId="manifest-repository-label">{__('Repositories')}</Content>
+              <Content component="p" ouiaId="manifest-repository-value">
+                {libraryRepositories.length === 0 ? (
+                  'N/A'
+                ) : (
+                  libraryRepositories.map((repo, index) => (
+                    <React.Fragment key={repo.id}>
+                      {index > 0 && ', '}
+                      <a
+                        href={`/products/${repo.product_id}/repositories/${repo.id}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {repo.name}
+                      </a>
+                    </React.Fragment>
+                  ))
+                )}
+              </Content>
             </GridItem>
 
             <GridItem span={6}>
-              <TextContent>
-                <Text component={TextVariants.h6} ouiaId="manifest-modified-label">{__('Modified')}</Text>
+              <Content>
+                <Content component={ContentVariants.h6} ouiaId="manifest-modified-label">{__('Modified')}</Content>
                 {manifest?.updated_at ? (
                   <LongDateTime date={manifest.updated_at} showRelativeTimeTooltip />
                 ) : (
-                  <Text ouiaId="manifest-modified-value">N/A</Text>
+                  <Content component="p" ouiaId="manifest-modified-value">N/A</Content>
                 )}
-              </TextContent>
+              </Content>
             </GridItem>
 
             <GridItem span={6}>
-              <TextContent>
-                <Text component={TextVariants.h6} ouiaId="manifest-digest-label">{__('Digest')}</Text>
+              <Content>
+                <Content component={ContentVariants.h6} ouiaId="manifest-digest-label">{__('Digest')}</Content>
                 {digest !== 'N/A' ? (
                   <ClipboardCopy variant="inline-compact" clickTip="Copied">
                     {digest}
                   </ClipboardCopy>
                 ) : (
-                  <Text ouiaId="manifest-digest-value">N/A</Text>
+                  <Content component="p" ouiaId="manifest-digest-value">N/A</Content>
                 )}
-              </TextContent>
+              </Content>
             </GridItem>
 
             <GridItem span={6}>
-              <TextContent>
-                <Text component={TextVariants.h6} ouiaId="manifest-type-label">{__('Type')}</Text>
-                <Text ouiaId="manifest-type-value">{manifestType}</Text>
-              </TextContent>
+              <Content component={ContentVariants.h6} ouiaId="manifest-type-label">{__('Type')}</Content>
+              <Content component="p" ouiaId="manifest-type-value">{manifestType}</Content>
             </GridItem>
 
             <GridItem span={12}>
@@ -200,8 +193,8 @@ const ManifestDetails = () => {
             </GridItem>
 
             <GridItem span={6}>
-              <TextContent>
-                <Text component={TextVariants.h6} ouiaId="manifest-labels-label">{__('Labels | Annotations')}</Text>
+              <Content>
+                <Content component={ContentVariants.h6} ouiaId="manifest-labels-label">{__('Labels | Annotations')}</Content>
                 {!hasLabelsOrAnnotations ? (
                   <div>{__('No labels or annotations')}</div>
                 ) : (
@@ -222,7 +215,7 @@ const ManifestDetails = () => {
                     ))}
                   </Flex>
                 )}
-              </TextContent>
+              </Content>
             </GridItem>
           </Grid>
         </GridItem>

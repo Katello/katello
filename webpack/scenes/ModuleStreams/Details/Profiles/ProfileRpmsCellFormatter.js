@@ -33,14 +33,13 @@ class ProfileRpmsCellFormatter extends Component {
       <>
         {largeList && (
           <Button
+            icon={<Icon />}
             variant="plain"
             className="expand-profile-rpms"
             onClick={this.onClick}
             aria-label={this.state.expanded ? 'Collapse' : 'Expand'}
             ouiaId={`expand-profile-rpms-button-${profileId}`}
-          >
-            <Icon />
-          </Button>
+          />
         )}
         {rpms
           .slice(0, this.state.showAmount)

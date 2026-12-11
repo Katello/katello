@@ -4,17 +4,13 @@ import {
   Button,
   Flex,
   FlexItem,
-  Modal,
-  ModalVariant,
-  Text,
-  TextContent,
-} from '@patternfly/react-core';
-import {
+  Content,
   Dropdown,
   DropdownItem,
-  DropdownToggle,
-} from '@patternfly/react-core/deprecated';
-import { CaretDownIcon } from '@patternfly/react-icons';
+  DropdownList,
+  MenuToggle,
+} from '@patternfly/react-core';
+import { Modal, ModalVariant } from '@patternfly/react-core/deprecated';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { useSelector } from 'react-redux';
 import { selectAPIResponse } from 'foremanReact/redux/API/APISelectors';
@@ -102,17 +98,17 @@ const EnableTracerModal = ({
   ];
 
   const body = (
-    <TextContent>
-      <Text ouiaId="enable-tracer-modal-text" id="enable-tracer-modal-p">
+    <Content>
+      <Content component="p" ouiaId="enable-tracer-modal-text" id="enable-tracer-modal-p">
         {__('Enabling Tracer requires installing the katello-host-tools-tracer package on the host.')}
-      </Text>
+      </Content>
       {!tracerAvailable && (
         <TracerPrerequisites
           items={isDebHost ? debPrereqItems : rpmPrereqItems}
           onLinkClick={() => setButtonLoading(true)}
         />
       )}
-    </TextContent>
+    </Content>
   );
 
   const dropdownItems = dropdownOptions.map(text => (
@@ -170,33 +166,36 @@ const EnableTracerModal = ({
       <Flex direction={{ default: 'column' }}>
         <FlexItem>{body}</FlexItem>
         <FlexItem>
-          <TextContent>
-            <Text ouiaId="enable-tracer-modal-provider-text">
-              {tracerAvailable
-                ? __('Select a provider to install katello-host-tools-tracer')
-                : __('Once the prerequisites are met, select a provider to install katello-host-tools-tracer')}
-            </Text>
-          </TextContent>
+          <Content component="p" ouiaId="enable-tracer-modal-provider-text">
+            {tracerAvailable
+              ? __('Select a provider to install katello-host-tools-tracer')
+              : __('Once the prerequisites are met, select a provider to install katello-host-tools-tracer')}
+          </Content>
         </FlexItem>
         <FlexItem>
           <Dropdown
-            ouiaId="enable-tracer-modal-dropdown"
-            toggle={
-              <DropdownToggle
+            containerOuiaId="enable-tracer-modal-dropdown"
+            onSelect={handleSelect}
+            popperProps={{ appendTo: 'inline' }}
+            isOpen={isDropdownOpen}
+            onOpenChange={setIsDropdownOpen}
+            toggle={toggleRef => (
+              <MenuToggle
+                ref={toggleRef}
                 id="toggle-enable-tracer-modal-dropdown"
                 ouiaId="enable-tracer-modal-dropdown-toggle"
-                onToggle={toggleDropdownOpen}
-                toggleIndicator={CaretDownIcon}
                 isDisabled={buttonLoading}
+                onClick={toggleDropdownOpen}
+                isExpanded={isDropdownOpen}
               >
                 {selectedOption}
-              </DropdownToggle>
-            }
-            onSelect={handleSelect}
-            isOpen={isDropdownOpen}
-            dropdownItems={dropdownItems}
-            menuAppendTo="parent"
-          />
+              </MenuToggle>
+            )}
+          >
+            <DropdownList>
+              {dropdownItems}
+            </DropdownList>
+          </Dropdown>
         </FlexItem>
       </Flex>
     </Modal>

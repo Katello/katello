@@ -1,7 +1,4 @@
-import React, {
-  useContext,
-  useState,
-} from 'react';
+import React, { useContext } from 'react';
 
 import { translate as __ } from 'foremanReact/common/I18n';
 import { first } from 'lodash';
@@ -18,10 +15,6 @@ import {
   Popover,
   PopoverPosition,
 } from '@patternfly/react-core';
-import {
-  SelectDirection,
-  SelectOption,
-} from '@patternfly/react-core/deprecated';
 import { OutlinedQuestionCircleIcon } from '@patternfly/react-icons';
 
 import EnvironmentPaths
@@ -54,7 +47,6 @@ export default () => {
   const { results = [] } = useSelector(selectContentViews);
   const { content_view: { id: cvId } } = first(versions);
   const contentViewsInEnvStatus = useSelector(selectContentViewStatus);
-  const [toggleCVSelect, setToggleCVSelect] = useState(false);
 
   const numberOfActivationKeys = getNumberOfActivationKeys(versions);
   const versionEnvironments = getEnvironmentList(versions);
@@ -81,13 +73,7 @@ export default () => {
   };
 
   const selectOptions = results.filter(({ id }) => contentViewEligible(id))
-    .map(({ id, name }) => (
-      <SelectOption
-        key={id}
-        value={id}
-      >
-        {name}
-      </SelectOption>));
+    .map(({ id, name }) => ({ value: id, content: name }));
 
   const placeholderText = getCVPlaceholderText({
     contentSourceId: null,
@@ -115,7 +101,6 @@ export default () => {
 
   const onSelect = (_event, selection) => {
     setSelectedCVForAK(selection);
-    setToggleCVSelect(false);
   };
 
   return (
@@ -149,9 +134,7 @@ export default () => {
                   __('Before removing versions you must move activation keys to an environment where the associated version is not in use.')
                 }
               >
-                <Button ouiaId="reassign-activation-keys-info" style={{ padding: '8px' }} variant="plain" aria-label="popoverButton">
-                  <OutlinedQuestionCircleIcon />
-                </Button>
+                <Button icon={<OutlinedQuestionCircleIcon />} ouiaId="reassign-activation-keys-info" style={{ padding: '8px' }} variant="plain" aria-label="popoverButton" />
               </Popover>
             </>
           </>
@@ -177,20 +160,16 @@ export default () => {
         multiSelect={false}
       />
       <ContentViewSelect
-        selections={selectedCVForAK}
+        selectOptions={selectOptions}
+        selected={selectedCVForAK}
         onSelect={onSelect}
         onClear={onClear}
         isDisabled={disableCVSelect}
         placeholderText={placeholderText}
-        isOpen={toggleCVSelect}
-        onToggle={setToggleCVSelect}
-        menuAppendTo={() => document.body}
-        direction={SelectDirection.up}
-        maxHeight={300}
-        width={350}
-      >
-        {selectOptions}
-      </ContentViewSelect>
+        popperProps={{ appendTo: () => document.body, direction: 'up' }}
+        maxMenuHeight="300px"
+        toggleWidth="350px"
+      />
     </>
   );
 };

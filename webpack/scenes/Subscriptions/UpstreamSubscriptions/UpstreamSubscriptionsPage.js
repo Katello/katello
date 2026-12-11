@@ -15,7 +15,7 @@ import {
   selectAPIResponse,
   selectAPIStatus,
 } from 'foremanReact/redux/API/APISelectors';
-import TableIndexPage from 'foremanReact/components/PF4/TableIndexPage/TableIndexPage';
+import TableIndexPage from 'foremanReact/components/PF/TableIndexPage/TableIndexPage';
 import DefaultEmptyState from 'foremanReact/components/common/EmptyState/DefaultEmptyState';
 import api, { orgId } from '../../../services/api';
 import {
@@ -125,7 +125,7 @@ const UpstreamSubscriptionsPage = () => {
 
   const customToolbarItems = useMemo(() => (
     results.length > 0 ? (
-      <ToolbarGroup align={{ default: 'alignLeft' }}>
+      <ToolbarGroup align={{ default: 'alignStart' }}>
         <ToolbarItem>
           <Button
             ouiaId="upstream-subscriptions-submit-button"

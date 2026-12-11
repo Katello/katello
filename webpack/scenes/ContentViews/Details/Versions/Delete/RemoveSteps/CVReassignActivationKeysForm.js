@@ -4,9 +4,6 @@ import useDeepCompareEffect from 'use-deep-compare-effect';
 import {
   ExpandableSection, Alert, AlertActionCloseButton,
 } from '@patternfly/react-core';
-import {
-  SelectOption,
-} from '@patternfly/react-core/deprecated';
 import { STATUS } from 'foremanReact/constants';
 import { translate as __ } from 'foremanReact/common/I18n';
 import EnvironmentPaths from '../../../../components/EnvironmentPaths/EnvironmentPaths';
@@ -26,7 +23,6 @@ const CVReassignActivationKeysForm = () => {
   const activationKeysResponse = useSelector(selectCVActivationKeys);
   const cvInEnvLoading = contentViewsInEnvStatus === STATUS.PENDING;
   const [alertDismissed, setAlertDismissed] = useState(false);
-  const [cvSelectOpen, setCVSelectOpen] = useState(false);
   const [cvSelectOptions, setCvSelectionOptions] = useState([]);
   const [showActivationKeys, setShowActivationKeys] = useState(false);
   const {
@@ -44,9 +40,8 @@ const CVReassignActivationKeysForm = () => {
           full_result: true,
         }));
       }
-      setCVSelectOpen(false);
     },
-    [selectedEnvForAK, dispatch, setCVSelectOpen],
+    [selectedEnvForAK, dispatch],
   );
 
   // Upon receiving CVs in selected env, form select options for the content view drop down
@@ -61,15 +56,8 @@ const CVReassignActivationKeysForm = () => {
       return true;
     };
     if (!cvInEnvLoading && results && selectedEnvForAK.length) {
-      setCvSelectionOptions(results.map(cv => ((contentViewEligible(cv)) ?
-        (
-          <SelectOption
-            key={cv.id}
-            value={cv.id}
-          >
-            {cv.name}
-          </SelectOption>
-        ) : null)).filter(n => n));
+      setCvSelectionOptions(results.filter(contentViewEligible)
+        .map(cv => ({ value: cv.id, content: cv.name })));
     }
     if (!cvInEnvLoading && results && selectedCVForAK &&
       results.filter(cv => cv.id === selectedCVForAK && contentViewEligible(cv)).length === 0) {
@@ -96,7 +84,6 @@ const CVReassignActivationKeysForm = () => {
   const onSelect = (event, selection) => {
     setSelectedCVForAK(selection);
     setSelectedCVNameForAK(fetchSelectedCVName(selection));
-    setCVSelectOpen(false);
   };
 
   const placeholderText = getCVPlaceholderText({
@@ -136,16 +123,13 @@ const CVReassignActivationKeysForm = () => {
         multiSelect={false}
       />
       <ContentViewSelect
-        selections={selectedCVForAK}
+        selectOptions={cvSelectOptions}
+        selected={selectedCVForAK}
         onSelect={onSelect}
         onClear={onClear}
-        isOpen={cvSelectOpen}
         isDisabled={disableCVSelect}
-        onToggle={isExpanded => setCVSelectOpen(isExpanded)}
         placeholderText={placeholderText}
-      >
-        {cvSelectOptions}
-      </ContentViewSelect>
+      />
       <ExpandableSection
         toggleText={showActivationKeys ?
           'Hide activation keys' :

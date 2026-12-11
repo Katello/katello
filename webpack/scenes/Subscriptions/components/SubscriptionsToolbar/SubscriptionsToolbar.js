@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import {
+  PageSection,
   Toolbar,
   ToolbarContent,
   ToolbarItem,
@@ -11,7 +12,6 @@ import {
   DropdownItem,
   Divider,
   MenuToggle,
-  Tooltip,
 } from '@patternfly/react-core';
 import { EllipsisVIcon, ExternalLinkAltIcon, ExportIcon } from '@patternfly/react-icons';
 import { LinkContainer } from 'react-router-bootstrap';
@@ -80,129 +80,134 @@ const SubscriptionsToolbar = ({
   );
 
   return (
-    <Toolbar id="subscriptions-toolbar" ouiaId="subscriptions-toolbar">
-      <ToolbarContent className="subscriptions-toolbar-content">
-        <ToolbarGroup
-          variant="filter-group"
-          className="subscriptions-filter-group"
-        >
-          <ToolbarItem variant="search-filter">
-            <SearchBar
-              data={{
-                ...searchProps,
-                controller: 'katello_subscriptions',
-                autocomplete: {
-                  ...searchProps.autocomplete,
-                  searchQuery,
-                },
-              }}
-              initialQuery={searchQuery}
-              onSearch={onSearch}
-              onSearchChange={updateSearchQuery}
-            />
-          </ToolbarItem>
-        </ToolbarGroup>
-        <ToolbarGroup variant="button-group">
-          {canManageSubscriptionAllocations &&
-            <ToolbarItem>
-              <LinkContainer
-                to="/subscriptions/add"
-                disabled={disableManifestActions || disableAddButton}
-              >
-                <TooltipButton
-                  tooltipId="add-subscriptions-button-tooltip"
-                  tooltipText={disableManifestReason}
-                  tooltipPlacement="top"
-                  title={__('Add subscriptions')}
-                  disabled={disableManifestActions}
-                  variant="primary"
-                />
-              </LinkContainer>
+    <PageSection hasBodyWrapper={false} id="subscriptions-toolbar-section">
+      <Toolbar id="subscriptions-toolbar" ouiaId="subscriptions-toolbar">
+        <ToolbarContent className="subscriptions-toolbar-content">
+          <ToolbarGroup
+            variant="filter-group"
+            flexGrow={{ default: 'flexGrow' }}
+          >
+            <ToolbarItem className="subscriptions-search-item" flexGrow={{ default: 'flexGrow' }}>
+              <SearchBar
+                data={{
+                  ...searchProps,
+                  controller: 'katello_subscriptions',
+                  autocomplete: {
+                    ...searchProps.autocomplete,
+                    searchQuery,
+                  },
+                }}
+                initialQuery={searchQuery}
+                onSearch={onSearch}
+                onSearchChange={updateSearchQuery}
+              />
             </ToolbarItem>
-          }
-
-          <ToolbarItem>
-            <Button ouiaId="export-csv-button" onClick={onExportCsvButtonClick} variant="secondary" icon={<ExportIcon />}>
-              {__('Export CSV')}
-            </Button>
-          </ToolbarItem>
-
-          <ToolbarItem className="subscriptions-column-selector">
-            <ColumnSelector data={columnSelectorData} />
-          </ToolbarItem>
-
-          {/* Kebab menu for overflow actions */}
-          <ToolbarItem>
-            <Dropdown
-              ouiaId="subscriptions-kebab-dropdown"
-              onSelect={onKebabSelect}
-              toggle={toggleRef => (
-                <MenuToggle
-                  ref={toggleRef}
-                  aria-label={__('Actions')}
-                  variant="plain"
-                  onClick={onKebabToggle}
-                  isExpanded={isKebabOpen}
+          </ToolbarGroup>
+          <ToolbarGroup
+            variant="action-group"
+            align={{ default: 'alignStart' }}
+            flexGrow={{ default: 'flexGrow' }}
+          >
+            {canManageSubscriptionAllocations &&
+              <ToolbarItem>
+                <LinkContainer
+                  to="/subscriptions/add"
+                  disabled={disableManifestActions || disableAddButton}
                 >
-                  <EllipsisVIcon size="md" />
-                </MenuToggle>
-              )}
-              isOpen={isKebabOpen}
-              onOpenChange={isOpen => setIsKebabOpen(isOpen)}
-            >
-              <DropdownList>
-                <DropdownItem
-                  ouiaId="manage-manifest-dropdown-item"
-                  key="manage-manifest"
-                  onClick={() => {
-                    onManageManifestButtonClick();
-                    onKebabSelect();
-                  }}
-                >
-                  {__('Manage manifest')}
-                </DropdownItem>
-                {isManifestImported && (
-                  <DropdownItem
-                    ouiaId="view-usage-dropdown-item"
-                    key="view-usage"
-                    onClick={() => window.open(SUBSCRIPTIONS_SERVICE_URL, '_blank', 'noopener,noreferrer')}
-                  >
-                    {__('View subscription usage')} <ExternalLinkAltIcon />
-                  </DropdownItem>
+                  <TooltipButton
+                    tooltipId="add-subscriptions-button-tooltip"
+                    tooltipText={disableManifestReason}
+                    tooltipPlacement="top"
+                    title={__('Add subscriptions')}
+                    disabled={disableManifestActions}
+                    variant="primary"
+                  />
+                </LinkContainer>
+              </ToolbarItem>
+            }
+
+            <ToolbarItem>
+              <Button ouiaId="export-csv-button" onClick={onExportCsvButtonClick} variant="secondary" icon={<ExportIcon />}>
+                {__('Export CSV')}
+              </Button>
+            </ToolbarItem>
+
+            <ToolbarItem className="subscriptions-column-selector">
+              <ColumnSelector data={columnSelectorData} />
+            </ToolbarItem>
+
+            {/* Kebab menu for overflow actions */}
+            <ToolbarItem>
+              <Dropdown
+                containerOuiaId="subscriptions-kebab-dropdown"
+                onSelect={onKebabSelect}
+                toggle={toggleRef => (
+                  <MenuToggle
+                    ref={toggleRef}
+                    aria-label={__('Actions')}
+                    variant="plain"
+                    onClick={onKebabToggle}
+                    isExpanded={isKebabOpen}
+                    icon={<EllipsisVIcon />}
+                  />
                 )}
-                {canManageSubscriptionAllocations && (
-                  <>
-                    <Divider key="divider" />
-                    {disableDeleteButton ? (
-                      <Tooltip content={disableDeleteReason} key="delete">
+                isOpen={isKebabOpen}
+                onOpenChange={isOpen => setIsKebabOpen(isOpen)}
+              >
+                <DropdownList>
+                  <DropdownItem
+                    ouiaId="manage-manifest-dropdown-item"
+                    key="manage-manifest"
+                    onClick={() => {
+                      onManageManifestButtonClick();
+                      onKebabSelect();
+                    }}
+                  >
+                    {__('Manage manifest')}
+                  </DropdownItem>
+                  {isManifestImported && (
+                    <DropdownItem
+                      ouiaId="view-usage-dropdown-item"
+                      key="view-usage"
+                      onClick={() => window.open(SUBSCRIPTIONS_SERVICE_URL, '_blank', 'noopener,noreferrer')}
+                    >
+                      {__('View subscription usage')} <ExternalLinkAltIcon />
+                    </DropdownItem>
+                  )}
+                  {canManageSubscriptionAllocations && (
+                    <>
+                      <Divider component="li" key="divider" />
+                      {disableDeleteButton ? (
                         <DropdownItem
                           ouiaId="delete-dropdown-item"
+                          key="delete"
                           onClick={e => e.preventDefault()}
                           isAriaDisabled
+                          tooltipProps={{ content: disableDeleteReason }}
                         >
                           {__('Delete')}
                         </DropdownItem>
-                      </Tooltip>
-                    ) : (
-                      <DropdownItem
-                        ouiaId="delete-dropdown-item"
-                        key="delete"
-                        onClick={() => {
-                          onDeleteButtonClick();
-                          onKebabSelect();
-                        }}
-                      >
-                        {__('Delete')}
-                      </DropdownItem>
-                    )}
-                  </>
-                )}
-              </DropdownList>
-            </Dropdown>
-          </ToolbarItem>
-        </ToolbarGroup>
-      </ToolbarContent>
-    </Toolbar>
+                      ) : (
+                        <DropdownItem
+                          ouiaId="delete-dropdown-item"
+                          key="delete"
+                          onClick={() => {
+                            onDeleteButtonClick();
+                            onKebabSelect();
+                          }}
+                        >
+                          {__('Delete')}
+                        </DropdownItem>
+                      )}
+                    </>
+                  )}
+                </DropdownList>
+              </Dropdown>
+            </ToolbarItem>
+          </ToolbarGroup>
+        </ToolbarContent>
+      </Toolbar>
+    </PageSection>
   );
 };
 

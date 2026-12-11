@@ -2,12 +2,14 @@ import React, { useContext, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { translate as __ } from 'foremanReact/common/I18n';
 import {
-  DualListSelector,
   FormGroup,
   Switch,
   Flex,
   FlexItem,
 } from '@patternfly/react-core';
+import {
+  DualListSelector,
+} from '@patternfly/react-core/deprecated';
 import ACSCreateContext from '../ACSCreateContext';
 import WizardHeader from '../../../ContentViews/components/WizardHeader';
 import { selectSmartProxy } from '../../../SmartProxy/SmartProxyContentSelectors';

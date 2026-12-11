@@ -1,15 +1,14 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import { Button } from '@patternfly/react-core';
-import TableIndexPage from 'foremanReact/components/PF4/TableIndexPage/TableIndexPage';
+import TableIndexPage from 'foremanReact/components/PF/TableIndexPage/TableIndexPage';
 import { translate as __ } from 'foremanReact/common/I18n';
 import {
   useTableIndexAPIResponse,
-} from 'foremanReact/components/PF4/TableIndexPage/Table/TableIndexHooks';
+} from 'foremanReact/components/PF/TableIndexPage/Table/TableIndexHooks';
 import LastSync from '../../../ContentViews/Details/Repositories/LastSync';
 import { flatpakRemoteRepositoriesKey } from '../../FlatpakRemotesConstants';
 import MirrorRepositoryModal from '../Mirror/MirrorRepositoryModal';
-import './RemoteRepositoriesTable.css';
 
 const RemoteRepositoriesTable = ({ frId, canMirror, lastScanId }) => {
   const [selectedRepo, setSelectedRepo] = useState(null);

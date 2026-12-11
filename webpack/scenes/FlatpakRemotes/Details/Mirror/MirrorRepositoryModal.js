@@ -4,21 +4,22 @@ import { useDispatch, useSelector } from 'react-redux';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { STATUS } from 'foremanReact/constants';
 import {
-  Modal,
-  ModalVariant,
   Form,
   FormGroup,
   ActionGroup,
   Button,
-  TextContent,
-  Text,
-  TextVariants,
+  Content,
+  ContentVariants,
   Alert,
   AlertVariant,
   AlertActionCloseButton,
   Checkbox,
   Spinner,
 } from '@patternfly/react-core';
+import {
+  Modal,
+  ModalVariant,
+} from '@patternfly/react-core/deprecated';
 import SearchText from '../../../../components/Search/SearchText';
 import { getRemoteRepositories, getRemoteRepository, mirrorFlatpakRepository } from '../FlatpakRemoteDetailActions';
 import { selectRemoteRepository, selectRemoteRepositoryStatus } from '../FlatpakRemoteDetailSelectors';
@@ -101,15 +102,13 @@ const MirrorRepositoryModal = ({
       onClose={closeModal}
       appendTo={document.body}
     >
-      <TextContent>
-        <Text component={TextVariants.p} ouiaId="mirror-text-info">
-          {__('Mirroring will import the remote flatpak repository')} <strong>{repo.name}</strong>{' '}
-          {__('into a product. Details from the flatpak remote will automatically populate the repository fields. The repository will be available for syncing once it has been mirrored into a product.')}
-        </Text>
-        <Text component={TextVariants.p} ouiaId="mirror-select-product">
-          {__('Select a product to mirror the repository into')}
-        </Text>
-      </TextContent>
+      <Content component={ContentVariants.p} ouiaId="mirror-text-info">
+        {__('Mirroring will import the remote flatpak repository')} <strong>{repo.name}</strong>{' '}
+        {__('into a product. Details from the flatpak remote will automatically populate the repository fields. The repository will be available for syncing once it has been mirrored into a product.')}
+      </Content>
+      <Content component={ContentVariants.p} ouiaId="mirror-select-product">
+        {__('Select a product to mirror the repository into')}
+      </Content>
       <Form onSubmit={handleMirror}>
         {fetchingDependencies && (
           <Spinner size="md" />
@@ -123,11 +122,9 @@ const MirrorRepositoryModal = ({
             ouiaId="dependency-alert"
             actionClose={<AlertActionCloseButton onClose={() => setAlertDismissed(true)} />}
           >
-            <TextContent>
-              <Text component={TextVariants.p} ouiaId="dependency-info-text">
-                {__('Ensure the runtime dependency for this Flatpak app is also mirrored in this organization to avoid installation errors on host(s).')}
-              </Text>
-            </TextContent>
+            <Content component={ContentVariants.p} ouiaId="dependency-info-text">
+              {__('Ensure the runtime dependency for this Flatpak app is also mirrored in this organization to avoid installation errors on host(s).')}
+            </Content>
             {unmirroredDependencies.map(dep => (
               <Checkbox
                 key={dep.id}
