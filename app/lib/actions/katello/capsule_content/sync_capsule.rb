@@ -1,3 +1,5 @@
+require 'set'
+
 module Actions
   module Katello
     module CapsuleContent
@@ -22,7 +24,7 @@ module Actions
             if environment.nil? && content_view.nil? && repository.nil?
               options[:repository_ids_list] = repos.pluck(:id)
             end
-            if smart_proxy.has_feature?(SmartProxy::PULP3_FEATURE)
+            if smart_proxy.pulp3_enabled?
               plan_action(Actions::Pulp3::Orchestration::Repository::RefreshRepos, smart_proxy, options)
             end
 
@@ -53,23 +55,31 @@ module Actions
         end
         # rubocop:enable Metrics/MethodLength
 
-        def repos_to_sync(smart_proxy, environment, content_view, repository, skip_metatadata_check = false)
+        def repos_to_sync(smart_proxy, environment, content_view, repository, skip_metadata_check = false)
           smart_proxy_helper = ::Katello::SmartProxyHelper.new(smart_proxy)
           smart_proxy_helper.lifecycle_environment_check(environment, repository)
+
           if repository
-            if skip_metatadata_check || !repository.smart_proxy_sync_histories.where(:smart_proxy_id => smart_proxy).any? { |sph| !sph.finished_at.nil? }
-              [repository]
-            end
+            skip_metadata_check ? [repository] : reject_synced_repositories(smart_proxy, [repository])
           else
-            repositories = smart_proxy_helper.repositories_available_to_capsule(environment, content_view).by_rpm_count
-            repositories_to_skip = []
-            if skip_metatadata_check
-              smart_proxy_helper.clear_smart_proxy_sync_histories repositories
+            repositories = smart_proxy_helper.repositories_available_to_capsule(environment, content_view).by_rpm_count.to_a
+            if skip_metadata_check
+              smart_proxy_helper.clear_smart_proxy_sync_histories(repositories) unless repositories.empty?
+              repositories
             else
-              repositories_to_skip = ::Katello::Repository.synced_on_capsule smart_proxy
+              reject_synced_repositories(smart_proxy, repositories)
             end
-            repositories - repositories_to_skip
           end
+        end
+
+        def reject_synced_repositories(smart_proxy, repositories)
+          return repositories if repositories.empty?
+
+          synced_ids = ::Katello::Repository.
+            synced_on_capsule(smart_proxy, repositories.map(&:id)).
+            pluck(:id).
+            to_set
+          repositories.reject { |repo| synced_ids.include?(repo.id) }
         end
 
         def update_content_counts(_execution_plan)

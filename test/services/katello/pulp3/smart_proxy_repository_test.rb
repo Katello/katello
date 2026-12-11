@@ -281,7 +281,9 @@ module Katello
           repository_version: nil
         )
 
-        assert Katello::Pulp3::SmartProxyMirrorRepository.orphan_distribution?(dist)
+        assert Katello::Pulp3::SmartProxyMirrorRepository.orphan_distribution?(
+          dist, Katello::Repository.pluck(:pulp_id).to_set
+        )
       end
     end
 

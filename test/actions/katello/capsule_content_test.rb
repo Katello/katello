@@ -270,5 +270,12 @@ module ::Actions::Katello::CapsuleContent
       action = plan_action_tree(action_class, capsule_content.smart_proxy, :environment_id => staging_environment.id)
       refute_empty action.errors
     end
+
+    it 'does not clear all sync histories for a forced metadata check with no repositories' do
+      ::Katello::SmartProxyHelper.any_instance.stubs(:repositories_available_to_capsule).returns(::Katello::Repository.none)
+      ::Katello::SmartProxyHelper.any_instance.expects(:clear_smart_proxy_sync_histories).never
+
+      plan_action_tree(action_class, capsule_content.smart_proxy, :skip_metadata_check => true)
+    end
   end
 end
