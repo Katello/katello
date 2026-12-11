@@ -49,6 +49,16 @@ module Katello
           @file_repo_service.update_remote
         end
 
+        def test_remote_options_strips_trailing_slash_before_pulp_manifest
+          @file_repo.root.update!(url: 'file:///var/lib/pulp/imports/myrepo/')
+          assert_equal 'file:///var/lib/pulp/imports/myrepo/PULP_MANIFEST',
+                       @file_repo_service.remote_options[:url]
+
+          @file_repo.root.update!(url: 'file:///var/lib/pulp/imports/myrepo')
+          assert_equal 'file:///var/lib/pulp/imports/myrepo/PULP_MANIFEST',
+                       @file_repo_service.remote_options[:url]
+        end
+
         def teardown
           mocha_teardown
         end
