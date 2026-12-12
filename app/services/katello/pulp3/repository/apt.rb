@@ -133,7 +133,14 @@ module Katello
               source_repo_ids.each do |source_repo_id|
                 source_repo_version = ::Katello::Repository.find(source_repo_id).version_href
                 config = { source_repo_version: source_repo_version, dest_repo: dest_repo_href, content: content_unit_hrefs }
-                config[:dest_base_version] = dest_repo_id_map[:base_version] if dest_repo_id_map[:base_version]
+                if dest_repo_id_map[:base_version]
+                  config[:dest_base_version] = dest_repo_id_map[:base_version]
+                else
+                  # A soft copy's local version is created at run time by the copy seed;
+                  # base the unit copy on it so the pre-copy content is not dropped.
+                  latest_version_href = dest_repo.backend_service(SmartProxy.pulp_primary).latest_version_href
+                  config[:dest_base_version] = latest_version_href.split('/')[-1].to_i if latest_version_href.present?
+                end
                 data.config << config
               end
             end
@@ -142,63 +149,6 @@ module Katello
             tasks << remove_all_content_from_mapping(repo_id_map)
           end
           tasks.flatten
-        end
-
-        def copy_api_data_dup(data)
-          data_dup = PulpDebClient::Copy.new
-          data_dup.dependency_solving = data.dependency_solving
-          data_dup.config = []
-          data.config.each do |repo_config|
-            config_hash = {
-              source_repo_version: repo_config[:source_repo_version],
-              dest_repo: repo_config[:dest_repo],
-              content: [],
-            }
-            config_hash[:dest_base_version] = repo_config[:dest_base_version] if repo_config[:dest_base_version]
-            data_dup.config << config_hash
-          end
-          data_dup
-        end
-
-        def copy_content_chunked(data)
-          tasks = []
-          # Don't chunk if there aren't enough content units
-          if data.config.sum { |repo_config| repo_config[:content].size } <= UNIT_LIMIT
-            return api.copy_api.copy_content(data)
-          end
-
-          unit_copy_counter = 0
-          i = 0
-          leftover_units = data.config.first[:content].deep_dup
-
-          # Copy data and clear its content fields
-          data_dup = copy_api_data_dup(data)
-
-          while i < data_dup.config.size
-            # Copy all units within repo or only some?
-            if leftover_units.length < UNIT_LIMIT - unit_copy_counter
-              copy_amount = leftover_units.length
-            else
-              copy_amount = UNIT_LIMIT - unit_copy_counter
-            end
-
-            data_dup.config[i][:content] = leftover_units.pop(copy_amount)
-            unit_copy_counter += copy_amount
-            if unit_copy_counter != 0
-              tasks << api.copy_api.copy_content(data_dup)
-              unit_copy_counter = 0
-            end
-
-            if leftover_units.empty?
-              # Nothing more to copy -- clear current config's content
-              data_dup.config[i][:content] = []
-              i += 1
-              # Fetch unit list for next data config
-              leftover_units = data.config[i][:content].deep_dup unless i == data_dup.config.size
-            end
-          end
-
-          tasks
         end
 
         def remove_all_content_from_mapping(repo_id_map)
