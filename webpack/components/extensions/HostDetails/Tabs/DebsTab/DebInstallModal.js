@@ -17,12 +17,10 @@ import { Thead, Th, Tbody, Tr, Td, TableVariant } from '@patternfly/react-table'
 import { noop } from 'foremanReact/common/helpers';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { urlBuilder } from 'foremanReact/common/urlHelpers';
-import { selectAPIResponse } from 'foremanReact/redux/API/APISelectors';
 import { useBulkSelect } from 'foremanReact/components/PF4/TableIndexPage/Table/TableHooks';
 import PropTypes from 'prop-types';
 import TableWrapper from '../../../../Table/TableWrapper';
-import { HOST_INSTALLABLE_DEBS_KEY } from './InstallableDebsConstants';
-import { selectHostInstallableDebsStatus } from './InstallableDebsSelectors';
+import { selectHostInstallableDebs, selectHostInstallableDebsStatus } from './InstallableDebsSelectors';
 import { getHostInstallableDebs } from './InstallableDebsActions';
 import './DebInstallModal.scss';
 import { katelloPackageInstallBySearchUrl, katelloPackageInstallUrl } from '../customizedRexUrlHelpers';
@@ -102,8 +100,8 @@ const DebInstallModal = ({
   const emptySearchBody = __('Try changing your search settings.');
   const columnHeaders = ['', __('Package'), __('Version')];
   const response =
-    useSelector(state => selectAPIResponse(state, HOST_INSTALLABLE_DEBS_KEY));
-  const status = useSelector(state => selectHostInstallableDebsStatus(state));
+    useSelector(state => selectHostInstallableDebs(state, hostId));
+  const status = useSelector(state => selectHostInstallableDebsStatus(state, hostId));
   const { results, ...metadata } = response;
   const [suppressFirstFetch, setSuppressFirstFetch] = useState(false);
 

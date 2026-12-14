@@ -17,12 +17,10 @@ import { Thead, Th, Tbody, Tr, Td, TableVariant } from '@patternfly/react-table'
 import { noop } from 'foremanReact/common/helpers';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { urlBuilder } from 'foremanReact/common/urlHelpers';
-import { selectAPIResponse } from 'foremanReact/redux/API/APISelectors';
 import { useBulkSelect } from 'foremanReact/components/PF4/TableIndexPage/Table/TableHooks';
 import PropTypes from 'prop-types';
 import TableWrapper from '../../../../Table/TableWrapper';
-import { HOST_YUM_INSTALLABLE_PACKAGES_KEY } from './YumInstallablePackagesConstants';
-import { selectHostYumInstallablePackagesStatus } from './YumInstallablePackagesSelectors';
+import { selectHostYumInstallablePackages, selectHostYumInstallablePackagesStatus } from './YumInstallablePackagesSelectors';
 import { getHostYumInstallablePackages } from './YumInstallablePackagesActions';
 import './PackageInstallModal.scss';
 import { katelloPackageInstallBySearchUrl, katelloPackageInstallUrl } from '../customizedRexUrlHelpers';
@@ -102,8 +100,8 @@ const PackageInstallModal = ({
   const emptySearchBody = __('Try changing your search settings.');
   const columnHeaders = ['', __('Package'), __('Version')];
   const response =
-    useSelector(state => selectAPIResponse(state, HOST_YUM_INSTALLABLE_PACKAGES_KEY));
-  const status = useSelector(state => selectHostYumInstallablePackagesStatus(state));
+    useSelector(state => selectHostYumInstallablePackages(state, hostId));
+  const status = useSelector(state => selectHostYumInstallablePackagesStatus(state, hostId));
   const { results, ...metadata } = response;
   const [suppressFirstFetch, setSuppressFirstFetch] = useState(false);
 

@@ -4,7 +4,7 @@ import { nockInstance, assertNockRequest, mockForemanAutocomplete } from '../../
 import katelloApi from '../../../../../services/api';
 import mockPackagesData from './yumInstallablePackages.fixtures.json';
 import PackageInstallModal from '../PackagesTab/PackageInstallModal';
-import { HOST_YUM_INSTALLABLE_PACKAGES_KEY } from '../PackagesTab/YumInstallablePackagesConstants';
+import { hostYumInstallablePackagesKey } from '../PackagesTab/YumInstallablePackagesConstants';
 import { REX_FEATURES } from '../RemoteExecutionConstants';
 
 jest.mock('../../hostDetailsHelpers', () => ({
@@ -23,7 +23,7 @@ const contentFacetAttributes = {
 };
 
 const renderOptions = (facetAttributes = contentFacetAttributes) => ({
-  apiNamespace: HOST_YUM_INSTALLABLE_PACKAGES_KEY,
+  apiNamespace: hostYumInstallablePackagesKey(1),
   initialState: {
     API: {
       HOST_DETAILS: {

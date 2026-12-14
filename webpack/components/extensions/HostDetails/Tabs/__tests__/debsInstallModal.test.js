@@ -4,7 +4,7 @@ import { nockInstance, assertNockRequest, mockForemanAutocomplete } from '../../
 import katelloApi from '../../../../../services/api';
 import mockDebsData from './installableDebs.fixtures.json';
 import DebInstallModal from '../DebsTab/DebInstallModal';
-import { HOST_INSTALLABLE_DEBS_KEY } from '../DebsTab/InstallableDebsConstants';
+import { hostInstallableDebsKey } from '../DebsTab/InstallableDebsConstants';
 import { REX_FEATURES } from '../RemoteExecutionConstants';
 
 jest.mock('../../hostDetailsHelpers', () => ({
@@ -23,7 +23,7 @@ const contentFacetAttributes = {
 };
 
 const renderOptions = (facetAttributes = contentFacetAttributes) => ({
-  apiNamespace: HOST_INSTALLABLE_DEBS_KEY,
+  apiNamespace: hostInstallableDebsKey(1),
   initialState: {
     API: {
       HOST_DETAILS: {
