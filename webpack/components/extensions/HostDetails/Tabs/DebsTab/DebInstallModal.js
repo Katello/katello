@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Modal,
   Button,
+  ToolbarItem,
 } from '@patternfly/react-core';
 import {
   Dropdown,
@@ -11,20 +12,21 @@ import {
   DropdownToggleAction,
 } from '@patternfly/react-core/deprecated';
 import { CaretDownIcon, CaretUpIcon } from '@patternfly/react-icons';
-import { useSelector } from 'react-redux';
 import { FormattedMessage } from 'react-intl';
-import { Thead, Th, Tbody, Tr, Td, TableVariant } from '@patternfly/react-table';
 import { noop } from 'foremanReact/common/helpers';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { urlBuilder } from 'foremanReact/common/urlHelpers';
+import TableIndexPage from 'foremanReact/components/PF4/TableIndexPage/TableIndexPage';
+import { useTableIndexAPIResponse } from 'foremanReact/components/PF4/TableIndexPage/Table/TableIndexHooks';
+import { getPageStats } from 'foremanReact/components/PF4/TableIndexPage/Table/helpers';
 import { useBulkSelect } from 'foremanReact/components/PF4/TableIndexPage/Table/TableHooks';
+import { RowSelectTd } from 'foremanReact/components/PF4/TableIndexPage/RowSelectTd';
+import SelectAllCheckbox from 'foremanReact/components/PF4/TableIndexPage/Table/SelectAllCheckbox';
 import PropTypes from 'prop-types';
-import TableWrapper from '../../../../Table/TableWrapper';
-import { selectHostInstallableDebs, selectHostInstallableDebsStatus } from './InstallableDebsSelectors';
-import { getHostInstallableDebs } from './InstallableDebsActions';
+import katelloApi, { foremanApi } from '../../../../../services/api';
+import { hostInstallableDebsKey } from './InstallableDebsConstants';
 import './DebInstallModal.scss';
 import { katelloPackageInstallBySearchUrl, katelloPackageInstallUrl } from '../customizedRexUrlHelpers';
-import hostIdNotReady from '../../HostDetailsActions';
 
 const InstallDropdown = ({
   isDisabled, installViaRex,
@@ -94,51 +96,90 @@ InstallDropdown.defaultProps = {
 const DebInstallModal = ({
   isOpen, closeModal, hostId, hostName, triggerPackageInstall,
 }) => {
-  const emptyContentTitle = __('No packages available to install');
-  const emptyContentBody = __('No packages available to install on this host. Please check the host\'s assigned content view environments.');
-  const emptySearchTitle = __('No matching packages found');
-  const emptySearchBody = __('Try changing your search settings.');
-  const columnHeaders = ['', __('Package'), __('Version')];
-  const response =
-    useSelector(state => selectHostInstallableDebs(state, hostId));
-  const status = useSelector(state => selectHostInstallableDebsStatus(state, hostId));
-  const { results, ...metadata } = response;
-  const [suppressFirstFetch, setSuppressFirstFetch] = useState(false);
+  const apiUrl = katelloApi.getApiUrl('/debs');
+  const apiOptions = useMemo(() => ({
+    key: hostInstallableDebsKey(hostId),
+    params: {
+      host_id: hostId,
+      per_page: 20,
+      page: 1,
+      packages_restrict_not_installed: true,
+      packages_restrict_applicable: false,
+    },
+  }), [hostId]);
+
+  const response = useTableIndexAPIResponse({
+    apiUrl,
+    apiOptions,
+    defaultParams: apiOptions.params,
+  });
+  const { response: { results, ...metadata } = {} } = response;
+  // Keep the host scope when TableIndexPage updates params for search/pagination.
+  const tableResponse = {
+    ...response,
+    setAPIOptions: options => response.setAPIOptions({
+      ...options,
+      params: { ...apiOptions.params, ...(options.params || {}) },
+    }),
+  };
 
   const {
-    searchQuery,
     updateSearchQuery,
     isSelected,
     selectOne,
+    selectPage,
+    selectAll,
     selectNone,
     fetchBulkParams,
-    isSelectable,
     selectedCount,
     selectedResults,
-    ...selectAll
+    areAllRowsOnPageSelected,
+    areAllRowsSelected,
   } = useBulkSelect({ results, metadata });
 
-  const fetchItems = (params) => {
-    if (!hostId) return hostIdNotReady;
-
-    if (results?.length > 0 && suppressFirstFetch) {
-      // If the modal has already been opened, no need to re-fetch the data that's already present
-      setSuppressFirstFetch(false);
-      return { type: 'HOST_APPLICABLE_PACKAGES_NOOP' };
-    }
-    return getHostInstallableDebs(hostId, params);
+  const columns = {
+    name: {
+      title: __('Package'),
+      wrapper: ({ deb_id: debId, name: packageName }) => (debId
+        ? <a href={urlBuilder(`debs/${debId}`, '')}>{packageName}</a>
+        : packageName),
+      isSorted: false,
+      weight: 60,
+    },
+    version: {
+      title: __('Version'),
+      wrapper: ({ version }) => version,
+      isSorted: false,
+      weight: 40,
+    },
   };
+
+  const { pageRowCount } = getPageStats({
+    total: Number(metadata.subtotal ?? 0),
+    page: Number(metadata.page ?? 1),
+    perPage: Number(metadata.per_page ?? 20),
+  });
+
+  const selectionToolbar = (
+    <ToolbarItem key="selectAll">
+      <SelectAllCheckbox
+        selectedCount={selectedCount}
+        pageRowCount={pageRowCount}
+        totalCount={Number(metadata.selectable ?? metadata.subtotal ?? 0)}
+        areAllRowsOnPageSelected={areAllRowsOnPageSelected()}
+        areAllRowsSelected={areAllRowsSelected()}
+        selectAll={selectAll}
+        selectPage={selectPage}
+        selectNone={selectNone}
+      />
+    </ToolbarItem>
+  );
 
   const selectedPackageNames = () => selectedResults.map(({ name }) => name);
 
   const installViaRex = () => {
     triggerPackageInstall(fetchBulkParams());
     selectNone();
-    closeModal();
-  };
-
-  const handleModalClose = () => {
-    setSuppressFirstFetch(true);
     closeModal();
   };
 
@@ -156,7 +197,7 @@ const DebInstallModal = ({
       installViaRex={installViaRex}
       bulkCustomizedRexUrl={enableSimpleRexUrl ? simpleBulkCustomizedRexUrl : bulkCustomizedRexUrl}
     />,
-    <Button key="cancel" ouiaId="cancel-button" variant="link" onClick={handleModalClose}>
+    <Button key="cancel" ouiaId="cancel-button" variant="link" onClick={closeModal}>
       Cancel
     </Button>,
   ]);
@@ -164,7 +205,7 @@ const DebInstallModal = ({
   return (
     <Modal
       isOpen={isOpen}
-      onClose={handleModalClose}
+      onClose={closeModal}
       title={__('Install packages')}
       width="50%"
       actions={modalActions}
@@ -179,70 +220,29 @@ const DebInstallModal = ({
           hostName: <strong>{hostName}</strong>,
         }}
       />
-      <TableWrapper
-        {...{
-          metadata,
-          emptyContentTitle,
-          emptyContentBody,
-          emptySearchTitle,
-          emptySearchBody,
-          status,
-          searchQuery,
-          updateSearchQuery,
-          selectedCount,
-          selectNone,
-        }
-        }
+      <TableIndexPage
+        apiUrl={apiUrl}
+        apiOptions={apiOptions}
+        replacementResponse={tableResponse}
+        columns={columns}
+        showCheckboxes
+        rowSelectTd={RowSelectTd}
+        selectOne={selectOne}
+        isSelected={isSelected}
+        idColumn="id"
+        selectionToolbar={selectionToolbar}
+        customSearchProps={{
+          autocomplete: {
+            url: foremanApi.getApiUrl(`/hosts/${hostId}/debs/auto_complete_search`),
+          },
+        }}
+        searchable
+        updateSearchQuery={updateSearchQuery}
+        updateParamsByUrl={false}
+        bookmarksPosition="right"
         ouiaId="host-package-install-table"
-        additionalListeners={[hostId]}
-        fetchItems={fetchItems}
-        searchPlaceholderText={__('Search available Debian packages')}
-        autocompleteEndpoint={`/api/v2/hosts/${hostId}/debs`}
-        variant={TableVariant.compact}
-        {...selectAll}
-        displaySelectAllCheckbox
-      >
-        <Thead>
-          <Tr ouiaId="row-header">
-            {columnHeaders.map(col =>
-              <Th key={col}>{col}</Th>)}
-            <Th />
-          </Tr>
-        </Thead>
-        <Tbody>
-          {results?.map((pkg, rowIndex) => {
-            const {
-              id,
-              name: packageName,
-              deb_id: debId,
-              version,
-            } = pkg;
-            return (
-              <Tr key={id} ouiaId={`row-${id}`}>
-                <Td
-                  select={{
-                    isDisabled: false,
-                    isSelected: isSelected(id),
-                    onSelect: (_event, selected) => selectOne(selected, id, pkg),
-                    rowIndex,
-                    variant: 'checkbox',
-                  }}
-                />
-                <Td>
-                  {debId
-                    ? <a href={urlBuilder(`debs/${debId}`, '')}>{packageName}</a>
-                    : packageName
-                  }
-                </Td>
-                <Td>
-                  {version}
-                </Td>
-              </Tr>
-            );
-          })
-          }
-        </Tbody>
-      </TableWrapper>
+        emptyMessage={__('No packages available to install')}
+      />
     </Modal>
   );
 };
