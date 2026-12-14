@@ -1,14 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import {
-  PageSection,
-  PageSectionVariants,
-  Title,
-} from '@patternfly/react-core';
+import { Content } from '@patternfly/react-core';
 import { translate as __ } from 'foremanReact/common/I18n';
+import PageLayout from 'foremanReact/routes/common/PageLayout/PageLayout';
 import { STATUS } from 'foremanReact/constants';
 import Loading from 'foremanReact/components/Loading';
-import { useSelectionSet } from 'foremanReact/components/PF4/TableIndexPage/Table/TableHooks';
+import { useSelectionSet } from 'foremanReact/components/PF/TableIndexPage/Table/TableHooks';
 import {
   getSyncStatus,
   pollSyncStatus,
@@ -342,11 +339,14 @@ const SyncStatusPage = () => {
   }
 
   return (
-    <>
-      <PageSection variant={PageSectionVariants.light}>
-        <Title headingLevel="h1" ouiaId="sync-status-title">{__('Sync Status')}</Title>
-      </PageSection>
-      <PageSection variant={PageSectionVariants.default} padding={{ default: 'noPadding' }}>
+    <PageLayout
+      header={__('Sync Status')}
+      customHeader={
+        <Content ouiaId="sync-status-title" component="h1">{__('Sync Status')}</Content>
+      }
+      searchable={false}
+    >
+      <>
         <SyncStatusToolbar
           selectedRepoIds={selectedRepoIds}
           onSyncNow={handleSyncNow}
@@ -376,8 +376,8 @@ const SyncStatusPage = () => {
           onExpandAll={handleExpandAll}
           onCollapseAll={handleCollapseAll}
         />
-      </PageSection>
-    </>
+      </>
+    </PageLayout>
   );
 };
 

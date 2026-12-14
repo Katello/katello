@@ -9,13 +9,13 @@ import {
 } from '@patternfly/react-table';
 import { STATUS } from 'foremanReact/constants';
 import { useForemanOrganization } from 'foremanReact/Root/Context/ForemanContext';
-import { getPageStats, getColumnHelpers } from 'foremanReact/components/PF4/TableIndexPage/Table/helpers';
-import { useSet } from 'foremanReact/components/PF4/TableIndexPage/Table/TableHooks';
-import TableIndexPage from 'foremanReact/components/PF4/TableIndexPage/TableIndexPage';
-import { Table } from 'foremanReact/components/PF4/TableIndexPage/Table/Table';
+import { getPageStats, getColumnHelpers } from 'foremanReact/components/PF/TableIndexPage/Table/helpers';
+import { useSet } from 'foremanReact/components/PF/TableIndexPage/Table/TableHooks';
+import TableIndexPage from 'foremanReact/components/PF/TableIndexPage/TableIndexPage';
+import { Table } from 'foremanReact/components/PF/TableIndexPage/Table/Table';
 import { translate as __ } from 'foremanReact/common/I18n';
-import { RowSelectTd } from 'foremanReact/components/PF4/TableIndexPage/RowSelectTd';
-import SelectAllCheckbox from 'foremanReact/components/PF4/TableIndexPage/Table/SelectAllCheckbox';
+import { RowSelectTd } from 'foremanReact/components/PF/TableIndexPage/RowSelectTd';
+import SelectAllCheckbox from 'foremanReact/components/PF/TableIndexPage/Table/SelectAllCheckbox';
 import { noop } from 'foremanReact/common/helpers';
 
 import katelloApi from '../../../../../services/api';
@@ -57,7 +57,7 @@ const ContentOverrideDropdown =
           <MenuToggle ref={toggleRef} onClick={onToggleClick} isExpanded={isOpen}>
             {currentLabel}
           </MenuToggle>)}
-        ouiaId={`ContentOverrideDropdown-${repoLabel}`}
+        containerOuiaId={`ContentOverrideDropdown-${repoLabel}`}
         shouldFocusToggleOnSelect
       >
         <DropdownList>
@@ -70,7 +70,7 @@ const ContentOverrideDropdown =
           <DropdownItem value={2} key={`content-override-dropdown-${repoLabel}-disable`} ouiaId={`content-override-dropdown-${repoLabel}-disable`}>
             {__('Override to disabled')}
           </DropdownItem>
-          <Divider key="divider" />
+          <Divider component="li" key="divider" />
           <DropdownItem value={3} key={`content-override-dropdown-${repoLabel}-reset-to-default`} ouiaId={`content-override-dropdown-${repoLabel}-reset-to-default`}>
             {__('Reset to default')}
           </DropdownItem>
@@ -198,26 +198,23 @@ export const BulkRepositorySetsTable = ({
       onSelect={onSelect}
       onOpenChange={setActionToggleOpen}
       key="content-override-action-dropdown"
-      ouiaId="content-override-action-dropdown"
+      containerOuiaId="content-override-action-dropdown"
       toggle={toggleRef => (
         <MenuToggle
           ref={toggleRef}
           onClick={onToggleClick}
           isExpanded={actionToggleOpen}
           variant="primary"
-          splitButtonOptions={{
-            variant: 'action',
-            items: [
-              <MenuToggleAction
-                isDisabled={selectedCount === 0}
-                id="split-button-action-example-with-toggle-button"
-                key="split-action"
-                aria-label="Action"
-                onClick={() => handleActionToggle(actionDropdownValue)}
-              >
-                {dropdownValues[actionDropdownValue]}
-              </MenuToggleAction>],
-          }}
+          splitButtonItems={[
+            <MenuToggleAction
+              isDisabled={selectedCount === 0}
+              id="split-button-action-example-with-toggle-button"
+              key="split-action"
+              aria-label="Action"
+              onClick={() => handleActionToggle(actionDropdownValue)}
+            >
+              {dropdownValues[actionDropdownValue]}
+            </MenuToggleAction>]}
           aria-label="Content override action to apply to all selected repositories"
           isDisabled={selectedCount === 0}
         />

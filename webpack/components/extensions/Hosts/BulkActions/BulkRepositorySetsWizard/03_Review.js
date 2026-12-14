@@ -4,9 +4,8 @@ import {
   Button,
   Flex,
   FlexItem,
-  Text,
-  TextContent,
-  TextVariants,
+  Content,
+  ContentVariants,
   Grid,
   GridItem,
   useWizardContext,
@@ -27,21 +26,19 @@ export const BulkRepositorySetsReview = () => {
 
   return (
     <>
-      <TextContent>
-        <Text component={TextVariants.h3} ouiaId="bulk-repo-sets-wizard-review-header">
-          {__('Review')}
-        </Text>
-        <Text component={TextVariants.p} ouiaId="bulk-repo-sets-wizard-review-description">
-          {__('Review and then click \'Set content overrides.\' Status will be changed for the selected repository sets on the selected hosts.')}
-        </Text>
-      </TextContent>
+      <Content component={ContentVariants.h3} ouiaId="bulk-repo-sets-wizard-review-header">
+        {__('Review')}
+      </Content>
+      <Content component={ContentVariants.p} ouiaId="bulk-repo-sets-wizard-review-description">
+        {__('Review and then click \'Set content overrides.\' Status will be changed for the selected repository sets on the selected hosts.')}
+      </Content>
       <Grid>
         <GridItem span={8}>
           <Flex>
             <FlexItem>
-              <Text component={TextVariants.h4} ouiaId="bulk-repo-sets-wizard-review-header">
+              <Content component={ContentVariants.h4} ouiaId="bulk-repo-sets-wizard-review-header">
                 <strong>{__('Changed status')}</strong>
-              </Text>
+              </Content>
             </FlexItem>
             <FlexItem>
               <Badge isRead>
@@ -51,23 +48,23 @@ export const BulkRepositorySetsReview = () => {
           </Flex>
         </GridItem>
         <GridItem span={4}>
-          <Text component={TextVariants.p} ouiaId="brsw-review-step-edit-wrapper">
+          <Content component={ContentVariants.p} ouiaId="brsw-review-step-edit-wrapper">
             <Button variant="link" onClick={() => goToStepById('brsw-step-1')} ouiaId="brsw-review-step-edit-btn">
               {__('Edit')}
             </Button>
-          </Text>
+          </Content>
         </GridItem>
         {overridesTexts.map(([repoLabel, actionText]) => (
           <React.Fragment key={repoLabel}>
             <GridItem span={8}>
-              <Text component={TextVariants.p} ouiaId="brsw-review-step-repo-label">
+              <Content component={ContentVariants.p} ouiaId="brsw-review-step-repo-label">
                 {repoLabel}
-              </Text>
+              </Content>
             </GridItem>
             <GridItem span={4}>
-              <Text component={TextVariants.p} ouiaId="brsw-review-step-action-text">
+              <Content component={ContentVariants.p} ouiaId="brsw-review-step-action-text">
                 {actionText}
-              </Text>
+              </Content>
             </GridItem>
           </React.Fragment>
         ))}

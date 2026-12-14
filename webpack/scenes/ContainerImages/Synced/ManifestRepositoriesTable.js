@@ -4,7 +4,7 @@ import { ClipboardCopy, Label, Icon, Flex } from '@patternfly/react-core';
 import { CubeIcon } from '@patternfly/react-icons';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { STATUS } from 'foremanReact/constants';
-import TableIndexPage from 'foremanReact/components/PF4/TableIndexPage/TableIndexPage';
+import TableIndexPage from 'foremanReact/components/PF/TableIndexPage/TableIndexPage';
 import './ManifestRepositoriesTable.scss';
 
 const ManifestRepositoriesTable = ({ repositories, tagName }) => {

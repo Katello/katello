@@ -1,16 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import PropTypes from 'prop-types';
 import { isEqual, sortBy, capitalize } from 'lodash';
 import { shallowEqual, useSelector, useDispatch } from 'react-redux';
 import { Link, useHistory } from 'react-router-dom';
 import {
-  Tooltip,
+  Label, LabelGroup, Tooltip,
   Form,
   ActionGroup,
   Flex,
   FlexItem,
-  ChipGroup,
-  Chip,
   Tabs,
   Tab,
   TabTitleText,
@@ -18,13 +16,9 @@ import {
   DatePicker,
   Bullseye,
   Divider,
-  Text,
+  Content,
 } from '@patternfly/react-core';
-import {
-  Select,
-  SelectOption,
-  SelectVariant,
-} from '@patternfly/react-core/deprecated';
+import { CheckboxSelect, SimpleSelect } from '@patternfly/react-templates';
 import { OutlinedQuestionCircleIcon } from '@patternfly/react-icons';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { selectCVFilterDetails } from '../ContentViewDetailSelectors';
@@ -73,8 +67,6 @@ const CVErrataDateFilterContent = ({
   const [startDate, setStartDate] = useState(convertAPIDateToUIFormat(ruleStartDate));
   const [endDate, setEndDate] = useState(convertAPIDateToUIFormat(ruleEndDate));
   const [dateType, setDateType] = useState(ruleDateType);
-  const [dateTypeSelectOpen, setDateTypeSelectOpen] = useState(false);
-  const [typeSelectOpen, setTypeSelectOpen] = useState(false);
   const dispatch = useDispatch();
   const [activeTabKey, setActiveTabKey] = useState(0);
   const [startEntry, setStartEntry] = useState(false);
@@ -131,8 +123,24 @@ const CVErrataDateFilterContent = ({
     }
   };
 
-  const singleSelection = selection => (selectedTypes.length === 1
-    && selectedTypes.includes(selection));
+  const canEdit = hasPermission(permissions, 'edit_content_views');
+  const isOnlySelectedType = type => selectedTypes.length === 1 && selectedTypes.includes(type);
+
+  const errataTypeOptions = useMemo(() => [
+    { value: 'security', content: __('Security') },
+    { value: 'enhancement', content: __('Enhancement') },
+    { value: 'bugfix', content: __('Bugfix') },
+    { value: 'other', content: __('Other') },
+  ].map(option => ({
+    ...option,
+    selected: selectedTypes.includes(option.value),
+    isDisabled: (selectedTypes.length === 1 && selectedTypes.includes(option.value)) || !canEdit,
+  })), [selectedTypes, canEdit]);
+
+  const dateTypeOptions = useMemo(() => [
+    { value: 'issued', content: __('Issued from'), selected: dateType === 'issued' },
+    { value: 'updated', content: __('Updated from'), selected: dateType === 'updated' },
+  ], [dateType]);
 
   const saveDisabled = !isValidDate(dateParse(startDate)) || !isValidDate(dateParse(endDate)) ||
     (
@@ -173,53 +181,12 @@ const CVErrataDateFilterContent = ({
           >
             <Flex flex={{ default: 'inlineFlex' }}>
               <FlexItem span={2}>
-                <Select
-                  variant={SelectVariant.checkbox}
-                  onToggle={(_event, val) => setTypeSelectOpen(val)}
+                <CheckboxSelect
+                  toggleProps={{ ouiaId: 'errata-type-selector' }}
+                  initialOptions={errataTypeOptions}
                   onSelect={(_event, selection) => onTypeSelect(selection)}
-                  selections={selectedTypes}
-                  isOpen={typeSelectOpen}
-                  ouiaId="errata-type-selector"
-                  placeholderText={__('Errata type')}
-                  isCheckboxSelectionBadgeHidden
-                >
-                  <SelectOption
-                    isDisabled={singleSelection('security') || !hasPermission(permissions, 'edit_content_views')}
-                    key="security"
-                    value="security"
-                  >
-                    <p style={{ marginTop: '4px' }}>
-                      {__('Security')}
-                    </p>
-                  </SelectOption>
-                  <SelectOption
-                    isDisabled={singleSelection('enhancement') || !hasPermission(permissions, 'edit_content_views')}
-                    key="enhancement"
-                    value="enhancement"
-                  >
-                    <p style={{ marginTop: '4px' }}>
-                      {__('Enhancement')}
-                    </p>
-                  </SelectOption>
-                  <SelectOption
-                    isDisabled={singleSelection('bugfix') || !hasPermission(permissions, 'edit_content_views')}
-                    key="bugfix"
-                    value="bugfix"
-                  >
-                    <p style={{ marginTop: '4px' }}>
-                      {__('Bugfix')}
-                    </p>
-                  </SelectOption>
-                  <SelectOption
-                    isDisabled={singleSelection('other') || !hasPermission(permissions, 'edit_content_views')}
-                    key="other"
-                    value="other"
-                  >
-                    <p style={{ marginTop: '4px' }}>
-                      {__('Other')}
-                    </p>
-                  </SelectOption>
-                </Select>
+                  toggleContent={__('Errata type')}
+                />
               </FlexItem>
               <FlexItem span={1} spacer={{ default: 'spacerNone' }}>
                 {(selectedTypes.length === 1) &&
@@ -235,23 +202,12 @@ const CVErrataDateFilterContent = ({
               </FlexItem>
               <Divider orientation={{ default: 'vertical' }} />
               <FlexItem span={2} spacer={{ default: 'spacerNone' }}>
-                <Select
-                  selections={dateType}
-                  onSelect={(_event, selection) => {
-                    setDateType(selection);
-                    setDateTypeSelectOpen(false);
-                  }}
-                  isOpen={dateTypeSelectOpen}
-                  onToggle={(_event, val) => setDateTypeSelectOpen(val)}
-                  id="date_type_selector"
-                  ouiaId="date_type_selector"
-                  name="date_type_selector"
-                  aria-label="date_type_selector"
-                  isDisabled={!hasPermission(permissions, 'edit_content_views')}
-                >
-                  <SelectOption key="issued" value="issued">{__('Issued from')}</SelectOption>
-                  <SelectOption key="updated" value="updated">{__('Updated from')}</SelectOption>
-                </Select>
+                <SimpleSelect
+                  initialOptions={dateTypeOptions}
+                  onSelect={(_event, selection) => setDateType(selection)}
+                  toggleProps={{ ouiaId: 'date_type_selector', id: 'date_type_selector', 'aria-label': 'date_type_selector' }}
+                  isDisabled={!canEdit}
+                />
               </FlexItem>
               <FlexItem span={2} spacer={{ default: 'spacerNone' }}>
                 <Bullseye
@@ -272,7 +228,7 @@ const CVErrataDateFilterContent = ({
               </FlexItem>
               <FlexItem spacer={{ default: 'spacerNone' }}>
                 <Bullseye style={{ padding: '0 5px' }}>
-                  <Text ouiaId="to-text">{__('to')}</Text>
+                  <Content component="p" ouiaId="to-text">{__('to')}</Content>
                 </Bullseye>
               </FlexItem>
               <FlexItem span={2}>
@@ -295,37 +251,43 @@ const CVErrataDateFilterContent = ({
             </Flex>
             <Flex>
               <FlexItem>
-                <ChipGroup ouiaId="chipgroup-type" categoryName={__('Type')}>
+                <LabelGroup data-ouia-component-id="chipgroup-type" categoryName={__('Type')}>
                   {selectedTypes.map(type => (
-                    <Chip
-                      ouiaId={type}
+                    <Label
+                      variant="outline"
+                      data-ouia-component-id={type}
                       key={type}
-                      onClick={() => onTypeSelect(type)}
-                      isReadOnly={singleSelection(type) || !hasPermission(permissions, 'edit_content_views')}
+                      onClose={isOnlySelectedType(type) || !canEdit ?
+                        undefined : () => onTypeSelect(type)}
                     >
                       {capitalize(type)}
-                    </Chip>
+                    </Label>
                   ))}
-                </ChipGroup>
+                </LabelGroup>
               </FlexItem>
               <FlexItem>
-                <ChipGroup
-                  ouiaId="chip-issued"
+                <LabelGroup
+                  data-ouia-component-id="chip-issued"
                   categoryName={dateType === 'issued' ? __('Issued from') : __('Updated from')}
                 >
-                  <Chip
-                    ouiaId="startDate"
+                  <Label
+                    variant="outline"
+                    data-ouia-component-id="startDate"
                     key="startDate"
-                    onClick={() => setStartDate('')}
-                    isReadOnly={!startDate || !hasPermission(permissions, 'edit_content_views')}
+                    onClose={!startDate || !canEdit ? undefined : () => setStartDate('')}
                   >
                     {startDate || __('ANY')}
-                  </Chip>
+                  </Label>
                   {__('to')}
-                  <Chip ouiaId="startDate" key="endDate" onClick={() => setEndDate('')} isReadOnly={!endDate || !hasPermission(permissions, 'edit_content_views')}>
+                  <Label
+                    variant="outline"
+                    data-ouia-component-id="startDate"
+                    key="endDate"
+                    onClose={!endDate || !canEdit ? undefined : () => setEndDate('')}
+                  >
                     {endDate || __('ANY')}
-                  </Chip>
-                </ChipGroup>
+                  </Label>
+                </LabelGroup>
               </FlexItem>
               {hasPermission(permissions, 'edit_content_views') &&
                 <FlexItem>

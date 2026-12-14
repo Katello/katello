@@ -100,13 +100,12 @@ const RedHatRepositoriesPage = ({
               {__('Enabled Repositories')}
               <Popover bodyContent={__('Only repositories not published in a content view can be disabled. Published repositories must be deleted from the repository details page.')}>
                 <Button
+                  icon={<InfoCircleIcon />}
                   variant="plain"
                   aria-label={__('Help')}
                   ouiaId="enabled-repos-help-button"
                   className="help-button-plain"
-                >
-                  <InfoCircleIcon />
-                </Button>
+                />
               </Popover>
               <Button
                 ouiaId="export-csv-button"

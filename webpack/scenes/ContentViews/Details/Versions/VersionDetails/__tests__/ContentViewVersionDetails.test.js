@@ -1,5 +1,5 @@
 import React from 'react';
-import { renderWithRedux, patientlyWaitFor } from 'react-testing-lib-wrapper';
+import { renderWithRedux, patientlyWaitFor, fireEvent } from 'react-testing-lib-wrapper';
 import { Route } from 'react-router-dom';
 import { head, last } from 'lodash';
 import { nockInstance, assertNockRequest, mockAutocomplete } from '../../../../../../test-utils/nockWrapper';
@@ -352,13 +352,13 @@ test('Can change repository selector', async (done) => {
   // Click the All Repositories Drop Down
   await patientlyWaitFor(() => {
     expect(getByText('All Repositories')).toBeTruthy();
-    getByText('All Repositories').click();
+    fireEvent.click(getByText('All Repositories'));
   });
 
   // Select a repo to filter by
   await patientlyWaitFor(() => {
     getByText('Zoo Repo Uno');
-    getByText('Zoo Repo Uno').click();
+    fireEvent.click(getByText('Zoo Repo Uno'));
   });
 
   assertNockRequest(autocompleteScope);

@@ -14,12 +14,8 @@ import {
   SplitItem,
   Stack,
   StackItem,
-  TextContent,
-  TextList,
-  TextListItem,
-  TextListItemVariants,
-  TextListVariants,
-  Text,
+  Content,
+  ContentVariants,
   Flex,
   FlexItem,
 } from '@patternfly/react-core';
@@ -110,7 +106,7 @@ const ACSExpandableDetails = ({ expandedId }) => {
                 contentId="showDetails-content"
                 toggleId="showDetails-toggle"
               >
-                <Text ouiaId="expandable-details-text">{__('Details')}</Text>
+                <Content component="p" ouiaId="expandable-details-text">{__('Details')}</Content>
               </ExpandableSectionToggle>
             </SplitItem>
             {canEdit &&
@@ -135,46 +131,46 @@ const ACSExpandableDetails = ({ expandedId }) => {
             contentId="showDetails-content"
             toggleId="showDetails-toggle"
           >
-            <TextContent className="margin-0-24 expandable-section-text">
-              <TextList component={TextListVariants.dl}>
-                <TextListItem component={TextListItemVariants.dt}>
+            <Content className="margin-0-24 expandable-section-text">
+              <Content component={ContentVariants.dl}>
+                <Content component={ContentVariants.dt}>
                   {__('Name')}
-                </TextListItem>
-                <TextListItem
+                </Content>
+                <Content
                   aria-label="name_text_value"
-                  component={TextListItemVariants.dd}
+                  component={ContentVariants.dd}
                 >
                   {name}
-                </TextListItem>
-                <TextListItem component={TextListItemVariants.dt}>
+                </Content>
+                <Content component={ContentVariants.dt}>
                   {__('Description')}
-                </TextListItem>
-                <TextListItem
+                </Content>
+                <Content
                   aria-label="description_text_value"
-                  component={TextListItemVariants.dd}
+                  component={ContentVariants.dd}
                 >
                   {description || <InactiveText text="N/A" />}
-                </TextListItem>
-                <TextListItem component={TextListItemVariants.dt}>
+                </Content>
+                <Content component={ContentVariants.dt}>
                   {__('Type')}
-                </TextListItem>
-                <TextListItem
+                </Content>
+                <Content
                   aria-label="type_text_value"
-                  component={TextListItemVariants.dd}
+                  component={ContentVariants.dd}
                 >
                   {acsType}
-                </TextListItem>
-                <TextListItem component={TextListItemVariants.dt}>
+                </Content>
+                <Content component={ContentVariants.dt}>
                   {__('Content type')}
-                </TextListItem>
-                <TextListItem
+                </Content>
+                <Content
                   aria-label="content_type_text_value"
-                  component={TextListItemVariants.dd}
+                  component={ContentVariants.dd}
                 >
                   {contentType}
-                </TextListItem>
-              </TextList>
-            </TextContent>
+                </Content>
+              </Content>
+            </Content>
           </ExpandableSection>
         </StackItem>
         <StackItem className="primary-detail-stack-items-border">
@@ -192,7 +188,7 @@ const ACSExpandableDetails = ({ expandedId }) => {
                 contentId="showSmartProxies-content"
                 toggleId="showSmartProxies-toggle"
               >
-                <Text ouiaId="expandable-smart-proxies-text">{__('Smart proxies')}</Text>
+                <Content component="p" ouiaId="expandable-smart-proxies-text">{__('Smart proxies')}</Content>
               </ExpandableSectionToggle>
             </SplitItem>
             {canEdit &&
@@ -228,24 +224,24 @@ const ACSExpandableDetails = ({ expandedId }) => {
               <InactiveText text="N/A" />
                             }
             </List>
-            <TextContent className="margin-0-24 expandable-section-text" style={{ marginTop: '24px' }}>
-              <TextList component={TextListVariants.dl}>
-                <TextListItem component={TextListItemVariants.dt}>
+            <Content className="margin-0-24 expandable-section-text" style={{ marginTop: '24px' }}>
+              <Content component={ContentVariants.dl}>
+                <Content component={ContentVariants.dt}>
                   <Flex spaceItems={{ default: 'spaceItemsNone' }}>
                     <FlexItem aria-label="httpProxyTitle">{__('Use HTTP proxies')}</FlexItem>
                     <FlexItem>
                       <HelpToolTip tooltip={__('Alternate content sources use the HTTP proxy of their assigned smart proxy for communication.')} />
                     </FlexItem>
                   </Flex>
-                </TextListItem>
-                <TextListItem
+                </Content>
+                <Content
                   aria-label="useHttpProxies_value"
-                  component={TextListItemVariants.dd}
+                  component={ContentVariants.dd}
                 >
                   {useHttpProxies ? 'true' : 'false'}
-                </TextListItem>
-              </TextList>
-            </TextContent>
+                </Content>
+              </Content>
+            </Content>
           </ExpandableSection>
         </StackItem>
         {acsType === 'simplified' &&
@@ -265,7 +261,7 @@ const ACSExpandableDetails = ({ expandedId }) => {
                   contentId="showProducts-content"
                   toggleId="showProducts-toggle"
                 >
-                  <Text ouiaId="expandable-products-text">{__('Products')}</Text>
+                  <Content component="p" ouiaId="expandable-products-text">{__('Products')}</Content>
                 </ExpandableSectionToggle>
               </SplitItem>
               {canEdit &&
@@ -321,9 +317,9 @@ const ACSExpandableDetails = ({ expandedId }) => {
                   contentId="showUrlPaths-content"
                   toggleId="showUrlPaths-toggle"
                 >
-                  <Text ouiaId="expandable-url-paths-text">
+                  <Content component="p" ouiaId="expandable-url-paths-text">
                     {debMode ? __('URL and Debian fields') : __('URL and subpaths')}
-                  </Text>
+                  </Content>
                 </ExpandableSectionToggle>
               </SplitItem>
               {canEdit &&
@@ -348,62 +344,62 @@ const ACSExpandableDetails = ({ expandedId }) => {
               isDetached
               isExpanded={showUrlPaths}
             >
-              <TextContent className="margin-0-24 expandable-section-text">
-                <TextList component={TextListVariants.dl}>
-                  <TextListItem component={TextListItemVariants.dt}>
+              <Content className="margin-0-24 expandable-section-text">
+                <Content component={ContentVariants.dl}>
+                  <Content component={ContentVariants.dt}>
                     {__('URL')}
-                  </TextListItem>
-                  <TextListItem
+                  </Content>
+                  <Content
                     aria-label="url_text_value"
-                    component={TextListItemVariants.dd}
+                    component={ContentVariants.dd}
                   >
                     {url}
-                  </TextListItem>
+                  </Content>
                   {!debMode ? (
                     <>
-                      <TextListItem component={TextListItemVariants.dt}>
+                      <Content component={ContentVariants.dt}>
                         {__('Subpaths')}
-                      </TextListItem>
-                      <TextListItem
+                      </Content>
+                      <Content
                         aria-label="subpaths_text_value"
-                        component={TextListItemVariants.dd}
+                        component={ContentVariants.dd}
                       >
                         {subpaths.join()}
-                      </TextListItem>
+                      </Content>
                     </>
                   ) : (
                     <>
-                      <TextListItem component={TextListItemVariants.dt}>
+                      <Content component={ContentVariants.dt}>
                         {__('Releases/Distributions')}
-                      </TextListItem>
-                      <TextListItem
+                      </Content>
+                      <Content
                         aria-label="deb_releases_text_value"
-                        component={TextListItemVariants.dd}
+                        component={ContentVariants.dd}
                       >
                         {debReleases || <InactiveText text="N/A" />}
-                      </TextListItem>
-                      <TextListItem component={TextListItemVariants.dt}>
+                      </Content>
+                      <Content component={ContentVariants.dt}>
                         {__('Components')}
-                      </TextListItem>
-                      <TextListItem
+                      </Content>
+                      <Content
                         aria-label="deb_components_text_value"
-                        component={TextListItemVariants.dd}
+                        component={ContentVariants.dd}
                       >
                         {debComponents || <InactiveText text="N/A" />}
-                      </TextListItem>
-                      <TextListItem component={TextListItemVariants.dt}>
+                      </Content>
+                      <Content component={ContentVariants.dt}>
                         {__('Architectures')}
-                      </TextListItem>
-                      <TextListItem
+                      </Content>
+                      <Content
                         aria-label="deb_architectures_text_value"
-                        component={TextListItemVariants.dd}
+                        component={ContentVariants.dd}
                       >
                         {debArchitectures || <InactiveText text="N/A" />}
-                      </TextListItem>
+                      </Content>
                     </>
                   )}
-                </TextList>
-              </TextContent>
+                </Content>
+              </Content>
             </ExpandableSection>
           </StackItem>
           <StackItem className="primary-detail-stack-items-border">
@@ -420,7 +416,7 @@ const ACSExpandableDetails = ({ expandedId }) => {
                   contentId="showCredentials-content"
                   toggleId="showCredentials-toggle"
                 >
-                  <Text ouiaId="expandable-credentials-text">{__('Credentials')}</Text>
+                  <Content component="p" ouiaId="expandable-credentials-text">{__('Credentials')}</Content>
                 </ExpandableSectionToggle>
               </SplitItem>
               {canEdit &&
@@ -445,70 +441,70 @@ const ACSExpandableDetails = ({ expandedId }) => {
               toggleId="showCredentials-toggle"
               isDetached
             >
-              <TextContent className="margin-0-24 expandable-section-text">
-                <TextList component={TextListVariants.dl}>
-                  <TextListItem component={TextListItemVariants.dt}>
+              <Content className="margin-0-24 expandable-section-text">
+                <Content component={ContentVariants.dl}>
+                  <Content component={ContentVariants.dt}>
                     {__('Verify SSL')}
-                  </TextListItem>
-                  <TextListItem
+                  </Content>
+                  <Content
                     aria-label="verifySSL_value"
-                    component={TextListItemVariants.dd}
+                    component={ContentVariants.dd}
                   >
                     {verifySsl ? 'true' : 'false'}
-                  </TextListItem>
-                  <TextListItem component={TextListItemVariants.dt}>
+                  </Content>
+                  <Content component={ContentVariants.dt}>
                     {__('SSL CA certificate')}
-                  </TextListItem>
-                  <TextListItem
+                  </Content>
+                  <Content
                     aria-label="sslCaCert_value"
-                    component={TextListItemVariants.dd}
+                    component={ContentVariants.dd}
                   >
                     {sslCaCert ?
                       <a href={urlBuilder(`content_credentials/${sslCaCert?.id}`, '')}>{sslCaCert?.name}</a> :
                       <InactiveText text="N/A" />}
-                  </TextListItem>
-                  <TextListItem component={TextListItemVariants.dt}>
+                  </Content>
+                  <Content component={ContentVariants.dt}>
                     {__('SSL client certificate')}
-                  </TextListItem>
-                  <TextListItem
+                  </Content>
+                  <Content
                     aria-label="sslClientCert_value"
-                    component={TextListItemVariants.dd}
+                    component={ContentVariants.dd}
                   >
                     {sslClientCert ?
                       <a href={urlBuilder(`content_credentials/${sslClientCert?.id}`, '')}>{sslClientCert?.name}</a> :
                       <InactiveText text="N/A" />}
-                  </TextListItem>
-                  <TextListItem component={TextListItemVariants.dt}>
+                  </Content>
+                  <Content component={ContentVariants.dt}>
                     {__('SSL client key')}
-                  </TextListItem>
-                  <TextListItem
+                  </Content>
+                  <Content
                     aria-label="sslClientKey_value"
-                    component={TextListItemVariants.dd}
+                    component={ContentVariants.dd}
                   >
                     {sslClientKey ?
                       <a href={urlBuilder(`content_credentials/${sslClientKey?.id}`, '')}>{sslClientKey?.name}</a> :
                       <InactiveText text="N/A" />}
-                  </TextListItem>
-                  <TextListItem component={TextListItemVariants.dt}>
+                  </Content>
+                  <Content component={ContentVariants.dt}>
                     {__('Username')}
-                  </TextListItem>
-                  <TextListItem
+                  </Content>
+                  <Content
                     aria-label="username_value"
-                    component={TextListItemVariants.dd}
+                    component={ContentVariants.dd}
                   >
                     {username || <InactiveText text="N/A" />}
-                  </TextListItem>
-                  <TextListItem component={TextListItemVariants.dt}>
+                  </Content>
+                  <Content component={ContentVariants.dt}>
                     {__('Password')}
-                  </TextListItem>
-                  <TextListItem
+                  </Content>
+                  <Content
                     aria-label="password_value"
-                    component={TextListItemVariants.dd}
+                    component={ContentVariants.dd}
                   >
                     {username ? '****' : <InactiveText text="N/A" />}
-                  </TextListItem>
-                </TextList>
-              </TextContent>
+                  </Content>
+                </Content>
+              </Content>
             </ExpandableSection>
           </StackItem>
         </>

@@ -1,7 +1,7 @@
 import React, { useContext, useState } from 'react';
 import useDeepCompareEffect from 'use-deep-compare-effect';
-import { Alert, Checkbox, EmptyState, EmptyStateVariant, EmptyStateBody, AlertActionCloseButton, EmptyStateHeader } from '@patternfly/react-core';
-import { TableVariant, Table /* data-codemods */, Thead, Tbody, Tr, Th, Td } from '@patternfly/react-table';
+import { Alert, Checkbox, EmptyState, EmptyStateVariant, EmptyStateBody, AlertActionCloseButton } from '@patternfly/react-core';
+import { TableVariant, Table, Thead, Tbody, Tr, Th, Td } from '@patternfly/react-table';
 import { translate as __ } from 'foremanReact/common/I18n';
 import DeleteContext from '../DeleteContext';
 
@@ -133,8 +133,7 @@ const CVEnvironmentSelectionForm = () => {
           </Tbody>
         </Table>}
       {(versionEnvironments.length === 0) &&
-        <EmptyState variant={EmptyStateVariant.xs}>
-          <EmptyStateHeader titleText={<>{__('This version has not been promoted to any environments.')}</>} headingLevel="h4" />
+        <EmptyState headingLevel="h4" titleText={__('This version has not been promoted to any environments.')} variant={EmptyStateVariant.xs}>
           <EmptyStateBody>
             {versionEnvironmentsEmptyInfo}
           </EmptyStateBody>

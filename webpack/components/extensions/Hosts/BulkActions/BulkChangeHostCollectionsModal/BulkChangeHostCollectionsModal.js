@@ -3,20 +3,19 @@ import PropTypes from 'prop-types';
 import { useDispatch } from 'react-redux';
 import { FormattedMessage } from 'react-intl';
 import {
-  Modal,
   Button,
   Radio,
-  TextContent,
-  Text,
+  Content,
   ToolbarItem,
   Bullseye,
   EmptyState,
   EmptyStateBody,
-  EmptyStateIcon,
   EmptyStateVariant,
-  EmptyStateHeader,
   EmptyStateFooter,
 } from '@patternfly/react-core';
+import {
+  Modal,
+} from '@patternfly/react-core/deprecated';
 import { Tr, Td } from '@patternfly/react-table';
 import { ExclamationTriangleIcon, PlusCircleIcon } from '@patternfly/react-icons';
 import { addToast } from 'foremanReact/components/ToastsList';
@@ -24,12 +23,12 @@ import { translate as __ } from 'foremanReact/common/I18n';
 import { STATUS } from 'foremanReact/constants';
 import { noop } from 'foremanReact/common/helpers';
 import { useForemanOrganization } from 'foremanReact/Root/Context/ForemanContext';
-import { useTableIndexAPIResponse, useSetParamsAndApiAndSearch } from 'foremanReact/components/PF4/TableIndexPage/Table/TableIndexHooks';
-import { useBulkSelect } from 'foremanReact/components/PF4/TableIndexPage/Table/TableHooks';
-import { getPageStats } from 'foremanReact/components/PF4/TableIndexPage/Table/helpers';
-import TableIndexPage from 'foremanReact/components/PF4/TableIndexPage/TableIndexPage';
-import { Table } from 'foremanReact/components/PF4/TableIndexPage/Table/Table';
-import SelectAllCheckbox from 'foremanReact/components/PF4/TableIndexPage/Table/SelectAllCheckbox';
+import { useTableIndexAPIResponse, useSetParamsAndApiAndSearch } from 'foremanReact/components/PF/TableIndexPage/Table/TableIndexHooks';
+import { useBulkSelect } from 'foremanReact/components/PF/TableIndexPage/Table/TableHooks';
+import { getPageStats } from 'foremanReact/components/PF/TableIndexPage/Table/helpers';
+import TableIndexPage from 'foremanReact/components/PF/TableIndexPage/TableIndexPage';
+import { Table } from 'foremanReact/components/PF/TableIndexPage/Table/Table';
+import SelectAllCheckbox from 'foremanReact/components/PF/TableIndexPage/Table/SelectAllCheckbox';
 import {
   bulkAddHostCollections,
   bulkRemoveHostCollections,
@@ -191,9 +190,7 @@ const BulkChangeHostCollectionsModal = ({
       <Tr ouiaId="table-empty">
         <Td colSpan={100}>
           <Bullseye>
-            <EmptyState variant={EmptyStateVariant.sm}>
-              <EmptyStateIcon icon={PlusCircleIcon} />
-              <EmptyStateHeader titleText={<>{__('No host collections yet')}</>} headingLevel="h2" />
+            <EmptyState headingLevel="h2" icon={PlusCircleIcon} titleText={__('No host collections yet')} variant={EmptyStateVariant.sm}>
               <EmptyStateBody>
                 {__('To get started, create a host collection.')}
               </EmptyStateBody>
@@ -282,7 +279,7 @@ const BulkChangeHostCollectionsModal = ({
           <>
             {showWarning && (
               <ExclamationTriangleIcon
-                color="var(--pf-v5-global--warning-color--100)"
+                color="var(--pf-t--global--icon--color--status--warning--default)"
                 style={{ marginRight: '8px' }}
                 aria-label={__('Insufficient space for selected hosts')}
               />
@@ -315,29 +312,27 @@ const BulkChangeHostCollectionsModal = ({
       key="bulk-update-host-collections-modal"
       ouiaId="bulk-update-host-collections-modal"
     >
-      <TextContent>
-        <Text ouiaId="bulk-update-host-collections-text">
-          <FormattedMessage
-            defaultMessage={__('Select host collections to change their associations with {selectedHosts}. Changing host collection will affect all your selected hosts. Some hosts may already be in your chosen collections.')}
-            values={{
-              selectedHosts: (
-                <strong>
-                  <FormattedMessage
-                    defaultMessage="{count, plural, one {# {singular}} other {# {plural}}}"
-                    values={{
-                      count: selectedHostsCount,
-                      singular: __('selected host'),
-                      plural: __('selected hosts'),
-                    }}
-                    id="bulk-change-host-collections-selected-hosts"
-                  />
-                </strong>
-              ),
-            }}
-            id="bulk-change-host-collections-description"
-          />
-        </Text>
-      </TextContent>
+      <Content component="p" ouiaId="bulk-update-host-collections-text">
+        <FormattedMessage
+          defaultMessage={__('Select host collections to change their associations with {selectedHosts}. Changing host collection will affect all your selected hosts. Some hosts may already be in your chosen collections.')}
+          values={{
+            selectedHosts: (
+              <strong>
+                <FormattedMessage
+                  defaultMessage="{count, plural, one {# {singular}} other {# {plural}}}"
+                  values={{
+                    count: selectedHostsCount,
+                    singular: __('selected host'),
+                    plural: __('selected hosts'),
+                  }}
+                  id="bulk-change-host-collections-selected-hosts"
+                />
+              </strong>
+            ),
+          }}
+          id="bulk-change-host-collections-description"
+        />
+      </Content>
       <h3><strong>{__('Select action')}</strong></h3>
       <div style={{ display: 'flex', alignItems: 'baseline' }}>
         <Radio

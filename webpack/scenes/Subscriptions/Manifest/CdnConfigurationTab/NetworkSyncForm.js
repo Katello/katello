@@ -12,7 +12,7 @@ import {
   FormSelect,
   FormSelectOption,
   TextInput,
-  Text,
+  Content,
 } from '@patternfly/react-core';
 
 import { translate as __ } from 'foremanReact/common/I18n';
@@ -27,7 +27,6 @@ import {
 } from '../../../Organizations/OrganizationSelectors';
 
 import { updateCdnConfiguration } from '../../../Organizations/OrganizationActions';
-import './CdnConfigurationForm.scss';
 
 const NetworkSyncForm = ({
   typeChangeInProgress, contentCredentials, cdnConfiguration, onUpdate,
@@ -127,7 +126,7 @@ const NetworkSyncForm = ({
         )}
 
         <div id="update-hint-upstream-server" className="margin-top-16">
-          <Text ouiaId="upstream-server-text">
+          <Content component="p" ouiaId="upstream-server-text">
             <FormattedMessage
               id="cdn-configuration-type"
               defaultMessage={__('Red Hat content will be consumed from an {type}.')}
@@ -145,7 +144,7 @@ const NetworkSyncForm = ({
               }}
             />
             }
-          </Text>
+          </Content>
         </div>
         <FormGroup
           label={__('URL')}
@@ -265,7 +264,7 @@ NetworkSyncForm.propTypes = {
     name: PropTypes.string,
   })),
   cdnConfiguration: PropTypes.shape({
-    type: PropTypes.string.isRequired,
+    type: PropTypes.string,
     url: PropTypes.string,
     username: PropTypes.string,
     upstream_organization_label: PropTypes.string,

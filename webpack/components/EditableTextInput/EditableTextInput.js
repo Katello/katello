@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
-  TextInput, TextArea, Text, Button, Split, SplitItem,
+  TextInput, TextArea, Content, Button, Split, SplitItem,
 } from '@patternfly/react-core';
 import {
   EyeIcon,
@@ -86,32 +86,28 @@ const EditableTextInput = ({
       </SplitItem>
       <SplitItem>
         <Button
+          icon={<CheckIcon />}
           ouiaId={`submit-button-${attribute}`}
           aria-label={`submit ${attribute}`}
           variant="plain"
           onClick={onSubmit}
-        >
-          <CheckIcon />
-        </Button>
+        />
       </SplitItem>
       <SplitItem>
-        <Button ouiaId={`clear-button-${attribute}`} aria-label={`clear ${attribute}`} variant="plain" onClick={onClear}>
-          <TimesIcon />
-        </Button>
+        <Button icon={<TimesIcon />} ouiaId={`clear-button-${attribute}`} aria-label={`clear ${attribute}`} variant="plain" onClick={onClear} />
       </SplitItem>
       {isPassword ?
         <SplitItem>
           <Button
+            icon={showPassword ?
+              (<EyeSlashIcon />) :
+              (<EyeIcon />)}
             ouiaId={`show-button-${attribute}`}
             aria-label={`show-password ${attribute}`}
             variant="plain"
             isDisabled={!inputValue?.length}
             onClick={toggleShowPassword}
-          >
-            {showPassword ?
-              (<EyeSlashIcon />) :
-              (<EyeIcon />)}
-          </Button>
+          />
         </SplitItem> :
         null
       }
@@ -120,12 +116,12 @@ const EditableTextInput = ({
     <Split>
       <SplitItem>
         {inputValue ?
-          <Text ouiaId={`${attribute}-text-value`} aria-label={`${attribute} text value`} component={component}>
+          <Content ouiaId={`${attribute}-text-value`} aria-label={`${attribute} text value`} component={component}>
             {editing ? inputValue : passwordPlaceholder || inputValue}
-          </Text> :
-          <Text ouiaId={`${attribute}-text-value`} className="textInput-placeholder" aria-label={`${attribute} text value`} component={component}>
+          </Content> :
+          <Content ouiaId={`${attribute}-text-value`} className="textInput-placeholder" aria-label={`${attribute} text value`} component={component}>
             {passwordPlaceholder || placeholder}
-          </Text>}
+          </Content>}
       </SplitItem >
       {!disabled &&
         <SplitItem>

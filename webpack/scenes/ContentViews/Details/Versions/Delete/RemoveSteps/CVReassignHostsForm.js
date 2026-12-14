@@ -2,7 +2,6 @@ import React, { useState, useContext } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import useDeepCompareEffect from 'use-deep-compare-effect';
 import { ExpandableSection, Alert, AlertActionCloseButton } from '@patternfly/react-core';
-import { SelectOption } from '@patternfly/react-core/deprecated';
 import { STATUS } from 'foremanReact/constants';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { FormattedMessage } from 'react-intl';
@@ -22,7 +21,6 @@ const CVReassignHostsForm = () => {
   const contentViewsInEnvStatus = useSelector(state => selectContentViewStatus(state, 'host'));
   const contentViewsInEnvError = useSelector(state => selectContentViewError(state, 'host'));
   const cvInEnvLoading = contentViewsInEnvStatus === STATUS.PENDING;
-  const [cvSelectOpen, setCVSelectOpen] = useState(false);
   const [cvSelectOptions, setCvSelectionOptions] = useState([]);
   const [showHosts, setShowHosts] = useState(false);
   const {
@@ -79,9 +77,8 @@ const CVReassignHostsForm = () => {
           full_result: true,
         }, 'host'));
       }
-      setCVSelectOpen(false);
     },
-    [selectedEnvForHost, dispatch, setCVSelectOpen],
+    [selectedEnvForHost, dispatch],
   );
 
   // Upon receiving CVs in selected env, form select options for the content view drop down
@@ -100,15 +97,8 @@ const CVReassignHostsForm = () => {
       setSelectedCVNameForHosts(null);
     }
     if (!cvInEnvLoading && results && selectedEnvForHost.length) {
-      setCvSelectionOptions(results.map(cv => ((contentViewEligible(cv)) ?
-        (
-          <SelectOption
-            key={cv.id}
-            value={cv.id}
-          >
-            {cv.name}
-          </SelectOption>
-        ) : null)).filter(n => n));
+      setCvSelectionOptions(results.filter(contentViewEligible)
+        .map(cv => ({ value: cv.id, content: cv.name })));
     }
   }, [contentViewsInEnvResponse, contentViewsInEnvStatus, currentStep,
     contentViewsInEnvError, selectedEnvForHost, setSelectedCVForHosts, setSelectedCVNameForHosts,
@@ -127,7 +117,6 @@ const CVReassignHostsForm = () => {
   const onSelect = (event, selection) => {
     setSelectedCVForHosts(selection);
     setSelectedCVNameForHosts(fetchSelectedCVName(selection));
-    setCVSelectOpen(false);
   };
 
   const placeholderText = getCVPlaceholderText({
@@ -187,20 +176,15 @@ const CVReassignHostsForm = () => {
         enabledLifecycleEnvironmentIds={enabledLifecycleEnvironmentIds}
       />
       <ContentViewSelect
-        onClear={onClear}
-        selections={selectedCVForHosts}
+        selectOptions={cvSelectOptions}
+        selected={selectedCVForHosts}
         onSelect={onSelect}
-        isOpen={cvSelectOpen}
+        onClear={onClear}
         isDisabled={disableCVSelect}
-        onToggle={isExpanded => setCVSelectOpen(isExpanded)}
-        id="selectCV"
-        ouiaId="selectCV"
-        name="selectCV"
-        aria-label="selectCV"
         placeholderText={placeholderText}
-      >
-        {cvSelectOptions}
-      </ContentViewSelect>
+        ouiaId="selectCV"
+        toggleProps={{ id: 'selectCV', 'aria-label': 'selectCV' }}
+      />
       <ExpandableSection
         toggleText={showHosts ? 'Hide hosts' : 'Show hosts'}
         onToggle={(_event, expanded) => setShowHosts(expanded)}

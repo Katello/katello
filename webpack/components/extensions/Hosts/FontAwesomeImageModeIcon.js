@@ -47,7 +47,7 @@ FontAwesomeImageModeIcon.propTypes = {
 };
 
 FontAwesomeImageModeIcon.defaultProps = {
-  fill: 'var(--pf-v5-global--palette--black-600)',
+  fill: 'var(--pf-t--global--icon--color--subtle)',
   margin: '-2px',
   title: __('Image mode'),
 };

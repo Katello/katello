@@ -1,7 +1,13 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import { translate as __ } from 'foremanReact/common/I18n';
-import { Modal, ModalVariant, Button } from '@patternfly/react-core';
+import {
+  Button,
+} from '@patternfly/react-core';
+import {
+  Modal,
+  ModalVariant,
+} from '@patternfly/react-core/deprecated';
 
 const UnsavedChangesDialog = ({
   show, cancelEdit, showCancelConfirm,

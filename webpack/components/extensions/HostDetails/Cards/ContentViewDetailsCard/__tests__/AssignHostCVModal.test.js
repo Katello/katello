@@ -322,7 +322,7 @@ describe('AssignHostCVModal', () => {
 
     await patientlyWaitFor(() => {
       const saveButton = getAllByRole('button', { name: 'Save' })[0];
-      expect(saveButton).toHaveAttribute('aria-disabled', 'true');
+      expect(saveButton).toBeDisabled();
     });
   });
 
@@ -460,7 +460,7 @@ describe('AssignHostCVModal', () => {
 
       // Save button should be disabled when no changes made
       const saveButton = getAllByRole('button', { name: 'Save' })[0];
-      expect(saveButton).toHaveAttribute('aria-disabled', 'true');
+      expect(saveButton).toBeDisabled();
     });
 
     test('Save button enabled when assignment is removed', async () => {
@@ -498,7 +498,7 @@ describe('AssignHostCVModal', () => {
       // Initially disabled
       await patientlyWaitFor(() => {
         const saveButton = getAllByRole('button', { name: 'Save' })[0];
-        expect(saveButton).toHaveAttribute('aria-disabled', 'true');
+        expect(saveButton).toBeDisabled();
       });
 
       // Remove one assignment
@@ -510,7 +510,7 @@ describe('AssignHostCVModal', () => {
       // Save button should now be enabled
       await patientlyWaitFor(() => {
         const saveButton = getAllByRole('button', { name: 'Save' })[0];
-        expect(saveButton).not.toHaveAttribute('aria-disabled', 'true');
+        expect(saveButton).toBeEnabled();
       });
     });
 
@@ -538,7 +538,7 @@ describe('AssignHostCVModal', () => {
       // Initially disabled
       await patientlyWaitFor(() => {
         const saveButton = getAllByRole('button', { name: 'Save' })[0];
-        expect(saveButton).toHaveAttribute('aria-disabled', 'true');
+        expect(saveButton).toBeDisabled();
       });
 
       // Wait for the add button to be enabled (assignments loaded)
@@ -562,7 +562,7 @@ describe('AssignHostCVModal', () => {
       // Save button stays disabled because new assignment is incomplete
       // (change detection sees length change, but canSave requires all fields filled)
       const saveButton = getAllByRole('button', { name: 'Save' })[0];
-      expect(saveButton).toHaveAttribute('aria-disabled', 'true');
+      expect(saveButton).toBeDisabled();
     });
 
     test('Save button remains disabled when assignments are reordered to same order', async () => {
@@ -600,7 +600,7 @@ describe('AssignHostCVModal', () => {
       // Save button should be disabled (no changes)
       await patientlyWaitFor(() => {
         const saveButton = getAllByRole('button', { name: 'Save' })[0];
-        expect(saveButton).toHaveAttribute('aria-disabled', 'true');
+        expect(saveButton).toBeDisabled();
       });
     });
 
@@ -729,7 +729,7 @@ describe('AssignHostCVModal', () => {
       // Wait for Save button to be enabled
       await patientlyWaitFor(() => {
         const saveButton = getAllByRole('button', { name: 'Save' })[0];
-        expect(saveButton).not.toHaveAttribute('aria-disabled', 'true');
+        expect(saveButton).toBeEnabled();
       });
 
       // Click Save
@@ -780,11 +780,11 @@ describe('AssignHostCVModal', () => {
 
       // Wait for content views to load
       await patientlyWaitFor(() => {
-        expect(getByRole('button', { name: 'Options menu' })).not.toHaveAttribute('disabled');
+        expect(getByRole('button', { name: 'selectCV' }).closest('.pf-v6-c-menu-toggle')).not.toHaveAttribute('disabled');
       });
 
       // Click to open CV select
-      const cvSelectButton = getByRole('button', { name: 'Options menu' });
+      const cvSelectButton = getByRole('button', { name: 'selectCV' });
       await act(async () => {
         userEvent.click(cvSelectButton);
       });
@@ -802,7 +802,7 @@ describe('AssignHostCVModal', () => {
       // Wait for Save button to be enabled
       await patientlyWaitFor(() => {
         const saveButton = getAllByRole('button', { name: 'Save' })[0];
-        expect(saveButton).not.toHaveAttribute('aria-disabled', 'true');
+        expect(saveButton).toBeEnabled();
       });
 
       // Click Save
@@ -853,11 +853,11 @@ describe('AssignHostCVModal', () => {
 
       // Wait for content views to load
       await patientlyWaitFor(() => {
-        expect(getByRole('button', { name: 'Options menu' })).not.toHaveAttribute('disabled');
+        expect(getByRole('button', { name: 'selectCV' }).closest('.pf-v6-c-menu-toggle')).not.toHaveAttribute('disabled');
       });
 
       // Click to open CV select
-      const cvSelectButton = getByRole('button', { name: 'Options menu' });
+      const cvSelectButton = getByRole('button', { name: 'selectCV' });
       await act(async () => {
         userEvent.click(cvSelectButton);
       });
@@ -875,7 +875,7 @@ describe('AssignHostCVModal', () => {
       // Wait for Save button to be enabled
       await patientlyWaitFor(() => {
         const saveButton = getAllByRole('button', { name: 'Save' })[0];
-        expect(saveButton).not.toHaveAttribute('aria-disabled', 'true');
+        expect(saveButton).toBeEnabled();
       });
 
       // Click Save
@@ -957,7 +957,7 @@ describe('AssignHostCVModal', () => {
       // Wait for Save button to be enabled
       await patientlyWaitFor(() => {
         const saveButton = getAllByRole('button', { name: 'Save' })[0];
-        expect(saveButton).not.toHaveAttribute('aria-disabled', 'true');
+        expect(saveButton).toBeEnabled();
       });
 
       // Click Save
@@ -1029,12 +1029,12 @@ describe('AssignHostCVModal', () => {
 
       // Now wait for the CV select to be available (should be auto-expanded for single assignment)
       await patientlyWaitFor(() => {
-        expect(getByRole('button', { name: 'Options menu' })).toBeInTheDocument();
+        expect(getByRole('button', { name: 'selectCV' })).toBeInTheDocument();
       });
 
       // The select ignores the first click until its options have loaded.
       await patientlyWaitFor(() => {
-        const cvSelectButton = getByRole('button', { name: 'Options menu' });
+        const cvSelectButton = getByRole('button', { name: 'selectCV' });
         if (cvSelectButton.getAttribute('aria-expanded') !== 'true') {
           userEvent.click(cvSelectButton);
         }
@@ -1049,7 +1049,7 @@ describe('AssignHostCVModal', () => {
       // Wait for Save button to be enabled (change detected)
       await patientlyWaitFor(() => {
         const saveButton = getByRole('button', { name: 'Save' });
-        expect(saveButton).not.toHaveAttribute('aria-disabled', 'true');
+        expect(saveButton).toBeEnabled();
       });
 
       // Click Save
@@ -1102,11 +1102,11 @@ describe('AssignHostCVModal', () => {
 
       // Wait for content views to load
       await patientlyWaitFor(() => {
-        expect(getByRole('button', { name: 'Options menu' })).not.toHaveAttribute('disabled');
+        expect(getByRole('button', { name: 'selectCV' }).closest('.pf-v6-c-menu-toggle')).not.toHaveAttribute('disabled');
       });
 
       // Select a CV
-      const cvSelectButton = getByRole('button', { name: 'Options menu' });
+      const cvSelectButton = getByRole('button', { name: 'selectCV' });
       await act(async () => {
         userEvent.click(cvSelectButton);
       });
@@ -1129,7 +1129,7 @@ describe('AssignHostCVModal', () => {
       // Wait for Save button to be enabled
       await patientlyWaitFor(() => {
         const saveButton = getAllByRole('button', { name: 'Save' })[0];
-        expect(saveButton).not.toHaveAttribute('aria-disabled', 'true');
+        expect(saveButton).toBeEnabled();
       });
 
       // Click Save
@@ -1168,11 +1168,11 @@ describe('AssignHostCVModal', () => {
 
       // Wait for content views to load
       await patientlyWaitFor(() => {
-        expect(getByRole('button', { name: 'Options menu' })).not.toHaveAttribute('disabled');
+        expect(getByRole('button', { name: 'selectCV' }).closest('.pf-v6-c-menu-toggle')).not.toHaveAttribute('disabled');
       });
 
       // Select a CV
-      const cvSelectButton = getByRole('button', { name: 'Options menu' });
+      const cvSelectButton = getByRole('button', { name: 'selectCV' });
       await act(async () => {
         userEvent.click(cvSelectButton);
       });
@@ -1189,7 +1189,7 @@ describe('AssignHostCVModal', () => {
       // Wait for Save button to be enabled
       await patientlyWaitFor(() => {
         const saveButton = getAllByRole('button', { name: 'Save' })[0];
-        expect(saveButton).not.toHaveAttribute('aria-disabled', 'true');
+        expect(saveButton).toBeEnabled();
       });
 
       // Click Save without checking forceProfileUpload

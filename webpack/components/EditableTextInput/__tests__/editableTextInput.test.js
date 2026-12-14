@@ -15,9 +15,9 @@ test('Passed function is called after editing and clicking submit', async () => 
   const mockEdit = jest.fn();
   const { getByLabelText } = render(<EditableTextInput {...defaultProps} onEdit={mockEdit} />);
 
-  getByLabelText(`edit ${attribute}`).click();
+  fireEvent.click(getByLabelText(`edit ${attribute}`));
   fireEvent.change(getByLabelText(`${attribute} text input`), { target: { value: actualValue } });
-  getByLabelText(`submit ${attribute}`).click();
+  fireEvent.click(getByLabelText(`submit ${attribute}`));
   await patientlyWaitFor(() => expect(mockEdit.mock.calls).toHaveLength(1));
   expect(mockEdit.mock.calls[0][0]).toBe(actualValue); // first arg
 });
@@ -26,7 +26,7 @@ test('Passed function is called after editing and hitting enter', async () => {
   const mockEdit = jest.fn();
   const { getByLabelText } = render(<EditableTextInput {...defaultProps} onEdit={mockEdit} />);
 
-  getByLabelText(`edit ${attribute}`).click();
+  fireEvent.click(getByLabelText(`edit ${attribute}`));
   const textInputLabel = `${attribute} text input`;
   fireEvent.change(getByLabelText(textInputLabel), { target: { value: actualValue } });
   fireEvent.keyUp(getByLabelText(textInputLabel), { key: 'Enter', code: 'Enter' });
@@ -41,12 +41,12 @@ test('input is set back to original value after clearing', () => {
 
   // Show original value on load
   expect(getByLabelText(`${attribute} text value`)).toHaveTextContent(actualValue);
-  getByLabelText(`edit ${attribute}`).click();
+  fireEvent.click(getByLabelText(`edit ${attribute}`));
   // Update text input
   fireEvent.change(getByLabelText(`${attribute} text input`), { target: { value } });
   expect(getByLabelText(`${attribute} text input`)).toHaveValue(value);
   // Clear text
-  getByLabelText(`clear ${attribute}`).click();
+  fireEvent.click(getByLabelText(`clear ${attribute}`));
   // Original value is still showing even though it's been edited
   expect(getByLabelText(`${attribute} text value`)).toHaveTextContent(actualValue);
 });
@@ -70,10 +70,10 @@ test('shows a mask over the password after undoing changes', () => {
     hasPassword
   />);
 
-  getByLabelText(`edit ${attribute}`).click();
+  fireEvent.click(getByLabelText(`edit ${attribute}`));
   expect(getByLabelText(`${attribute} text input`)).toHaveTextContent('');
 
-  getByLabelText(`clear ${attribute}`).click();
+  fireEvent.click(getByLabelText(`clear ${attribute}`));
   expect(getByLabelText(`${attribute} text value`)).toHaveTextContent('••••••••');
 });
 
@@ -86,10 +86,10 @@ test('shows a mask over the password after editing', async () => {
     hasPassword
   />);
 
-  getByLabelText(`edit ${attribute}`).click();
+  fireEvent.click(getByLabelText(`edit ${attribute}`));
   fireEvent.change(getByLabelText(`${attribute} text input`), { target: { value: newPassword } });
   expect(getByLabelText(`${attribute} text input`)).toHaveValue(newPassword);
-  getByLabelText(`submit ${attribute}`).click();
+  fireEvent.click(getByLabelText(`submit ${attribute}`));
 
   await patientlyWaitFor(() => expect(getByLabelText(`${attribute} text value`)).toBeInTheDocument());
   expect(getByLabelText(`${attribute} text value`)).toHaveTextContent('••••••••');
@@ -103,8 +103,8 @@ test('shows a placeholder after clearing the password', async () => {
     hasPassword
   />);
 
-  getByLabelText(`edit ${attribute}`).click();
-  getByLabelText(`submit ${attribute}`).click();
+  fireEvent.click(getByLabelText(`edit ${attribute}`));
+  fireEvent.click(getByLabelText(`submit ${attribute}`));
 
   await patientlyWaitFor(() => expect(getByLabelText(`${attribute} text value`)).toBeInTheDocument());
   expect(getByLabelText(`${attribute} text value`)).toHaveTextContent('None provided');
@@ -118,7 +118,7 @@ test('can toggle showing the current password', async () => {
     hasPassword
   />);
 
-  getByLabelText(`edit ${attribute}`).click();
+  fireEvent.click(getByLabelText(`edit ${attribute}`));
 
   expect(getByLabelText(`show-password ${attribute}`)).toHaveAttribute('disabled', '');
 
@@ -126,9 +126,9 @@ test('can toggle showing the current password', async () => {
   fireEvent.change(getByLabelText(`${attribute} text input`), { target: { value: newPassword } });
   expect(getByLabelText(`${attribute} text input`)).toHaveAttribute('type', 'password');
 
-  getByLabelText(`show-password ${attribute}`).click();
+  fireEvent.click(getByLabelText(`show-password ${attribute}`));
   expect(getByLabelText(`${attribute} text input`)).toHaveAttribute('type', 'text');
 
-  getByLabelText(`show-password ${attribute}`).click();
+  fireEvent.click(getByLabelText(`show-password ${attribute}`));
   expect(getByLabelText(`${attribute} text input`)).toHaveAttribute('type', 'password');
 });

@@ -15,7 +15,10 @@ import { ExclamationTriangleIcon } from '@patternfly/react-icons';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { propsToCamelCase } from 'foremanReact/common/helpers';
 import PropTypes from 'prop-types';
-import { ChartPie, ChartTooltip } from '@patternfly/react-charts';
+import {
+  ChartPie,
+  ChartTooltip,
+} from '@patternfly/react-charts/victory';
 import { ErrataMapper } from '../../../../components/Errata';
 import { hostIsRegistered } from '../hostDetailsHelpers';
 import { TranslatedAnchor } from '../../../Table/components/TranslatedPlural';

@@ -5,10 +5,22 @@ import { STATUS } from 'foremanReact/constants';
 import PropTypes from 'prop-types';
 import { translate as __ } from 'foremanReact/common/I18n';
 import {
-  Modal, ModalVariant, Form, FormGroup, TextInput,
-  ActionGroup, Button, FormSelect, FormSelectOption, Popover,
-  FormHelperText, HelperText, HelperTextItem,
+  Form,
+  FormGroup,
+  TextInput,
+  ActionGroup,
+  Button,
+  FormSelect,
+  FormSelectOption,
+  Popover,
+  FormHelperText,
+  HelperText,
+  HelperTextItem,
 } from '@patternfly/react-core';
+import {
+  Modal,
+  ModalVariant,
+} from '@patternfly/react-core/deprecated';
 import {
   HelpIcon,
 } from '@patternfly/react-icons';
@@ -145,9 +157,7 @@ const AddEditPackageRuleModal = ({
           bodyContent={__('Use filter rules to include or restrict certain content. ' +
         "When selecting RPMs, be aware that RPM filters don't apply to modular RPMs.")}
         >
-          <Button variant="plain" aria-label="Help" ouiaId="rpm-filter-rule-modal-help">
-            <HelpIcon />
-          </Button>
+          <Button icon={<HelpIcon />} variant="plain" aria-label="Help" ouiaId="rpm-filter-rule-modal-help" />
         </Popover>
       }
     >

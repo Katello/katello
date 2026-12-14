@@ -3,7 +3,6 @@ import { useHistory, useLocation } from 'react-router-dom';
 import {
   Title,
   PageSection,
-  PageSectionVariants,
   Tabs,
   Tab,
   TabTitleText,
@@ -31,8 +30,8 @@ const ContainerImagesPage = () => {
   return (
     <>
       <PageSection
+        hasBodyWrapper={false}
         id="container-images-title-section"
-        variant={PageSectionVariants.light}
       >
         <Title headingLevel="h1" size="2xl" ouiaId="container-images-title">
           {__('Container Images')}
@@ -49,8 +48,8 @@ const ContainerImagesPage = () => {
         </Title>
       </PageSection>
       <PageSection
+        hasBodyWrapper={false}
         id="container-images-tabs-section"
-        variant={PageSectionVariants.light}
       >
         <Tabs
           activeKey={activeTabKey}
@@ -80,8 +79,8 @@ const ContainerImagesPage = () => {
         </Tabs>
       </PageSection>
       <PageSection
+        hasBodyWrapper={false}
         id="container-images-content-section"
-        variant={PageSectionVariants.light}
         className="container-images-page"
       >
         {activeTabKey === 0 && <SyncedContainerImagesPage />}

@@ -24,7 +24,7 @@ import cvEnvironmentsData from './cvEnvironments.fixtures.json';
 const { results: versions } = contentViewVersionData;
 const { results: versionsWithoutHostgroups } = contentViewVersionDataWithoutHostgroups;
 const {
-  queryByText, queryAllByText, getByText, getAllByLabelText, getByLabelText,
+  queryByText, queryAllByText, getByText, getAllByLabelText, getByRole, getAllByRole,
 } = screen;
 
 const renderOptions = {
@@ -106,7 +106,7 @@ test('Open bulk delete modal and step through all steps', () => {
   expect(getByText('Reassign affected activation key')).toBeInTheDocument();
   expect(getByText(/will be removed from the listed environments and will no longer be available for promotion\./)).toBeInTheDocument();
 
-  fireEvent.click(queryByText('Next'));
+  fireEvent.click(getByRole('button', { name: 'Next' }));
 
   // Test "Reassign affected host" step
   expect(queryAllByText('Reassign affected host')).toHaveLength(3);
@@ -115,30 +115,30 @@ test('Open bulk delete modal and step through all steps', () => {
   fireEvent.click(first(getAllByLabelText('Library', { selector: 'input' })));
 
   expect(queryByText('Select an environment above')).not.toBeInTheDocument();
-  expect(queryByText('Next')).toHaveAttribute('aria-disabled', 'true');
+  expect(getByRole('button', { name: 'Next' })).toBeDisabled();
 
-  fireEvent.click(getByLabelText('Options menu'));
+  fireEvent.click(getByRole('button', { name: 'selectCV' }));
 
   expect(queryByText('Eeloo')).toBeInTheDocument();
   fireEvent.click(queryByText('Eeloo'));
 
   // After selecting a contentView expect the "Next" button to be enabled
-  expect(queryByText('Next')).toHaveAttribute('aria-disabled', 'false');
-  fireEvent.click(queryByText('Next'));
+  expect(getByRole('button', { name: 'Next' })).toBeEnabled();
+  fireEvent.click(getByRole('button', { name: 'Next' }));
 
   // Test "Reassign affected activation keys" step
   expect(queryAllByText('Reassign affected activation key')).toHaveLength(3);
 
   // Environment and host should be inherited from previous step enabling next button
-  expect(queryByText('Next')).toHaveAttribute('aria-disabled', 'false');
-  fireEvent.click(queryByText('Next'));
+  expect(getByRole('button', { name: 'Next' })).toBeEnabled();
+  fireEvent.click(getByRole('button', { name: 'Next' }));
 
   // Test "Review details" step
   expect(queryAllByText('Review details')).toHaveLength(3);
 
   // Expect "Delete button to be enabled"
-  expect(queryByText('Delete')).toHaveAttribute('aria-disabled', 'false');
-  fireEvent.click(queryByText('Delete'));
+  expect(getByRole('button', { name: 'Delete' })).toBeEnabled();
+  fireEvent.click(getByRole('button', { name: 'Delete' }));
 
   // Test "FinishBulkDelete" loading page
   expect(queryByText('Please wait while the task starts..')).toBeInTheDocument();
@@ -205,7 +205,7 @@ test('Open bulk delete modal with hostgroups and step through all steps', () => 
   expect(getByText('Reassign affected activation key')).toBeInTheDocument();
   expect(getByText('Reassign affected host groups')).toBeInTheDocument();
 
-  fireEvent.click(queryByText('Next'));
+  fireEvent.click(getByRole('button', { name: 'Next' }));
 
   // Test "Reassign affected host" step
   expect(queryAllByText('Reassign affected host')).toHaveLength(3);
@@ -214,16 +214,16 @@ test('Open bulk delete modal with hostgroups and step through all steps', () => 
   fireEvent.click(first(getAllByLabelText('Library', { selector: 'input' })));
 
   expect(queryByText('Select an environment above')).not.toBeInTheDocument();
-  expect(queryByText('Next')).toHaveAttribute('aria-disabled', 'true');
+  expect(getByRole('button', { name: 'Next' })).toBeDisabled();
 
-  fireEvent.click(getByLabelText('Options menu'));
+  fireEvent.click(getByRole('button', { name: 'selectCV' }));
 
   expect(queryByText('Eeloo')).toBeInTheDocument();
   fireEvent.click(queryByText('Eeloo'));
 
   // After selecting a contentView expect the "Next" button to be enabled
-  expect(queryByText('Next')).toHaveAttribute('aria-disabled', 'false');
-  fireEvent.click(queryByText('Next'));
+  expect(getByRole('button', { name: 'Next' })).toBeEnabled();
+  fireEvent.click(getByRole('button', { name: 'Next' }));
 
   // Test "Reassign affected host groups" step
   expect(queryAllByText('Reassign affected host groups')).toHaveLength(3);
@@ -239,20 +239,20 @@ test('Open bulk delete modal with hostgroups and step through all steps', () => 
   // Click the last Library radio (for hostgroups)
   fireEvent.click(libraryRadios[libraryRadios.length - 1]);
 
-  const optionsMenus = getAllByLabelText('Options menu');
+  const optionsMenus = getAllByRole('button', { name: 'selectCV' });
   // Click the last Options menu (for hostgroups)
   fireEvent.click(optionsMenus[optionsMenus.length - 1]);
   fireEvent.click(queryByText('Eeloo'));
 
-  expect(queryByText('Next')).toHaveAttribute('aria-disabled', 'false');
-  fireEvent.click(queryByText('Next'));
+  expect(getByRole('button', { name: 'Next' })).toBeEnabled();
+  fireEvent.click(getByRole('button', { name: 'Next' }));
 
   // Test "Reassign affected activation keys" step
   expect(queryAllByText('Reassign affected activation key')).toHaveLength(3);
 
   // Environment and CV should be inherited from previous step enabling next button
-  expect(queryByText('Next')).toHaveAttribute('aria-disabled', 'false');
-  fireEvent.click(queryByText('Next'));
+  expect(getByRole('button', { name: 'Next' })).toBeEnabled();
+  fireEvent.click(getByRole('button', { name: 'Next' }));
 
   // Test "Review details" step
   expect(queryAllByText('Review details')).toHaveLength(3);
@@ -260,8 +260,8 @@ test('Open bulk delete modal with hostgroups and step through all steps', () => 
   expect(getByText('Host groups')).toBeInTheDocument();
 
   // Expect "Delete" button to be enabled
-  expect(queryByText('Delete')).toHaveAttribute('aria-disabled', 'false');
-  fireEvent.click(queryByText('Delete'));
+  expect(getByRole('button', { name: 'Delete' })).toBeEnabled();
+  fireEvent.click(getByRole('button', { name: 'Delete' }));
 
   // Test "FinishBulkDelete" loading page
   expect(queryByText('Please wait while the task starts..')).toBeInTheDocument();

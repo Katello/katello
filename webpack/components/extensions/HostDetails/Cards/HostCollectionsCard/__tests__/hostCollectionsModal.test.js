@@ -106,7 +106,7 @@ describe('HostCollectionsAddModal', () => {
     const checkbox = getByRole('checkbox', { name: 'Select row 0' });
     fireEvent.click(checkbox);
     const addButton = getByRole('button', { name: 'Add' });
-    expect(addButton).toHaveAttribute('aria-disabled', 'false');
+    expect(addButton).toBeEnabled();
     fireEvent.click(addButton);
 
     assertNockRequest(autocompleteScope);
@@ -221,7 +221,7 @@ describe('HostCollectionsRemoveModal', () => {
     });
     expect(getAllByText('1 selected')).toHaveLength(1);
     const removeButton = getByRole('button', { name: 'Remove' });
-    expect(removeButton).toHaveAttribute('aria-disabled', 'false');
+    expect(removeButton).toBeEnabled();
     await act(async () => {
       fireEvent.click(removeButton);
     });

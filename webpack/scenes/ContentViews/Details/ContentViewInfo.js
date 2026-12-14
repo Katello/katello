@@ -4,11 +4,8 @@ import {
   Button,
   Flex,
   FlexItem,
-  TextContent,
-  TextList,
-  TextListVariants,
-  TextListItem,
-  TextListItemVariants,
+  Content,
+  ContentVariants,
   Switch,
 } from '@patternfly/react-core';
 import PropTypes from 'prop-types';
@@ -75,8 +72,8 @@ const ContentViewInfo = ({ cvId, details }) => {
     }));
   };
   return (
-    <TextContent className="margin-0-24">
-      <TextList component={TextListVariants.dl}>
+    <Content className="margin-0-24">
+      <Content component={ContentVariants.dl}>
         <ActionableDetail
           key={name}
           label={__('Name')}
@@ -87,26 +84,26 @@ const ContentViewInfo = ({ cvId, details }) => {
           value={name}
           {...{ currentAttribute, setCurrentAttribute }}
         />
-        <TextListItem component={TextListItemVariants.dt}>
+        <Content component={ContentVariants.dt}>
           {__('Label')}
-        </TextListItem>
-        <TextListItem
+        </Content>
+        <Content
           aria-label="label text value"
-          component={TextListItemVariants.dd}
+          component={ContentVariants.dd}
           className="foreman-spaced-list"
         >
           {label}
-        </TextListItem>
-        <TextListItem component={TextListItemVariants.dt}>
+        </Content>
+        <Content component={ContentVariants.dt}>
           {__('Type')}
-        </TextListItem>
-        <TextListItem component={TextListItemVariants.dd} className="foreman-spaced-list">
+        </Content>
+        <Content component={ContentVariants.dd} className="foreman-spaced-list">
           <Flex>
             <FlexItem spacer={{ default: 'spacerXs' }}>
               <ContentViewIcon composite={composite} rolling={rolling} description={iconText} />
             </FlexItem>
           </Flex>
-        </TextListItem>
+        </Content>
         <ActionableDetail
           key={description}
           textArea
@@ -145,10 +142,10 @@ const ContentViewInfo = ({ cvId, details }) => {
           />)}
         {importOnly &&
           <>
-            <TextListItem component={TextListItemVariants.dt}>
+            <Content component={ContentVariants.dt}>
               {LabelImportOnly()}
-            </TextListItem>
-            <TextListItem component={TextListItemVariants.dd} className="foreman-spaced-list">
+            </Content>
+            <Content component={ContentVariants.dd} className="foreman-spaced-list">
               <Switch
                 id="import_only_switch"
                 ouiaId="import_only_switch"
@@ -157,14 +154,14 @@ const ContentViewInfo = ({ cvId, details }) => {
                 className="foreman-spaced-list"
                 disabled
               />
-            </TextListItem>
+            </Content>
           </>}
         {generatedContentView &&
           <>
-            <TextListItem component={TextListItemVariants.dt}>
+            <Content component={ContentVariants.dt}>
               {LabelGenerated()}
-            </TextListItem>
-            <TextListItem component={TextListItemVariants.dd} className="foreman-spaced-list">
+            </Content>
+            <Content component={ContentVariants.dd} className="foreman-spaced-list">
               <Switch
                 id="generated_by_export_switch"
                 ouiaId="generated_by_export_switch"
@@ -173,14 +170,14 @@ const ContentViewInfo = ({ cvId, details }) => {
                 className="foreman-spaced-list"
                 disabled
               />
-            </TextListItem>
+            </Content>
           </>}
         {rolling &&
           <>
-            <TextListItem component={TextListItemVariants.dt}>
+            <Content component={ContentVariants.dt}>
               {__('Lifecycle Environments')}
-            </TextListItem>
-            <TextListItem component={TextListItemVariants.dd} className="foreman-spaced-list">
+            </Content>
+            <Content component={ContentVariants.dd} className="foreman-spaced-list">
               <EnvironmentPaths
                 headerText=""
                 publishing={false}
@@ -200,11 +197,11 @@ const ContentViewInfo = ({ cvId, details }) => {
                   </Button>
                 </FlexItem>
               </Flex>
-            </TextListItem>
+            </Content>
           </>
          }
-      </TextList>
-    </TextContent>
+      </Content>
+    </Content>
   );
 };
 

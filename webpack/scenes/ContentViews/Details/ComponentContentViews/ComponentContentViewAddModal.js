@@ -2,8 +2,6 @@ import React, { useState, useMemo } from 'react';
 import PropTypes from 'prop-types';
 import {
   Flex,
-  Modal,
-  ModalVariant,
   Checkbox,
   Form,
   FormGroup,
@@ -11,11 +9,7 @@ import {
   Button,
   Tooltip,
 } from '@patternfly/react-core';
-import {
-  Select,
-  SelectVariant,
-  SelectOption,
-} from '@patternfly/react-core/deprecated';
+import { Modal, ModalVariant } from '@patternfly/react-core/deprecated';
 import { OutlinedQuestionCircleIcon } from '@patternfly/react-icons';
 import { useDispatch, useSelector, shallowEqual } from 'react-redux';
 import { translate as __ } from 'foremanReact/common/I18n';
@@ -26,6 +20,7 @@ import {
 } from '../../Details/ContentViewDetailSelectors';
 import getContentViewDetails, { addComponent } from '../ContentViewDetailActions';
 import { truncate } from '../../../../utils/helpers';
+import ComponentContentViewVersionSelect from './ComponentContentViewVersionSelect';
 
 const ComponentContentViewAddModal = ({
   cvId, componentCvId, componentId, latest, componentVersionId, show, setIsOpen,
@@ -40,18 +35,15 @@ const ComponentContentViewAddModal = ({
     shallowEqual,
   );
   const cvName = componentDetails?.name ?? '';
-  const options = useMemo(() => (componentDetails?.versions ?? []).map(item => ({
-    value: item.id, label: __(`Version ${item.version}`), description: item.description, publishedAtWords: __(` (${item.published_at_words} ago)`),
-  })), [componentDetails?.versions]);
+  const versions = useMemo(() => componentDetails?.versions ?? [], [componentDetails?.versions]);
   const [formLatest, setFormLatest] = useState(componentId ? latest : false);
   const [selected, setSelected] = useState(null);
-  const [prevOptions, setPrevOptions] = useState(options);
-  const [cvVersionSelectOpen, setCvVersionSelectOpen] = useState(false);
+  const [prevVersions, setPrevVersions] = useState(versions);
   const versionsLoading = componentStatus === STATUS.PENDING;
 
-  if (options !== prevOptions) {
-    setPrevOptions(options);
-    setSelected(componentVersionId ?? options[0]?.value);
+  if (versions !== prevVersions) {
+    setPrevVersions(versions);
+    setSelected(componentVersionId ?? versions[0]?.id);
   }
 
   const getAddParams = () => {
@@ -70,7 +62,7 @@ const ComponentContentViewAddModal = ({
 
   const updateLatest = (checked) => {
     setFormLatest(checked);
-    if (checked) setSelected(options[0]?.value);
+    if (checked) setSelected(versions[0]?.id);
   };
 
   const onSubmit = () => {
@@ -108,30 +100,15 @@ const ComponentContentViewAddModal = ({
       }}
       >
         <FormGroup label={__('Version')} isRequired fieldId="version">
-          <Select
-            variant={SelectVariant.typeahead}
-            selections={selected}
-            isDisabled={formLatest || options.length === 1}
-            onSelect={(event, value) => { setSelected(value); setCvVersionSelectOpen(false); }}
-            id="horzontal-form-title"
-            name="horizontal-form-title"
-            isOpen={cvVersionSelectOpen}
-            onToggle={(_event, isExpanded) => setCvVersionSelectOpen(isExpanded)}
-            aria-label="CvVersion"
+          <ComponentContentViewVersionSelect
+            versions={versions}
+            selected={selected}
+            isDisabled={formLatest || versions.length === 1}
+            onSelect={(_event, value) => setSelected(value)}
+            onClear={() => setSelected(null)}
             ouiaId="select-cv-version"
-            menuAppendTo="parent"
-            maxHeight="20rem"
-          >
-            {options.map(option => (
-              <SelectOption
-                key={option.value}
-                value={option.value}
-                description={option.description}
-              >
-                <>{option.label}{option.publishedAtWords}</>
-              </SelectOption>
-            ))}
-          </Select>
+            toggleProps={{ id: 'horzontal-form-title', 'aria-label': 'CvVersion' }}
+          />
         </FormGroup>
         <FormGroup fieldId="latest">
           <Flex style={{ display: 'inline-flex' }}>
@@ -155,7 +132,7 @@ const ComponentContentViewAddModal = ({
           </Flex>
         </FormGroup>
         <ActionGroup>
-          <Button ouiaId="add-component-submit" aria-label="add_component" variant="primary" type="submit">{__('Submit')}</Button>
+          <Button ouiaId="add-component-submit" aria-label="add_component" variant="primary" type="submit" isDisabled={!formLatest && !selected}>{__('Submit')}</Button>
           <Button ouiaId="add-component-cancel" variant="link" onClick={() => setIsOpen(false)}>{__('Cancel')}</Button>
         </ActionGroup>
       </Form>

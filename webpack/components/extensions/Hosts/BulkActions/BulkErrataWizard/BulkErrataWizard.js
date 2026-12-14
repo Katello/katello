@@ -6,9 +6,9 @@ import {
   WizardStep,
 } from '@patternfly/react-core';
 import { translate as __ } from 'foremanReact/common/I18n';
-import { useBulkSelect } from 'foremanReact/components/PF4/TableIndexPage/Table/TableHooks';
+import { useBulkSelect } from 'foremanReact/components/PF/TableIndexPage/Table/TableHooks';
 import { ForemanActionsBarContext } from 'foremanReact/components/HostDetails/ActionsBar';
-import { useTableIndexAPIResponse } from 'foremanReact/components/PF4/TableIndexPage/Table/TableIndexHooks';
+import { useTableIndexAPIResponse } from 'foremanReact/components/PF/TableIndexPage/Table/TableIndexHooks';
 import { STATUS } from 'foremanReact/constants';
 import { HOSTS_API_PATH } from 'foremanReact/routes/Hosts/constants';
 import HostReview from '../HostReview';

@@ -1,5 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { Modal, Button, ClipboardCopy, ClipboardCopyVariant, TextContent, Text, TextVariants, Spinner, Popover, Switch } from '@patternfly/react-core';
+import {
+  Button,
+  ClipboardCopy,
+  ClipboardCopyVariant,
+  Content,
+  ContentVariants,
+  Spinner,
+  Popover,
+  Switch,
+} from '@patternfly/react-core';
+import {
+  Modal,
+} from '@patternfly/react-core/deprecated';
 import { InfoCircleIcon, QuestionCircleIcon } from '@patternfly/react-icons';
 import PropTypes from 'prop-types';
 import { translate as __, sprintf, ngettext as n__ } from 'foremanReact/common/I18n';
@@ -90,7 +102,7 @@ const ContainerfileInstallCommandModal = ({
   const hasNoPackages = packageCount === 0;
 
   const switchComponent = (
-    <div style={{ marginBottom: 'var(--pf-v5-global--spacer--md)' }}>
+    <div style={{ marginBottom: 'var(--pf-t--global--spacer--md)' }}>
       <Switch
         id="include-unknown-persistence-switch"
         label={__('Include packages with unknown persistence')}
@@ -107,29 +119,25 @@ const ContainerfileInstallCommandModal = ({
       {switchComponent}
       {(isLoading || packageCount === null) && <Spinner size="lg" />}
       {hasCompletedLoading && hasNoPackages && (
-        <TextContent>
-          <Text component={TextVariants.p} ouiaId="no-packages-text">
-            <InfoCircleIcon /> {__('No transient packages found in selection')}
-          </Text>
-        </TextContent>
+        <Content component={ContentVariants.p} ouiaId="no-packages-text">
+          <InfoCircleIcon /> {__('No transient packages found in selection')}
+        </Content>
       )}
       {hasCompletedLoading && !hasNoPackages && (
         <>
           <ClipboardCopy isReadOnly hoverTip={__('Copy')} clickTip={__('Copied')} variant={ClipboardCopyVariant.expansion}>
             {command}
           </ClipboardCopy>
-          <TextContent>
-            <Text component={TextVariants.p} ouiaId="command-description-text">
-              {sprintf(
-                __('Command contains %(packageCount)s of %(selectedCount)s selected %(selectedWord)s'),
-                {
-                  packageCount,
-                  selectedCount,
-                  selectedWord: n__('package', 'packages', selectedCount),
-                },
-              )}
-            </Text>
-          </TextContent>
+          <Content component={ContentVariants.p} ouiaId="command-description-text">
+            {sprintf(
+              __('Command contains %(packageCount)s of %(selectedCount)s selected %(selectedWord)s'),
+              {
+                packageCount,
+                selectedCount,
+                selectedWord: n__('package', 'packages', selectedCount),
+              },
+            )}
+          </Content>
         </>
       )}
     </>
@@ -154,9 +162,7 @@ const ContainerfileInstallCommandModal = ({
     <Popover
       bodyContent={__('Add the command below to your Containerfile to incorporate the selected transient packages. When building your bootable container image, this will ensure these packages are installed permanently (as persistent packages).')}
     >
-      <Button variant="plain" aria-label="Help" ouiaId="help-button">
-        <QuestionCircleIcon />
-      </Button>
+      <Button icon={<QuestionCircleIcon />} variant="plain" aria-label="Help" ouiaId="help-button" />
     </Popover>
   );
 

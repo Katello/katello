@@ -2,7 +2,14 @@ import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import { useDispatch, useSelector } from 'react-redux';
 import { FormattedMessage } from 'react-intl';
-import { Modal, Button, TextContent, Text, TextVariants } from '@patternfly/react-core';
+import {
+  Button,
+  Content,
+  ContentVariants,
+} from '@patternfly/react-core';
+import {
+  Modal,
+} from '@patternfly/react-core/deprecated';
 import { PlusCircleIcon } from '@patternfly/react-icons';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { STATUS } from 'foremanReact/constants';
@@ -115,8 +122,8 @@ const BulkAssignCVEnvsModal = ({
       key="bulk-assign-cves-modal"
       ouiaId="bulk-assign-cves-modal"
     >
-      <TextContent style={{ marginBottom: '1rem' }}>
-        <Text component={TextVariants.p} ouiaId="bulk-assign-cves-description">
+      <Content style={{ marginBottom: '1rem' }}>
+        <Content component={ContentVariants.p} ouiaId="bulk-assign-cves-description">
           <FormattedMessage
             defaultMessage={__('A content view environment is a combination of a particular lifecycle environment and content view. You can assign multiple content view environments to provide access to different sets of content. Your selection here will {replace} all existing content view environments on {hosts}.')}
             values={{
@@ -137,8 +144,8 @@ const BulkAssignCVEnvsModal = ({
             }}
             id="bulk-assign-cves-description-i18n"
           />
-        </Text>
-      </TextContent>
+        </Content>
+      </Content>
 
       <OrderableAssignmentList
         existingAssignments={[]}
@@ -150,11 +157,9 @@ const BulkAssignCVEnvsModal = ({
 
       <hr style={{ margin: '1.5rem 0' }} />
 
-      <TextContent>
-        <Text ouiaId="profile-upload-text">
-          {__('Errata and package information will be updated at the next host check-in or package action.')}
-        </Text>
-      </TextContent>
+      <Content component="p" ouiaId="profile-upload-text">
+        {__('Errata and package information will be updated at the next host check-in or package action.')}
+      </Content>
     </Modal>
   );
 };

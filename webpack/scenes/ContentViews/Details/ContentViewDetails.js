@@ -4,21 +4,18 @@ import { useParams } from 'react-router-dom';
 import {
   Grid,
   GridItem,
-  TextContent,
-  Text,
-  TextVariants,
+  Content,
+  ContentVariants,
   Button,
   Flex,
   FlexItem,
-} from '@patternfly/react-core';
-import {
   Dropdown,
   DropdownItem,
-  KebabToggle,
-  DropdownPosition,
-} from '@patternfly/react-core/deprecated';
+  DropdownList,
+  MenuToggle,
+} from '@patternfly/react-core';
 import { STATUS } from 'foremanReact/constants';
-import { ExternalLinkAltIcon } from '@patternfly/react-icons';
+import { ExternalLinkAltIcon, EllipsisVIcon } from '@patternfly/react-icons';
 import { translate as __ } from 'foremanReact/common/I18n';
 
 import { selectIsPollingTask, selectIsPollingTaskComplete } from '../../Tasks/TaskSelectors';
@@ -148,15 +145,13 @@ export default () => {
             }}
             >
               <FlexItem>
-                <TextContent>
-                  <Text ouiaId="cv-details-header-name" component={TextVariants.h1}>
-                    <ContentViewIcon
-                      count={truncate(name)}
-                      composite={composite}
-                      rolling={rolling}
-                    />
-                  </Text>
-                </TextContent>
+                <Content ouiaId="cv-details-header-name" component={ContentVariants.h1}>
+                  <ContentViewIcon
+                    count={truncate(name)}
+                    composite={composite}
+                    rolling={rolling}
+                  />
+                </Content>
               </FlexItem>
             </Flex>
           </GridItem>
@@ -188,6 +183,7 @@ export default () => {
               }
               <FlexItem>
                 <Button
+                  icon={<ExternalLinkAltIcon />}
                   ouiaId="cv-details-view-tasks-button"
                   component="a"
                   aria-label="view tasks button"
@@ -196,19 +192,33 @@ export default () => {
                   variant="secondary"
                 >
                   {__('View tasks ')}
-                  <ExternalLinkAltIcon />
+
                 </Button>
               </FlexItem>
               <FlexItem>
                 <Dropdown
-                  position={DropdownPosition.right}
-                  ouiaId="cv-details-actions"
-                  style={{ marginLeft: 'auto' }}
-                  toggle={<KebabToggle onToggle={(_event, val) => setDropdownOpen(val)} id="toggle-dropdown" />}
+                  containerOuiaId="cv-details-actions"
+                  popperProps={{ position: 'right' }}
                   isOpen={dropDownOpen}
-                  isPlain
-                  dropdownItems={dropDownItems}
-                />
+                  onSelect={() => setDropdownOpen(false)}
+                  onOpenChange={setDropdownOpen}
+                  toggle={toggleRef => (
+                    <MenuToggle
+                      ref={toggleRef}
+                      variant="plain"
+                      id="toggle-dropdown"
+                      style={{ marginLeft: 'auto' }}
+                      aria-label="Actions"
+                      onClick={() => setDropdownOpen(prev => !prev)}
+                      isExpanded={dropDownOpen}
+                      icon={<EllipsisVIcon />}
+                    />
+                  )}
+                >
+                  <DropdownList>
+                    {dropDownItems}
+                  </DropdownList>
+                </Dropdown>
               </FlexItem>
             </Flex>
           </GridItem>

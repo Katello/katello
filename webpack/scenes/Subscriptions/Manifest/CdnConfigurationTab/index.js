@@ -15,7 +15,6 @@ import CdnTypeForm from './CdnTypeForm';
 import ExportSyncForm from './ExportSyncForm';
 import NetworkSyncForm from './NetworkSyncForm';
 import CustomCdnTypeForm from './CustomCdnTypeForm';
-import './CdnConfigurationForm.scss';
 import { CDN, EXPORT_SYNC, CUSTOM_CDN, NETWORK_SYNC, CDN_CONFIGURATION_TYPES } from './CdnConfigurationConstants';
 
 const CdnConfigurationForm = (props) => {
@@ -25,11 +24,12 @@ const CdnConfigurationForm = (props) => {
     onUpdate,
   } = props;
 
-  const [type, setType] = useState(cdnConfiguration.type);
-  const [lastSavedType, setLastSavedType] = useState(cdnConfiguration.type);
-  if (cdnConfiguration.type !== lastSavedType) {
-    setLastSavedType(cdnConfiguration.type);
-    setType(cdnConfiguration.type);
+  const savedType = cdnConfiguration.type || CDN;
+  const [type, setType] = useState(savedType);
+  const [lastSavedType, setLastSavedType] = useState(savedType);
+  if (savedType !== lastSavedType) {
+    setLastSavedType(savedType);
+    setType(savedType);
   }
   const updatingCdnConfiguration = useSelector(selectUpdatingCdnConfiguration);
   const orgIsLoading = useSelector(selectOrgLoading);
@@ -69,14 +69,14 @@ const CdnConfigurationForm = (props) => {
           cdnConfiguration={cdnConfiguration}
           contentCredentials={contentCredentials}
           onUpdate={onUpdate}
-          typeChangeInProgress={type !== cdnConfiguration.type}
+          typeChangeInProgress={type !== savedType}
         />
       }
 
       { type === CDN &&
         <CdnTypeForm
           cdnConfiguration={cdnConfiguration}
-          typeChangeInProgress={type !== cdnConfiguration.type}
+          typeChangeInProgress={type !== savedType}
           onUpdate={onUpdate}
         />
       }
@@ -84,14 +84,14 @@ const CdnConfigurationForm = (props) => {
         <CustomCdnTypeForm
           cdnConfiguration={cdnConfiguration}
           contentCredentials={contentCredentials}
-          typeChangeInProgress={type !== cdnConfiguration.type}
+          typeChangeInProgress={type !== savedType}
           onUpdate={onUpdate}
         />
       }
 
       { type === EXPORT_SYNC &&
         <ExportSyncForm
-          typeChangeInProgress={type !== cdnConfiguration.type}
+          typeChangeInProgress={type !== savedType}
           onUpdate={onUpdate}
         />
       }

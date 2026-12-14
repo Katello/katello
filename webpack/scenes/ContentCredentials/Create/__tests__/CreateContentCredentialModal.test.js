@@ -86,7 +86,7 @@ describe('CreateContentCredentialModal', () => {
       renderOptions,
     );
 
-    const createButton = screen.getByText('Create');
+    const createButton = screen.getByRole('button', { name: 'Create' });
     expect(createButton).toBeDisabled();
   });
 
@@ -103,7 +103,7 @@ describe('CreateContentCredentialModal', () => {
     fireEvent.change(contentInput, { target: { value: '-----BEGIN PGP PUBLIC KEY BLOCK-----\ntest\n-----END PGP PUBLIC KEY BLOCK-----' } });
 
     await patientlyWaitFor(() => {
-      const createButton = screen.getByText('Create');
+      const createButton = screen.getByRole('button', { name: 'Create' });
       expect(createButton).not.toBeDisabled();
     });
   });
@@ -126,7 +126,7 @@ describe('CreateContentCredentialModal', () => {
     fireEvent.change(typeSelect, { target: { value: 'gpg_key' } });
     fireEvent.change(contentInput, { target: { value: '-----BEGIN PGP PUBLIC KEY BLOCK-----\ntest\n-----END PGP PUBLIC KEY BLOCK-----' } });
 
-    const createButton = screen.getByText('Create');
+    const createButton = screen.getByRole('button', { name: 'Create' });
     fireEvent.click(createButton);
 
     await patientlyWaitFor(() => {
@@ -161,7 +161,7 @@ describe('CreateContentCredentialModal', () => {
     fireEvent.change(typeSelect, { target: { value: 'cert' } });
     fireEvent.change(contentInput, { target: { value: '-----BEGIN CERTIFICATE-----\ntest\n-----END CERTIFICATE-----' } });
 
-    const createButton = screen.getByText('Create');
+    const createButton = screen.getByRole('button', { name: 'Create' });
     fireEvent.click(createButton);
 
     await patientlyWaitFor(() => {
@@ -236,7 +236,7 @@ describe('CreateContentCredentialModal', () => {
     fireEvent.change(nameInput, { target: { value: 'Test GPG Key' } });
     fireEvent.change(contentInput, { target: { value: '-----BEGIN PGP PUBLIC KEY BLOCK-----\ntest\n-----END PGP PUBLIC KEY BLOCK-----' } });
 
-    const createButton = screen.getByText('Create');
+    const createButton = screen.getByRole('button', { name: 'Create' });
     fireEvent.click(createButton);
 
     expect(createButton).toHaveClass('pf-m-in-progress');

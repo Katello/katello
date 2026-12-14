@@ -18,15 +18,14 @@ const EnabledRepositoryContent = ({
   return (
     <Tooltip content={tooltipContent} position="bottom">
       <Button
+        icon={<MinusCircleIcon />}
         variant="plain"
         onClick={canDisable ? disableRepository : undefined}
         isAriaDisabled={!canDisable}
         aria-label={canDisable ? __('Disable') : __('Cannot be disabled')}
         ouiaId="disable-repository-button"
         className="disable-repository-button"
-      >
-        <MinusCircleIcon />
-      </Button>
+      />
     </Tooltip>
   );
 };

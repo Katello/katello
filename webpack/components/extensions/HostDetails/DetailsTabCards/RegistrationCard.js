@@ -9,8 +9,8 @@ import {
   DescriptionListDescription,
   List,
   ListItem,
-  Text,
-  TextVariants,
+  Content,
+  ContentVariants,
 } from '@patternfly/react-core';
 import { urlBuilder } from 'foremanReact/common/urlHelpers';
 import { propsToCamelCase } from 'foremanReact/common/helpers';
@@ -26,9 +26,9 @@ export const RegisteredBy = ({ user, activationKeys }) => {
   return (
     <>
       <List isPlain>
-        <Text component={TextVariants.h4} ouiaId="activation-key-text">
+        <Content component={ContentVariants.h4} ouiaId="activation-key-text">
           {activationKeys.length > 1 ? __('Activation keys') : __('Activation key')}
-        </Text>
+        </Content>
         {activationKeys.map(key => (
           <ListItem key={key.id}>
             <a href={urlBuilder(`activation_keys/${key.id}`, '')}>{key.name}</a>

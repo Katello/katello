@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo } from 'react';
 import PropTypes from 'prop-types';
 import {
   Spinner,
@@ -6,23 +6,18 @@ import {
   LevelItem,
   Icon,
 } from '@patternfly/react-core';
-import {
-  Select,
-  SelectOption,
-  SelectVariant,
-} from '@patternfly/react-core/deprecated';
+import { SimpleSelect } from '@patternfly/react-templates';
 import { ErrorCircleOIcon } from '@patternfly/react-icons';
 
 
 const SelectableDropdown = ({
   items, title, showTitle, selected, setSelected, loading, error, isDisabled,
 }) => {
-  const [isOpen, setIsOpen] = useState(false);
   const icon = () => {
     if (error) {
       return (
         <span aria-label={`${title} error`}>
-          <Icon color="red">
+          <Icon status="danger">
             <ErrorCircleOIcon />
           </Icon>
         </span>
@@ -31,13 +26,14 @@ const SelectableDropdown = ({
     if (loading) return <span aria-label={`${title} spinner`}><Spinner size="sm" /></span>;
     return null;
   };
-  const onSelect = (_event, selection) => {
-    setSelected(selection);
-    setIsOpen(false);
-  };
-  const onToggle = open => setIsOpen(open);
+  const onSelect = (_event, selection) => setSelected(selection);
 
-  const selectItems = items.map(item => <SelectOption key={item} value={item} aria-label={`select ${item}`} />);
+  const selectOptions = useMemo(() => items.map(item => ({
+    value: item,
+    content: item,
+    'aria-label': `select ${item}`,
+    selected: item === selected,
+  })), [items, selected]);
 
   return (
     <Level>
@@ -49,21 +45,19 @@ const SelectableDropdown = ({
       </LevelItem>
       }
       <LevelItem aria-label={`select ${title} container`}>
-        <Select
-          id={`select ${title}`}
-          ouiaId={`select ${title}`}
-          aria-label={`select ${title}`}
+        <SimpleSelect
           key="type-dropdown"
-          variant={SelectVariant.single}
-          onToggle={(_event, open) => onToggle(open)}
+          initialOptions={selectOptions}
           onSelect={onSelect}
-          selections={selected}
-          isOpen={isOpen}
+          placeholder={title}
           isDisabled={loading || error || isDisabled}
-          toggleIcon={icon()}
-        >
-          {selectItems}
-        </Select>
+          toggleProps={{
+            ouiaId: `select ${title}`,
+            id: `select ${title}`,
+            'aria-label': `select ${title}`,
+            icon: icon(),
+          }}
+        />
       </LevelItem>
     </Level>
   );

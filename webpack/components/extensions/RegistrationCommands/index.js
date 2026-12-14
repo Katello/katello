@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import PropTypes from 'prop-types';
 import { noop } from 'foremanReact/common/helpers';
-import { useUrlParams } from 'foremanReact/components/PF4/TableIndexPage/Table/TableHooks';
+import { useUrlParams } from 'foremanReact/components/PF/TableIndexPage/Table/TableHooks';
 import { determineInitialAKSelection } from './helpers';
 
 import ActivationKeys from './fields/ActivationKeys';

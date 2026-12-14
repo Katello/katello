@@ -129,7 +129,8 @@ describe('EnabledRepository Component', () => {
     // For PatternFly v5 button with aria-disabled
     const disableButton = container.querySelector('button');
     expect(disableButton).toBeInTheDocument();
-    expect(disableButton).toHaveAttribute('aria-disabled', 'false');
+    expect(disableButton).toBeEnabled();
+    expect(disableButton).not.toHaveAttribute('aria-disabled');
   });
 
   test('renders disabled button when repository cannot be disabled', () => {

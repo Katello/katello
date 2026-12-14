@@ -2,9 +2,8 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import {
   Button,
-  TextContent,
-  Text,
-  TextVariants,
+  Content,
+  ContentVariants,
 } from '@patternfly/react-core';
 import { translate as __ } from 'foremanReact/common/I18n';
 
@@ -36,11 +35,11 @@ AddAnotherCVButton.propTypes = {
  * Shared modal description that explains content view environments
  */
 export const AssignmentModalDescription = () => (
-  <TextContent style={{ marginBottom: '1rem' }}>
-    <Text component={TextVariants.p} ouiaId="modal-description">
+  <Content style={{ marginBottom: '1rem' }}>
+    <Content component={ContentVariants.p} ouiaId="modal-description">
       {__('A content view environment is a combination of a particular lifecycle environment and content view. You can assign multiple content view environments to provide hosts access to multiple sets of content.')}
-    </Text>
-  </TextContent>
+    </Content>
+  </Content>
 );
 
 /**
@@ -50,13 +49,13 @@ export const AssignmentsHeading = ({ show }) => {
   if (!show) return null;
 
   return (
-    <Text
-      component={TextVariants.h3}
+    <Content
+      component={ContentVariants.h3}
       style={{ marginBottom: '0.5rem' }}
       ouiaId="attached-content-views-heading"
     >
       {__('Associated content view environments')}
-    </Text>
+    </Content>
   );
 };
 

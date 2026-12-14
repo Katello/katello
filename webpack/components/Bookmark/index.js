@@ -3,16 +3,16 @@ import PropTypes from 'prop-types';
 import { useDispatch, useSelector, shallowEqual } from 'react-redux';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { STATUS } from 'foremanReact/constants';
+import { OutlinedBookmarkIcon } from '@patternfly/react-icons';
 import {
   Dropdown,
   DropdownItem,
-  DropdownToggle,
-  DropdownSeparator,
-} from '@patternfly/react-core/deprecated';
-import { OutlinedBookmarkIcon } from '@patternfly/react-icons';
+  DropdownList,
+  MenuToggle,
+  Divider,
+} from '@patternfly/react-core';
 import { getBookmarks } from './BookmarkActions';
 import { selectBookmarks, selectBookmarkStatus } from './BookmarkSelectors';
-import './Bookmark.scss';
 import AddBookmarkModal from './AddBookmarkModal';
 
 const Bookmark = ({
@@ -52,7 +52,7 @@ const Bookmark = ({
   ];
   if (showActions) {
     dropDownItems.push(
-      <DropdownSeparator key="separator" ouiaId="bookmark-separator" />,
+      <Divider component="li" key="separator" />,
       <DropdownItem
         ouiaId="add-bookmark"
         onClick={() => {
@@ -70,21 +70,27 @@ const Bookmark = ({
   return (
     <>
       <Dropdown
-        ouiaId="bookmark-dropdown"
+        containerOuiaId="bookmark-dropdown"
         aria-label="bookmark-dropdown"
-        toggle={
-          <DropdownToggle
+        isOpen={dropdownOpen}
+        onSelect={() => setDropdownOpen(false)}
+        onOpenChange={setDropdownOpen}
+        toggle={toggleRef => (
+          <MenuToggle
+            ref={toggleRef}
             ouiaId="bookmark-toggle"
             isDisabled={isDisabled || status !== STATUS.RESOLVED}
-            onToggle={(_event, val) => setDropdownOpen(val)}
             id="toggle-id"
-          >
-            <OutlinedBookmarkIcon />
-          </DropdownToggle>
-        }
-        isOpen={dropdownOpen}
-        dropdownItems={dropDownItems}
-      />
+            onClick={() => setDropdownOpen(prev => !prev)}
+            isExpanded={dropdownOpen}
+            icon={<OutlinedBookmarkIcon />}
+          />
+        )}
+      >
+        <DropdownList>
+          {dropDownItems}
+        </DropdownList>
+      </Dropdown>
       {modalOpen &&
         <AddBookmarkModal
           selectedItem={selectedItem}

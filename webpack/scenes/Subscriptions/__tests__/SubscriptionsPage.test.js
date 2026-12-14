@@ -74,7 +74,7 @@ jest.mock('../components/SubscriptionsTable/SubscriptionsTable', () => {
 jest.mock('../components/SubscriptionsToolbar', () => ({
   __esModule: true, default: () => <div>SubscriptionsToolbar Mock</div>,
 }));
-jest.mock('foremanReact/components/PF4/TableIndexPage/Table/TableIndexHooks', () => {
+jest.mock('foremanReact/components/PF/TableIndexPage/Table/TableIndexHooks', () => {
   const mockPrefs = {
     columns: [],
     hasPreference: false,

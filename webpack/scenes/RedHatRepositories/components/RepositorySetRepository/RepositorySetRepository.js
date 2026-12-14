@@ -91,13 +91,12 @@ const RepositorySetRepository = ({
       {shouldDeemphasize ? (
         <Popover bodyContent={yStreamHelp}>
           <Button
+            icon={<InfoCircleIcon />}
             variant="plain"
             aria-label={__('Help')}
             ouiaId="ystream-help-button"
             className="ystream-help-button"
-          >
-            <InfoCircleIcon />
-          </Button>
+          />
         </Popover>
       ) : null}
     </span>
@@ -140,14 +139,13 @@ const RepositorySetRepository = ({
           ) : (
             <Tooltip content={__('Enable')} position="bottom">
               <Button
+                icon={<PlusCircleIcon />}
                 variant="plain"
                 onClick={handleEnableRepository}
                 aria-label={__('Enable')}
                 ouiaId="enable-repository-button"
                 className="enable-repository-button"
-              >
-                <PlusCircleIcon />
-              </Button>
+              />
             </Tooltip>
           )}
         </DataListAction>

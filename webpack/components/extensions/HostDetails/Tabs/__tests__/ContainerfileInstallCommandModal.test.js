@@ -1,5 +1,5 @@
 import React from 'react';
-import { renderWithRedux, patientlyWaitFor, fireEvent } from 'react-testing-lib-wrapper';
+import { renderWithRedux, patientlyWaitFor, fireEvent, within } from 'react-testing-lib-wrapper';
 import ContainerfileInstallCommandModal from '../PackagesTab/ContainerfileInstallCommandModal';
 
 // Mock the useAPI hook
@@ -99,11 +99,12 @@ test('Copy button copies command and closes modal', async () => {
   // eslint-disable-next-line max-len
   const { getByRole } = renderWithRedux(<ContainerfileInstallCommandModal {...defaultProps} closeModal={closeModal} />);
 
+  // ClipboardCopy also renders a "Copy" button, so target the modal footer action
   await patientlyWaitFor(() => {
-    expect(getByRole('button', { name: 'Copy' })).toBeInTheDocument();
+    expect(within(getByRole('contentinfo')).getByRole('button', { name: 'Copy' })).toBeInTheDocument();
   });
 
-  const copyButton = getByRole('button', { name: 'Copy' });
+  const copyButton = within(getByRole('contentinfo')).getByRole('button', { name: 'Copy' });
   fireEvent.click(copyButton);
 
   await patientlyWaitFor(() => {
@@ -243,7 +244,7 @@ test('Toggling switch updates API params', async () => {
 
   // Wait for initial render
   await patientlyWaitFor(() => {
-    expect(getByRole('checkbox', { name: 'Include packages with unknown persistence' })).toBeInTheDocument();
+    expect(getByRole('switch', { name: 'Include packages with unknown persistence' })).toBeInTheDocument();
   });
 
   // Verify initial API call has include_unknown_persistence: false
@@ -255,7 +256,7 @@ test('Toggling switch updates API params', async () => {
   });
 
   // Toggle the switch
-  const switchElement = getByRole('checkbox', { name: 'Include packages with unknown persistence' });
+  const switchElement = getByRole('switch', { name: 'Include packages with unknown persistence' });
   fireEvent.click(switchElement);
 
   // Verify API call was updated with include_unknown_persistence: true

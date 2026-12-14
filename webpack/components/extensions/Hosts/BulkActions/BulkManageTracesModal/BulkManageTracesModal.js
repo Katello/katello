@@ -3,30 +3,27 @@ import PropTypes from 'prop-types';
 import { useSelector, useDispatch } from 'react-redux';
 import { FormattedMessage } from 'react-intl';
 import {
-  Modal,
   Button,
   Alert,
-  TextContent,
-  Text,
+  Content,
   ActionList,
   ActionListItem,
   ToolbarItem,
-} from '@patternfly/react-core';
-import {
   Dropdown,
   DropdownItem,
-  DropdownToggle,
-  DropdownToggleAction,
-  DropdownDirection,
-} from '@patternfly/react-core/deprecated';
+  DropdownList,
+  MenuToggle,
+  MenuToggleAction,
+} from '@patternfly/react-core';
+import { Modal } from '@patternfly/react-core/deprecated';
 import { Td } from '@patternfly/react-table';
 import { ExclamationTriangleIcon } from '@patternfly/react-icons';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { useAPI } from 'foremanReact/common/hooks/API/APIHooks';
-import TableIndexPage from 'foremanReact/components/PF4/TableIndexPage/TableIndexPage';
-import SelectAllCheckbox from 'foremanReact/components/PF4/TableIndexPage/Table/SelectAllCheckbox';
-import { getPageStats } from 'foremanReact/components/PF4/TableIndexPage/Table/helpers';
-import { useBulkSelect } from 'foremanReact/components/PF4/TableIndexPage/Table/TableHooks';
+import TableIndexPage from 'foremanReact/components/PF/TableIndexPage/TableIndexPage';
+import SelectAllCheckbox from 'foremanReact/components/PF/TableIndexPage/Table/SelectAllCheckbox';
+import { getPageStats } from 'foremanReact/components/PF/TableIndexPage/Table/helpers';
+import { useBulkSelect } from 'foremanReact/components/PF/TableIndexPage/Table/TableHooks';
 import { resolveBulkTraces } from './BulkManageTracesActions';
 import { BULK_TRACES_KEY } from './BulkManageTracesConstants';
 import { resolveTraceUrl } from '../../../HostDetails/Tabs/customizedRexUrlHelpers';
@@ -214,7 +211,7 @@ const BulkManageTracesModal = ({
       ouiaId="bulk_rex_customized"
       key="bulk_rex_customized"
       component="a"
-      href={customizedRexUrl()}
+      to={customizedRexUrl()}
     >
       {__('Customize and restart')}
     </DropdownItem>,
@@ -235,30 +232,36 @@ const BulkManageTracesModal = ({
       <ActionListItem>
         <Dropdown
           aria-label="bulk_restart_dropdown"
-          ouiaId="bulk_restart_dropdown"
-          direction={DropdownDirection.up}
-          toggle={
-            <DropdownToggle
+          containerOuiaId="bulk_restart_dropdown"
+          popperProps={{ direction: 'up' }}
+          isOpen={isBulkActionOpen}
+          onSelect={() => setIsBulkActionOpen(false)}
+          onOpenChange={setIsBulkActionOpen}
+          toggle={toggleRef => (
+            <MenuToggle
+              ref={toggleRef}
+              variant="primary"
               aria-label="bulk_restart"
               ouiaId="bulk_restart"
+              isDisabled={tracesSelectedCount === 0}
+              onClick={toggleBulkAction}
+              isExpanded={isBulkActionOpen}
               splitButtonItems={[
-                <DropdownToggleAction
+                <MenuToggleAction
                   key="action"
                   onClick={handleRestart}
                   isDisabled={tracesSelectedCount === 0}
                 >
                   {primaryButtonText}
-                </DropdownToggleAction>,
+                </MenuToggleAction>,
               ]}
-              isDisabled={tracesSelectedCount === 0}
-              splitButtonVariant="action"
-              toggleVariant="primary"
-              onToggle={toggleBulkAction}
             />
-          }
-          isOpen={isBulkActionOpen}
-          dropdownItems={dropdownItems}
-        />
+          )}
+        >
+          <DropdownList>
+            {dropdownItems}
+          </DropdownList>
+        </Dropdown>
       </ActionListItem>
     </ActionList>,
     <Button
@@ -347,25 +350,23 @@ const BulkManageTracesModal = ({
       key="bulk-manage-traces-modal"
       ouiaId="bulk-manage-traces-modal"
     >
-      <TextContent>
-        <Text ouiaId="bulk-manage-traces-description">
-          <FormattedMessage
-            defaultMessage="Tracer has identified applications on {hosts} that need to be restarted to fully apply system patches. Select the applications you want to restart below."
-            values={{
-              hosts: (
-                <strong>
-                  <FormattedMessage
-                    defaultMessage="{count, plural, one {# selected host} other {# selected hosts}}"
-                    values={{ count: hostsSelectedCount }}
-                    id="bulk-traces-selected-hosts"
-                  />
-                </strong>
-              ),
-            }}
-            id="bulk-manage-traces-description-i18n"
-          />
-        </Text>
-      </TextContent>
+      <Content component="p" ouiaId="bulk-manage-traces-description">
+        <FormattedMessage
+          defaultMessage="Tracer has identified applications on {hosts} that need to be restarted to fully apply system patches. Select the applications you want to restart below."
+          values={{
+            hosts: (
+              <strong>
+                <FormattedMessage
+                  defaultMessage="{count, plural, one {# selected host} other {# selected hosts}}"
+                  values={{ count: hostsSelectedCount }}
+                  id="bulk-traces-selected-hosts"
+                />
+              </strong>
+            ),
+          }}
+          id="bulk-manage-traces-description-i18n"
+        />
+      </Content>
       {willRestartHost && (
         <Alert
           isInline

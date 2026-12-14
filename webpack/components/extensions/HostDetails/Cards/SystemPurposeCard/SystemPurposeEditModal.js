@@ -4,13 +4,15 @@ import PropTypes from 'prop-types';
 import { STATUS } from 'foremanReact/constants';
 import { propsToCamelCase } from 'foremanReact/common/helpers';
 import {
-  Modal,
   Button,
   Form,
   FormGroup,
   FormSelect,
   FormSelectOption,
 } from '@patternfly/react-core';
+import {
+  Modal,
+} from '@patternfly/react-core/deprecated';
 
 import { FormattedMessage } from 'react-intl';
 import { translate as __ } from 'foremanReact/common/I18n';
@@ -61,7 +63,7 @@ const SystemPurposeEditModal = ({
   const availableReleaseVersions = useSelector(state =>
     selectAvailableReleaseVersions(state, id, selectorAPIKey))?.results ?? [];
   useEffect(() => {
-    if (orgId && orgStatus !== STATUS.RESOLVED) {
+    if (orgId && !orgStatus) {
       dispatch(getOrganization({ orgId }));
     }
   }, [orgId, orgStatus, dispatch]);

@@ -3,7 +3,6 @@ import { shape, string, number, element, arrayOf } from 'prop-types';
 import { Tab, Tabs, TabTitleText } from '@patternfly/react-core';
 import { Switch, Route, Redirect, useLocation, useHistory, withRouter, HashRouter } from 'react-router-dom';
 import { head, last } from 'lodash';
-import './RoutedTabs.scss';
 
 const RoutedTabs = ({
   tabs, defaultTabIndex,

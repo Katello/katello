@@ -153,7 +153,7 @@ test('Save button is disabled when no host collections selected', async () => {
   await patientlyWaitFor(() => {
     const saveButton = getAllByRole('button', { name: 'Save' })[0];
     expect(saveButton).toBeInTheDocument();
-    expect(saveButton).toHaveAttribute('aria-disabled', 'true');
+    expect(saveButton).toBeDisabled();
   });
 
   assertNockRequest(hostCollectionsScope, false);
@@ -191,7 +191,7 @@ test('Save button is enabled when host collection is selected', async () => {
 
   await patientlyWaitFor(() => {
     const saveButton = getAllByRole('button', { name: 'Save' })[0];
-    expect(saveButton).toHaveAttribute('aria-disabled', 'false');
+    expect(saveButton).toBeEnabled();
   });
 
   assertNockRequest(hostCollectionsScope, false);
@@ -220,7 +220,7 @@ test('Save button is disabled and shows loading indicator while fetching host co
   // Immediately after render, before host collections resolve
   const saveButton = getAllByRole('button', { name: /Save/ })[0];
   expect(saveButton).toBeInTheDocument();
-  expect(saveButton).toHaveAttribute('aria-disabled', 'true');
+  expect(saveButton).toBeDisabled();
 
   // Check for loading indicator (adjust selector as needed for your implementation)
   // Example: spinner, loading text, etc.
@@ -233,7 +233,7 @@ test('Save button is disabled and shows loading indicator while fetching host co
   await patientlyWaitFor(() => {
     expect(saveButton).toBeInTheDocument();
     // After loading, Save button should still be disabled if no selection
-    expect(saveButton).toHaveAttribute('aria-disabled', 'true');
+    expect(saveButton).toBeDisabled();
   });
 
   assertNockRequest(hostCollectionsScope, false);
@@ -373,7 +373,7 @@ test('shows success toast notification on successful save', async () => {
   // Save button should be enabled now
   await patientlyWaitFor(() => {
     const saveButton = getAllByRole('button', { name: 'Save' })[0];
-    expect(saveButton).toHaveAttribute('aria-disabled', 'false');
+    expect(saveButton).toBeEnabled();
   });
 
   // Click Save
@@ -433,7 +433,7 @@ test('shows error toast notification on failed save', async () => {
   // Save button should be enabled now
   await patientlyWaitFor(() => {
     const saveButton = getAllByRole('button', { name: 'Save' })[0];
-    expect(saveButton).toHaveAttribute('aria-disabled', 'false');
+    expect(saveButton).toBeEnabled();
   });
 
   // Click Save

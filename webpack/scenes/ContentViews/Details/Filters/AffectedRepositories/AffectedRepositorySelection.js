@@ -1,10 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { shallowEqual, useSelector, useDispatch } from 'react-redux';
 import PropTypes from 'prop-types';
-import {
-  Select,
-  SelectOption,
-} from '@patternfly/react-core/deprecated';
+import { SimpleSelect } from '@patternfly/react-templates';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { selectCVFilterDetails } from '../../ContentViewDetailSelectors';
 import { editCVFilter, getCVFilterDetails } from '../../ContentViewDetailActions';
@@ -16,7 +13,6 @@ const AffectedRepositorySelection = ({
   const response = useSelector(state => selectCVFilterDetails(state, cvId, filterId), shallowEqual);
   const { repositories = [] } = response;
   const [type, setType] = useState(repositories.length ? 'affect_repos' : 'all_repos');
-  const [typeSelectOpen, setTypeSelectOpen] = useState(false);
 
   const onSelect = (event, selection) => {
     if (selection === 'all_repos') {
@@ -35,24 +31,21 @@ const AffectedRepositorySelection = ({
       setShowAffectedRepos(true);
     }
     setType(selection);
-    setTypeSelectOpen(false);
   };
 
+  const typeOptions = useMemo(() => [
+    { value: 'all_repos', content: __('Apply to all repositories in the CV'), selected: type === 'all_repos' },
+    { value: 'affect_repos', content: __('Apply to subset of repositories'), selected: type === 'affect_repos' },
+  ], [type]);
+
   return (
-    <Select
-      ouiaId="affected-repos"
-      selections={type}
+    <SimpleSelect
+      initialOptions={typeOptions}
       onSelect={onSelect}
-      isOpen={typeSelectOpen}
-      onToggle={(_event, isExpanded) => setTypeSelectOpen(isExpanded)}
-      id="affected_repos"
-      name="affected_repos"
-      aria-label="affected_repos"
+      toggleWidth="auto"
+      toggleProps={{ ouiaId: 'affected-repos', id: 'affected_repos', 'aria-label': 'affected_repos' }}
       isDisabled={disabled}
-    >
-      <SelectOption key="all_repos" value="all_repos">{__('Apply to all repositories in the CV')}</SelectOption>
-      <SelectOption key="affect_repos" value="affect_repos">{__('Apply to subset of repositories')}</SelectOption>
-    </Select>
+    />
   );
 };
 

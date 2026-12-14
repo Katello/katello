@@ -1,13 +1,12 @@
 import React, { useContext, useState, useEffect } from 'react';
 import { ExpandableSection, Flex, FlexItem } from '@patternfly/react-core';
 import { ExclamationTriangleIcon } from '@patternfly/react-icons';
-import { TableVariant, Table /* data-codemods */, Thead, Tbody, Tr, Th, Td } from '@patternfly/react-table';
+import { TableVariant, Table, Thead, Tbody, Tr, Th, Td } from '@patternfly/react-table';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { STATUS } from 'foremanReact/constants';
 import CVDeleteContext from '../CVDeleteContext';
 import { pluralize } from '../../../../utils/helpers';
 import Loading from '../../../../components/Loading';
-import './CVEnvironmentSelectionForm.scss';
 import InactiveText from '../../components/InactiveText';
 import WizardHeader from '../../components/WizardHeader';
 

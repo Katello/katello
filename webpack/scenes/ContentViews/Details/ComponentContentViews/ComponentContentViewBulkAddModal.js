@@ -2,8 +2,6 @@ import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import {
   Flex,
-  Modal,
-  ModalVariant,
   Checkbox,
   Form,
   FormGroup,
@@ -14,16 +12,13 @@ import {
   CardBody,
   Tooltip,
 } from '@patternfly/react-core';
-import {
-  Select,
-  SelectVariant,
-  SelectOption,
-} from '@patternfly/react-core/deprecated';
+import { Modal, ModalVariant } from '@patternfly/react-core/deprecated';
 import { OutlinedQuestionCircleIcon } from '@patternfly/react-icons';
 import { useDispatch } from 'react-redux';
 import { translate as __ } from 'foremanReact/common/I18n';
 import getContentViewDetails, { addComponent } from '../ContentViewDetailActions';
 import { truncate } from '../../../../utils/helpers';
+import ComponentContentViewVersionSelect from './ComponentContentViewVersionSelect';
 
 const ComponentContentViewBulkAddModal = ({ cvId, rowsToAdd, onClose }) => {
   const dispatch = useDispatch();
@@ -38,7 +33,6 @@ const ComponentContentViewBulkAddModal = ({ cvId, rowsToAdd, onClose }) => {
   });
   const [selectedVersion, setSelectedVersion] = useState(versionSelectedOption);
   const [selectedComponentLatest, setSelectedComponentLatest] = useState(componentLatest);
-  const [cvVersionSelectOpen, setCvVersionSelectOpen] = useState('');
 
   const bulkAddParams = () => rowsToAdd.map((row) => {
     const { componentCvId: id, componentCvName: name } = row;
@@ -80,36 +74,21 @@ const ComponentContentViewBulkAddModal = ({ cvId, rowsToAdd, onClose }) => {
             <CardTitle aria-label={componentCvName}>{truncate(componentCvName)}</CardTitle>
             <CardBody>
               <FormGroup label={__('Version')} isRequired fieldId="version">
-                <Select
-                  variant={SelectVariant.typeahead}
-                  selections={selectedVersion[componentCvName]}
+                <ComponentContentViewVersionSelect
+                  versions={versionSelect[componentCvName]}
+                  selected={selectedVersion[componentCvName]}
                   ouiaId="select-version"
                   isDisabled={versionSelect[componentCvName].length <= 1 ||
                       selectedComponentLatest[componentCvName]}
-                  onSelect={(__event, value) => {
-                    setSelectedVersion({ ...selectedVersion, ...{ [componentCvName]: value } });
-                    setCvVersionSelectOpen('');
-                  }
-                  }
-                  isOpen={cvVersionSelectOpen === componentCvName}
-                  onToggle={(_event, isExpanded) => setCvVersionSelectOpen(isExpanded ? componentCvName : '')}
-                  id={`horzontal-form-title-${componentCvName}-${cvVersionSelectOpen[componentCvName]}`}
-                  name="horizontal-form-title"
-                  aria-label={`version-select-${componentCvName}`}
-                  menuAppendTo="parent"
-                  maxHeight="20rem"
-                >
-                  {versionSelect[componentCvName].map(version => (
-                    <SelectOption
-                      key={`${componentCvName}-${version.version}`}
-                      aria-label={`${componentCvName}-${version.version}`}
-                      value={version.id}
-                      description={version.description}
-                    >
-                      <>{`${__('Version')} ${version.version}`}{__(` (${version.published_at_words} ago)`)}</>
-                    </SelectOption>
-                  ))}
-                </Select>
+                  onSelect={(_event, value) =>
+                    setSelectedVersion({ ...selectedVersion, ...{ [componentCvName]: value } })}
+                  onClear={() =>
+                    setSelectedVersion({ ...selectedVersion, ...{ [componentCvName]: null } })}
+                  toggleProps={{
+                    id: `horzontal-form-title-${componentCvName}`,
+                    'aria-label': `version-select-${componentCvName}`,
+                  }}
+                />
               </FormGroup>
               <FormGroup style={{ marginTop: '1em' }}>
                 <Flex style={{ display: 'inline-flex' }}>
@@ -146,7 +125,16 @@ const ComponentContentViewBulkAddModal = ({ cvId, rowsToAdd, onClose }) => {
           </Card>
         ))}
         <ActionGroup>
-          <Button ouiaId="add-components-modal-add" aria-label="add_components" variant="primary" type="submit">{__('Add')}</Button>
+          <Button
+            ouiaId="add-components-modal-add"
+            aria-label="add_components"
+            variant="primary"
+            type="submit"
+            isDisabled={Object.keys(versionSelect).some(name =>
+              !selectedComponentLatest[name] && !selectedVersion[name])}
+          >
+            {__('Add')}
+          </Button>
           <Button ouiaId="add-components-modal-cancel" variant="link" onClick={onClose}>{__('Cancel')}</Button>
         </ActionGroup>
       </Form>

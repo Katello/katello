@@ -112,8 +112,8 @@ test('shows add and remove options in kebab', () => {
 
   expect(add).toBeInTheDocument();
   expect(remove).toBeInTheDocument();
-  expect(add).toHaveAttribute('aria-disabled', 'false');
-  expect(remove).toHaveAttribute('aria-disabled', 'false');
+  expect(add).toBeEnabled();
+  expect(remove).toBeEnabled();
 });
 
 test('kebab is not displayed when no host collections present', () => {

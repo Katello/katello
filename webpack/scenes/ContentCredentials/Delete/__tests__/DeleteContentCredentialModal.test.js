@@ -101,7 +101,7 @@ describe('DeleteContentCredentialModal', () => {
       renderOptions,
     );
 
-    const deleteButton = screen.getByText('Delete');
+    const deleteButton = screen.getByRole('button', { name: 'Delete' });
     expect(deleteButton).toBeDisabled();
   });
 
@@ -116,7 +116,7 @@ describe('DeleteContentCredentialModal', () => {
       renderOptions,
     );
 
-    const deleteButton = screen.getByText('Delete');
+    const deleteButton = screen.getByRole('button', { name: 'Delete' });
     expect(deleteButton).not.toBeDisabled();
   });
 
@@ -137,7 +137,7 @@ describe('DeleteContentCredentialModal', () => {
       renderOptions,
     );
 
-    const deleteButton = screen.getByText('Delete');
+    const deleteButton = screen.getByRole('button', { name: 'Delete' });
     fireEvent.click(deleteButton);
 
     await patientlyWaitFor(() => {
@@ -165,7 +165,7 @@ describe('DeleteContentCredentialModal', () => {
       renderOptions,
     );
 
-    const deleteButton = screen.getByText('Delete');
+    const deleteButton = screen.getByRole('button', { name: 'Delete' });
     fireEvent.click(deleteButton);
 
     await patientlyWaitFor(() => {
@@ -191,7 +191,7 @@ describe('DeleteContentCredentialModal', () => {
       renderOptions,
     );
 
-    const deleteButton = screen.getByText('Delete');
+    const deleteButton = screen.getByRole('button', { name: 'Delete' });
     fireEvent.click(deleteButton);
 
     await patientlyWaitFor(() => {
@@ -242,7 +242,7 @@ describe('DeleteContentCredentialModal', () => {
       renderOptions,
     );
 
-    const deleteButton = screen.getByText('Delete');
+    const deleteButton = screen.getByRole('button', { name: 'Delete' });
     fireEvent.click(deleteButton);
 
     expect(handleModalToggle).not.toHaveBeenCalled();
