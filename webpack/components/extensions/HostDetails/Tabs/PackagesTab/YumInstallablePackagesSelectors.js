@@ -4,13 +4,13 @@ import {
   selectAPIResponse,
 } from 'foremanReact/redux/API/APISelectors';
 import { STATUS } from 'foremanReact/constants';
-import { HOST_YUM_INSTALLABLE_PACKAGES_KEY } from './YumInstallablePackagesConstants';
+import { hostYumInstallablePackagesKey } from './YumInstallablePackagesConstants';
 
-export const selectHostYumInstallablePackages = state =>
-  selectAPIResponse(state, HOST_YUM_INSTALLABLE_PACKAGES_KEY) || {};
+export const selectHostYumInstallablePackages = (state, hostId) =>
+  selectAPIResponse(state, hostYumInstallablePackagesKey(hostId)) || {};
 
-export const selectHostYumInstallablePackagesStatus = state =>
-  selectAPIStatus(state, HOST_YUM_INSTALLABLE_PACKAGES_KEY) || STATUS.PENDING;
+export const selectHostYumInstallablePackagesStatus = (state, hostId) =>
+  selectAPIStatus(state, hostYumInstallablePackagesKey(hostId)) || STATUS.PENDING;
 
-export const selectHostYumInstallablePackagesError = state =>
-  selectAPIError(state, HOST_YUM_INSTALLABLE_PACKAGES_KEY);
+export const selectHostYumInstallablePackagesError = (state, hostId) =>
+  selectAPIError(state, hostYumInstallablePackagesKey(hostId));

@@ -1,4 +1,6 @@
-import React, { useCallback, useRef } from 'react';
+import React, {
+  useCallback, useEffect, useRef, useState,
+} from 'react';
 import useDeepCompareEffect from 'use-deep-compare-effect';
 import PropTypes from 'prop-types';
 import { useDispatch } from 'react-redux';
@@ -11,6 +13,7 @@ import { PaginationVariant, Flex, FlexItem } from '@patternfly/react-core';
 import { translate as __ } from 'foremanReact/common/I18n';
 import PageControls from './PageControls';
 import MainTable from './MainTable';
+import Loading from '../Loading';
 import { getPageStats } from './helpers';
 import SelectAllCheckbox from '../SelectAllCheckbox';
 import { orgId } from '../../services/api';
@@ -64,13 +67,12 @@ const TableWrapper = ({
   const total = Number(metadata?.subtotal ?? 0);
   const totalSelectableCount = Number(metadata?.selectable ?? total);
   const { pageRowCount } = getPageStats({ total, page, perPage });
-  const unresolvedStatus = !!allTableProps?.status && allTableProps.status !== STATUS.RESOLVED;
-  const unresolvedStatusOrNoRows = unresolvedStatus || pageRowCount === 0;
-  const showPagination = !unresolvedStatusOrNoRows && !hidePagination;
+  const status = allTableProps?.status;
+  const unresolvedStatus = !!status && status !== STATUS.RESOLVED;
   const filtersAreActive = activeFilters?.length &&
     !isEqual(new Set(activeFilters), new Set(allTableProps.defaultFilters));
   const hideToolbar = alwaysHideToolbar || (!searchQuery && !filtersAreActive &&
-    allTableProps.status === STATUS.RESOLVED && total === 0);
+    status === STATUS.RESOLVED && total === 0);
   const showActionButtons = actionButtons && (alwaysShowActionButtons || !hideToolbar);
   const showToggleGroup = toggleGroup && (alwaysShowToggleGroup || !hideToolbar);
   const paginationParams = useCallback(() =>
@@ -80,6 +82,11 @@ const TableWrapper = ({
   const prevAdditionalListeners = useRef([]);
   const prevActiveFilters = useRef([]);
   const paginationChangePending = useRef(null);
+  const [cachedRowsMatchRequest, setCachedRowsMatchRequest] = useState(true);
+  const pendingWithCurrentRows = status === STATUS.PENDING &&
+    pageRowCount > 0 && cachedRowsMatchRequest;
+  const unresolvedStatusOrNoRows = unresolvedStatus || pageRowCount === 0;
+  const showPagination = !unresolvedStatusOrNoRows && !hidePagination;
   const hasChanged = (oldValue, newValue) => !isEqual(oldValue, newValue);
 
   const spawnFetch = useCallback((paginationData) => {
@@ -101,6 +108,8 @@ const TableWrapper = ({
       if (newRequestHasStalePagination && !additionalListenersHaveChanged) return;
       paginationChangePending.current = null;
       if (newRequestHasChanged || additionalListenersHaveChanged) {
+        // A changed parameter means the cached rows belong to another request.
+        if (!isEmpty(prevRequest.current)) setCachedRowsMatchRequest(false);
         // don't fire the same request twice in a row
         prevRequest.current = newRequest;
         prevAdditionalListeners.current = additionalListeners;
@@ -139,6 +148,10 @@ const TableWrapper = ({
   useDeepCompareEffect(() => {
     spawnFetch();
   }, [searchQuery, spawnFetch, additionalListeners]);
+
+  useEffect(() => {
+    if (status === STATUS.RESOLVED) setCachedRowsMatchRequest(true);
+  }, [status]);
 
   const searchBarKey = useClearSearch({ updateSearchQuery });
 
@@ -234,16 +247,20 @@ const TableWrapper = ({
           {nodesBelowSearch}
         </Flex>
       }
-      <MainTable
-        searchIsActive={!!searchQuery}
-        activeFilters={activeFilters}
-        rowsCount={pageRowCount}
-        emptySearchBody={emptySearchBody}
-        updateSearchQuery={updateSearchQuery}
-        {...allTableProps}
-      >
-        {children}
-      </MainTable>
+      {status === STATUS.PENDING && !pendingWithCurrentRows ? (
+        <Loading />
+      ) : (
+        <MainTable
+          searchIsActive={!!searchQuery}
+          activeFilters={activeFilters}
+          rowsCount={pageRowCount}
+          emptySearchBody={emptySearchBody}
+          updateSearchQuery={updateSearchQuery}
+          {...allTableProps}
+        >
+          {children}
+        </MainTable>
+      )}
       {showPagination &&
         <Flex>
           <PageControls

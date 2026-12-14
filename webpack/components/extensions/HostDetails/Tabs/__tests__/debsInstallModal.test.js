@@ -1,10 +1,11 @@
 import React from 'react';
-import { renderWithRedux, patientlyWaitFor, fireEvent, within } from 'react-testing-lib-wrapper';
+import { STATUS } from 'foremanReact/constants';
+import { renderWithRedux, patientlyWaitFor, fireEvent, within, waitFor } from 'react-testing-lib-wrapper';
 import { nockInstance, assertNockRequest, mockForemanAutocomplete } from '../../../../../test-utils/nockWrapper';
 import katelloApi from '../../../../../services/api';
 import mockDebsData from './installableDebs.fixtures.json';
 import DebInstallModal from '../DebsTab/DebInstallModal';
-import { HOST_INSTALLABLE_DEBS_KEY } from '../DebsTab/InstallableDebsConstants';
+import { hostInstallableDebsKey } from '../DebsTab/InstallableDebsConstants';
 import { REX_FEATURES } from '../RemoteExecutionConstants';
 
 jest.mock('../../hostDetailsHelpers', () => ({
@@ -22,10 +23,11 @@ const contentFacetAttributes = {
   lifecycle_environment_library: false,
 };
 
-const renderOptions = (facetAttributes = contentFacetAttributes) => ({
-  apiNamespace: HOST_INSTALLABLE_DEBS_KEY,
+const renderOptions = (facetAttributes = contentFacetAttributes, apiState) => ({
+  apiNamespace: hostInstallableDebsKey(1),
   initialState: {
     API: {
+      ...(apiState ? { [hostInstallableDebsKey(1)]: apiState } : {}),
       HOST_DETAILS: {
         response: {
           id: 1,
@@ -47,13 +49,15 @@ const defaultQuery = {
   page: 1,
   packages_restrict_not_installed: true,
   packages_restrict_applicable: false,
+  include_permissions: 'true',
 };
 
 let firstPackages;
+let secondPackage;
 
 beforeEach(() => {
   const { results } = mockDebsData;
-  [firstPackages] = results;
+  [firstPackages, secondPackage] = results;
 });
 
 test('Can call API for installable deb packages and show on screen on page load', async (done) => {
@@ -79,6 +83,32 @@ test('Can call API for installable deb packages and show on screen on page load'
   assertNockRequest(autocompleteScope);
   assertNockRequest(scope);
   done(); // Pass jest callback to confirm test is done
+});
+
+test('Renders cached packages while the list is revalidating', async () => {
+  const autocompleteScope = mockForemanAutocomplete(nockInstance, autocompleteUrl);
+  nockInstance
+    .get(hostInstallableDebs)
+    .query(defaultQuery)
+    .delay(3000)
+    .reply(200, mockDebsData);
+
+  const { getAllByText } = renderWithRedux(
+    <DebInstallModal
+      isOpen
+      closeModal={jest.fn()}
+      hostId={1}
+      hostName="test-host"
+      triggerPackageInstall={jest.fn()}
+    />,
+    renderOptions(contentFacetAttributes, {
+      response: mockDebsData,
+      status: STATUS.PENDING,
+    }),
+  );
+
+  await waitFor(() => expect(getAllByText(firstPackages.name)[0]).toBeInTheDocument(), { timeout: 1000 });
+  assertNockRequest(autocompleteScope);
 });
 
 test('Can handle no installable deb packages being present', async (done) => {
@@ -135,8 +165,8 @@ test('Can install a deb package via remote execution', async (done) => {
 
   await patientlyWaitFor(() => expect(getAllByText(firstPackages.name)[0]).toBeInTheDocument());
   // find and select the first two packages
-  const checkbox1 = getByRole('checkbox', { name: 'Select row 0' });
-  const checkbox2 = getByRole('checkbox', { name: 'Select row 1' });
+  const checkbox1 = getByRole('checkbox', { name: `Select row ${firstPackages.id}` });
+  const checkbox2 = getByRole('checkbox', { name: `Select row ${secondPackage.id}` });
   fireEvent.click(checkbox1);
   fireEvent.click(checkbox2);
   // click the Install dropdown
@@ -171,8 +201,8 @@ test('Can install a deb package via customized remote execution', async (done) =
 
   await patientlyWaitFor(() => expect(getAllByText(firstPackages.name)[0]).toBeInTheDocument());
   // find and select the first two packages
-  const checkbox1 = getByRole('checkbox', { name: 'Select row 0' });
-  const checkbox2 = getByRole('checkbox', { name: 'Select row 1' });
+  const checkbox1 = getByRole('checkbox', { name: `Select row ${firstPackages.id}` });
+  const checkbox2 = getByRole('checkbox', { name: `Select row ${secondPackage.id}` });
   fireEvent.click(checkbox1);
   fireEvent.click(checkbox2);
   // click the Install dropdown
@@ -212,7 +242,7 @@ test('Uses packages_install_by_search_query template when in select all mode', a
   const selectAllCheckbox = getByRole('checkbox', { name: 'Select all' });
   fireEvent.click(selectAllCheckbox);
   // find and deselect the first package
-  const checkbox1 = getByRole('checkbox', { name: 'Select row 0' });
+  const checkbox1 = getByRole('checkbox', { name: `Select row ${firstPackages.id}` });
   fireEvent.click(checkbox1);
   // click the Install dropdown
   const footer = getByRole('contentinfo');

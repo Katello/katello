@@ -1,10 +1,11 @@
 import React from 'react';
-import { renderWithRedux, patientlyWaitFor, fireEvent, within } from 'react-testing-lib-wrapper';
+import { STATUS } from 'foremanReact/constants';
+import { renderWithRedux, patientlyWaitFor, fireEvent, within, waitFor } from 'react-testing-lib-wrapper';
 import { nockInstance, assertNockRequest, mockForemanAutocomplete } from '../../../../../test-utils/nockWrapper';
 import katelloApi from '../../../../../services/api';
 import mockPackagesData from './yumInstallablePackages.fixtures.json';
 import PackageInstallModal from '../PackagesTab/PackageInstallModal';
-import { HOST_YUM_INSTALLABLE_PACKAGES_KEY } from '../PackagesTab/YumInstallablePackagesConstants';
+import { hostYumInstallablePackagesKey } from '../PackagesTab/YumInstallablePackagesConstants';
 import { REX_FEATURES } from '../RemoteExecutionConstants';
 
 jest.mock('../../hostDetailsHelpers', () => ({
@@ -22,10 +23,11 @@ const contentFacetAttributes = {
   lifecycle_environment_library: false,
 };
 
-const renderOptions = (facetAttributes = contentFacetAttributes) => ({
-  apiNamespace: HOST_YUM_INSTALLABLE_PACKAGES_KEY,
+const renderOptions = (facetAttributes = contentFacetAttributes, apiState) => ({
+  apiNamespace: hostYumInstallablePackagesKey(1),
   initialState: {
     API: {
+      ...(apiState ? { [hostYumInstallablePackagesKey(1)]: apiState } : {}),
       HOST_DETAILS: {
         response: {
           id: 1,
@@ -49,13 +51,15 @@ const defaultQuery = {
   host_id: 1,
   per_page: 20,
   page: 1,
+  include_permissions: 'true',
 };
 
 let firstPackages;
+let secondPackage;
 
 beforeEach(() => {
   const { results } = mockPackagesData;
-  [firstPackages] = results;
+  [firstPackages, secondPackage] = results;
 });
 
 test('Can call API for installable packages and show on screen on page load', async (done) => {
@@ -81,6 +85,32 @@ test('Can call API for installable packages and show on screen on page load', as
   assertNockRequest(autocompleteScope);
   assertNockRequest(scope);
   done(); // Pass jest callback to confirm test is done
+});
+
+test('Renders cached packages while the list is revalidating', async () => {
+  const autocompleteScope = mockForemanAutocomplete(nockInstance, autocompleteUrl);
+  nockInstance
+    .get(hostYumInstallablePackages)
+    .query(defaultQuery)
+    .delay(3000)
+    .reply(200, mockPackagesData);
+
+  const { getAllByText } = renderWithRedux(
+    <PackageInstallModal
+      isOpen
+      closeModal={jest.fn()}
+      hostId={1}
+      hostName="test-host"
+      triggerPackageInstall={jest.fn()}
+    />,
+    renderOptions(contentFacetAttributes, {
+      response: mockPackagesData,
+      status: STATUS.PENDING,
+    }),
+  );
+
+  await waitFor(() => expect(getAllByText(firstPackages.name)[0]).toBeInTheDocument(), { timeout: 1000 });
+  assertNockRequest(autocompleteScope);
 });
 
 test('Can handle no installable packages being present', async (done) => {
@@ -137,8 +167,8 @@ test('Can install a package via remote execution', async (done) => {
 
   await patientlyWaitFor(() => expect(getAllByText(firstPackages.name)[0]).toBeInTheDocument());
   // find and select the first two packages
-  const checkbox1 = getByRole('checkbox', { name: 'Select row 0' });
-  const checkbox2 = getByRole('checkbox', { name: 'Select row 1' });
+  const checkbox1 = getByRole('checkbox', { name: `Select row ${firstPackages.id}` });
+  const checkbox2 = getByRole('checkbox', { name: `Select row ${secondPackage.id}` });
   fireEvent.click(checkbox1);
   fireEvent.click(checkbox2);
   // click the Install dropdown
@@ -173,8 +203,8 @@ test('Can install a package via customized remote execution', async (done) => {
 
   await patientlyWaitFor(() => expect(getAllByText(firstPackages.name)[0]).toBeInTheDocument());
   // find and select the first two packages
-  const checkbox1 = getByRole('checkbox', { name: 'Select row 0' });
-  const checkbox2 = getByRole('checkbox', { name: 'Select row 1' });
+  const checkbox1 = getByRole('checkbox', { name: `Select row ${firstPackages.id}` });
+  const checkbox2 = getByRole('checkbox', { name: `Select row ${secondPackage.id}` });
   fireEvent.click(checkbox1);
   fireEvent.click(checkbox2);
   // click the Install dropdown
@@ -214,7 +244,7 @@ test('Uses package_install_by_search_query template when in select all mode', as
   const selectAllCheckbox = getByRole('checkbox', { name: 'Select all' });
   fireEvent.click(selectAllCheckbox);
   // find and deselect the first package
-  const checkbox1 = getByRole('checkbox', { name: 'Select row 0' });
+  const checkbox1 = getByRole('checkbox', { name: `Select row ${firstPackages.id}` });
   fireEvent.click(checkbox1);
   // click the Install dropdown
   const footer = getByRole('contentinfo');

@@ -25,10 +25,7 @@ const MainTable = ({
   resetFilters, updateSearchQuery, requestKey, primaryActionButton, secondaryActionTargetBlank,
   ...extraTableProps
 }) => {
-  const tableHasNoRows = () => {
-    if (children) return rowsCount === 0;
-    return rows.length === 0;
-  };
+  const hasRows = () => (children ? (rowsCount ?? 0) : (rows?.length ?? 0)) > 0;
   const callToActionProps = {
     showPrimaryAction,
     showSecondaryAction,
@@ -46,7 +43,7 @@ const MainTable = ({
   const toggleIsActive = activeToggleState !== unfilteredToggleState;
   const isSearchingOrFiltering = searchIsActive || filtersAreActive || toggleIsActive;
 
-  if (status === STATUS.PENDING) return (<Loading />);
+  if (status === STATUS.PENDING && !hasRows()) return (<Loading />);
   const clearSearchProps = {
     resetFilters,
     searchIsActive,
@@ -57,7 +54,7 @@ const MainTable = ({
     activeFilters,
   };
 
-  const tableWouldBeEmpty = (status === STATUS.RESOLVED && tableHasNoRows());
+  const tableWouldBeEmpty = (status === STATUS.RESOLVED && !hasRows());
   const emptyContent = emptyContentOverride || (tableWouldBeEmpty && !isSearchingOrFiltering);
   const emptySearch = (tableWouldBeEmpty && isSearchingOrFiltering);
   // Can we display the error message?
