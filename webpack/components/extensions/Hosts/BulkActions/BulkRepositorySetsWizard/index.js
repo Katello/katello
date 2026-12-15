@@ -1,5 +1,8 @@
 import React from 'react';
-import { Modal, ModalVariant } from '@patternfly/react-core';
+import {
+  Modal,
+  ModalVariant,
+} from '@patternfly/react-core/deprecated';
 import { useBulkModalOpen } from 'foremanReact/common/BulkModalStateHelper';
 import BulkRepositorySetsWizard from './BulkRepositorySetsWizard';
 

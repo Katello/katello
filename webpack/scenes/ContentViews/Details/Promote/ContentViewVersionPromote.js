@@ -5,9 +5,19 @@ import { Redirect } from 'react-router-dom';
 import { STATUS } from 'foremanReact/constants';
 import PropTypes from 'prop-types';
 import {
-  Form, FormGroup, TextArea, ActionGroup, Button,
-  Modal, ModalVariant, Alert, TextContent, AlertActionCloseButton,
+  Form,
+  FormGroup,
+  TextArea,
+  ActionGroup,
+  Button,
+  Alert,
+  Content,
+  AlertActionCloseButton,
 } from '@patternfly/react-core';
+import {
+  Modal,
+  ModalVariant,
+} from '@patternfly/react-core/deprecated';
 import { translate as __ } from 'foremanReact/common/I18n';
 import {
   selectEnvironmentPaths,
@@ -144,14 +154,14 @@ const ContentViewVersionPromote = ({
               title={__('Force promotion')}
               actionClose={<AlertActionCloseButton onClose={() => setAlertDismissed(true)} />}
             >
-              <TextContent>
+              <Content>
                 {forcePromote.length > 1 ? __('Selected environments ') : __('Selected environment ')}
                 <ComponentEnvironments environments={forcePromote} />
                 {forcePromote.length > 1 ?
                   __(' are out of the environment path order. The recommended practice is to promote to the next environment in the path.') :
                   __(' is out of the environment path order. The recommended practice is to promote to the next environment in the path.')
                 }
-              </TextContent>
+              </Content>
             </Alert>)}
           <EnvironmentPaths
             userCheckedItems={userCheckedItems}

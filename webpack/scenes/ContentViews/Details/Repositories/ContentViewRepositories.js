@@ -28,12 +28,11 @@ import {
   Split,
   SplitItem,
   Checkbox,
-} from '@patternfly/react-core';
-import {
   Dropdown,
   DropdownItem,
-  KebabToggle,
-} from '@patternfly/react-core/deprecated';
+  DropdownList,
+  MenuToggle,
+} from '@patternfly/react-core';
 import {
   TableVariant,
   Thead,
@@ -42,7 +41,8 @@ import {
   Th,
   Td,
 } from '@patternfly/react-table';
-import { useSelectionSet } from 'foremanReact/components/PF4/TableIndexPage/Table/TableHooks';
+import { EllipsisVIcon } from '@patternfly/react-icons';
+import { useSelectionSet } from 'foremanReact/components/PF/TableIndexPage/Table/TableHooks';
 import AddedStatusLabel from '../../../../components/AddedStatusLabel';
 import SelectableDropdown from '../../../../components/SelectableDropdown';
 import TableWrapper from '../../../../components/Table/TableWrapper';
@@ -287,7 +287,7 @@ const ContentViewRepositories = ({ cvId, details }) => {
   const defaultFilters = [allRepositories, ALL_STATUSES];
 
   const dropdownItems = [
-    <DropdownItem ouiaId="bulk-remove-repositories" aria-label="bulk_remove" key="bulk_remove" isDisabled={!hasAddedSelected} component="button" onClick={removeBulk}>
+    <DropdownItem ouiaId="bulk-remove-repositories" aria-label="bulk_remove" key="bulk_remove" isDisabled={!hasAddedSelected} onClick={removeBulk}>
       {__('Remove')}
     </DropdownItem>,
   ];
@@ -360,12 +360,25 @@ const ContentViewRepositories = ({ cvId, details }) => {
                 </ActionListItem>
                 <ActionListItem>
                   <Dropdown
-                    ouiaId="repositoies-bulk-actions"
-                    toggle={<KebabToggle aria-label="bulk_actions" onToggle={toggleBulkAction} />}
+                    containerOuiaId="repositoies-bulk-actions"
                     isOpen={bulkActionOpen}
-                    isPlain
-                    dropdownItems={dropdownItems}
-                  />
+                    onSelect={() => setBulkActionOpen(false)}
+                    onOpenChange={setBulkActionOpen}
+                    toggle={toggleRef => (
+                      <MenuToggle
+                        ref={toggleRef}
+                        variant="plain"
+                        aria-label="bulk_actions"
+                        onClick={toggleBulkAction}
+                        isExpanded={bulkActionOpen}
+                        icon={<EllipsisVIcon />}
+                      />
+                    )}
+                  >
+                    <DropdownList>
+                      {dropdownItems}
+                    </DropdownList>
+                  </Dropdown>
                 </ActionListItem>
               </ActionList>
             </SplitItem>

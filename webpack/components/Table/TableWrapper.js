@@ -16,7 +16,7 @@ import SelectAllCheckbox from '../SelectAllCheckbox';
 import { orgId } from '../../services/api';
 import { useClearSearch } from '../extensions/SearchBar/SearchBarHooks';
 
-/* Patternfly 4 table wrapper */
+/* PatternFly table wrapper */
 const TableWrapper = ({
   actionButtons,
   alwaysShowActionButtons,
@@ -73,6 +73,10 @@ const TableWrapper = ({
     allTableProps.status === STATUS.RESOLVED && total === 0);
   const showActionButtons = actionButtons && (alwaysShowActionButtons || !hideToolbar);
   const showToggleGroup = toggleGroup && (alwaysShowToggleGroup || !hideToolbar);
+  const showSelectAllCheckbox = displaySelectAllCheckbox && !hideToolbar;
+  const showSearch = !hideSearch && !hideToolbar;
+  const showToolbarRow = showSelectAllCheckbox || showSearch || showToggleGroup ||
+    showActionButtons || showPagination;
   const paginationParams = useCallback(() =>
     ({ per_page: perPage, page }), [perPage, page]);
   const prevRequest = useRef({});
@@ -180,27 +184,30 @@ const TableWrapper = ({
 
   return (
     <>
+      {showToolbarRow &&
       <Flex style={{ alignItems: 'center' }} className="margin-16-24">
-        {displaySelectAllCheckbox && !hideToolbar &&
+        {showSelectAllCheckbox &&
           <FlexItem alignSelf={{ default: 'alignSelfCenter' }}>
             <SelectAllCheckbox
               {...{
                 selectAll,
                 selectPage,
                 selectNone,
-                selectDefault,
                 selectedCount,
                 selectedDefaultCount,
                 pageRowCount,
               }
               }
+              // useBulkSelect always returns selectDefault; only offer it when there are defaults,
+              // otherwise SelectAllCheckbox shows "Select default (0)" instead of "Select none"
+              selectDefault={selectedDefaultCount > 0 ? selectDefault : null}
               totalCount={totalSelectableCount}
               areAllRowsOnPageSelected={areAllRowsOnPageSelected()}
               areAllRowsSelected={areAllRowsSelected()}
             />
           </FlexItem>
         }
-        {!hideSearch && !hideToolbar &&
+        {showSearch &&
           <FlexItem>
             <SearchBar
               data={searchDataProp}
@@ -228,7 +235,7 @@ const TableWrapper = ({
             onPaginationUpdate={onPaginationUpdate}
           />
         }
-      </Flex>
+      </Flex>}
       {nodesBelowSearch &&
         <Flex className="margin-16-24 gap-16" style={{ alignItems: 'center' }}>
           {nodesBelowSearch}

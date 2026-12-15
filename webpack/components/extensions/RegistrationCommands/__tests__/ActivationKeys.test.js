@@ -2,7 +2,9 @@ import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import ActivationKeys from '../fields/ActivationKeys';
 
-const getSelectToggleButton = () => document.querySelector('[data-ouia-component-id="activation-keys-field"] [aria-haspopup="listbox"]');
+const getSelectToggleButton = () => document.querySelector('[data-ouia-component-id="activation-keys-field"]');
+// PF6 typeahead MenuToggle marks the wrapper div as disabled, not the inner button or input
+const getSelectToggle = () => getSelectToggleButton().closest('.pf-v6-c-menu-toggle');
 
 describe('ActivationKeys', () => {
   const mockOnChange = jest.fn();
@@ -39,7 +41,8 @@ describe('ActivationKeys', () => {
   it('disables select when no activation keys available', () => {
     render(<ActivationKeys {...defaultProps} />);
 
-    expect(getSelectToggleButton()).toBeDisabled();
+    expect(getSelectToggle()).toHaveAttribute('disabled');
+    expect(getSelectToggle()).toHaveClass('pf-m-disabled');
   });
 
   it('disables select when isLoading is true', () => {
@@ -50,7 +53,8 @@ describe('ActivationKeys', () => {
     };
     render(<ActivationKeys {...propsWithKeys} />);
 
-    expect(getSelectToggleButton()).toBeDisabled();
+    expect(getSelectToggle()).toHaveAttribute('disabled');
+    expect(getSelectToggle()).toHaveClass('pf-m-disabled');
   });
 
   it('enables select when activation keys are available', () => {
@@ -60,7 +64,8 @@ describe('ActivationKeys', () => {
     };
     render(<ActivationKeys {...propsWithKeys} />);
 
-    expect(getSelectToggleButton()).not.toBeDisabled();
+    expect(getSelectToggle()).not.toHaveAttribute('disabled');
+    expect(getSelectToggle()).not.toHaveClass('pf-m-disabled');
   });
 
   it('shows "Create new activation key" link when no keys available', () => {

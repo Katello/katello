@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { translate as __ } from 'foremanReact/common/I18n';
-import TableIndexPage from 'foremanReact/components/PF4/TableIndexPage/TableIndexPage';
+import TableIndexPage from 'foremanReact/components/PF/TableIndexPage/TableIndexPage';
 import {
   useSetParamsAndApiAndSearch,
   useTableIndexAPIResponse,
-} from 'foremanReact/components/PF4/TableIndexPage/Table/TableIndexHooks';
-import { useUrlParams } from 'foremanReact/components/PF4/TableIndexPage/Table/TableHooks';
+} from 'foremanReact/components/PF/TableIndexPage/Table/TableIndexHooks';
+import { useUrlParams } from 'foremanReact/components/PF/TableIndexPage/Table/TableHooks';
 import { CONTENT_CREDENTIAL_GPG_TYPE } from './ContentCredentialConstants';
 import { orgId } from '../../services/api';
 import CreateContentCredentialModal from './Create';

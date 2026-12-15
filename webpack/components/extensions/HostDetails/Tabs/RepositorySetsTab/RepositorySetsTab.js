@@ -29,13 +29,12 @@ import {
   ToggleGroup,
   ToggleGroupItem,
   Tooltip,
-} from '@patternfly/react-core';
-import {
   Dropdown,
   DropdownItem,
-  KebabToggle,
-} from '@patternfly/react-core/deprecated';
-import { FlagIcon } from '@patternfly/react-icons';
+  DropdownList,
+  MenuToggle,
+} from '@patternfly/react-core';
+import { FlagIcon, EllipsisVIcon } from '@patternfly/react-icons';
 import {
   TableVariant,
   Tbody,
@@ -44,12 +43,12 @@ import {
   Thead,
   Tr,
 } from '@patternfly/react-table';
-import { useTableSort } from 'foremanReact/components/PF4/Helpers/useTableSort';
+import { useTableSort } from 'foremanReact/components/PF/Helpers/useTableSort';
 
 import {
   useBulkSelect,
   useUrlParams,
-} from 'foremanReact/components/PF4/TableIndexPage/Table/TableHooks';
+} from 'foremanReact/components/PF/TableIndexPage/Table/TableHooks';
 import TableWrapper from '../../../../../components/Table/TableWrapper';
 import hostIdNotReady from '../../HostDetailsActions';
 import { selectHostDetailsStatus } from '../../HostDetailsSelectors.js';
@@ -409,7 +408,6 @@ const RepositorySetsTab = () => {
       aria-label="bulk_enable"
       key="bulk_enable"
       ouiaId="bulk_enable"
-      component="button"
       onClick={enableRepoSets}
       isDisabled={selectedCount === 0}
     >
@@ -419,7 +417,6 @@ const RepositorySetsTab = () => {
       aria-label="bulk_disable"
       key="bulk_disable"
       ouiaId="bulk_disable"
-      component="button"
       onClick={disableRepoSets}
       isDisabled={selectedCount === 0}
     >
@@ -429,7 +426,6 @@ const RepositorySetsTab = () => {
       aria-label="bulk_reset_default"
       key="bulk_reset_default"
       ouiaId="bulk_reset_default"
-      component="button"
       onClick={resetToDefaultRepoSets}
       isDisabled={selectedCount === 0}
     >
@@ -490,12 +486,25 @@ const RepositorySetsTab = () => {
         <ActionList isIconList>
           <ActionListItem>
             <Dropdown
-              toggle={<KebabToggle aria-label="bulk_actions" onToggle={toggleBulkAction} />}
+              containerOuiaId="repository-sets-bulk-actions"
               isOpen={isBulkActionOpen}
-              isPlain
-              dropdownItems={dropdownItems}
-              ouiaId="repository-sets-bulk-actions"
-            />
+              onSelect={() => setIsBulkActionOpen(false)}
+              onOpenChange={setIsBulkActionOpen}
+              toggle={toggleRef => (
+                <MenuToggle
+                  ref={toggleRef}
+                  variant="plain"
+                  aria-label="bulk_actions"
+                  onClick={toggleBulkAction}
+                  isExpanded={isBulkActionOpen}
+                  icon={<EllipsisVIcon />}
+                />
+              )}
+            >
+              <DropdownList>
+                {dropdownItems}
+              </DropdownList>
+            </Dropdown>
           </ActionListItem>
         </ActionList>
       </SplitItem>

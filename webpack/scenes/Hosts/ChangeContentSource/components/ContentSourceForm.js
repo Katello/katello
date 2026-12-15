@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { FormattedMessage } from 'react-intl';
 import { useSelector } from 'react-redux';
 import {
@@ -8,14 +8,9 @@ import {
   Form,
   Grid,
   GridItem,
-  TextContent,
-  Text,
+  Content,
 } from '@patternfly/react-core';
-import {
-  Select,
-  SelectOption,
-  SelectVariant,
-} from '@patternfly/react-core/deprecated';
+import { SimpleSelect } from '@patternfly/react-templates';
 import { translate as __ } from 'foremanReact/common/I18n';
 import PropTypes from 'prop-types';
 import { selectJobInvocationPath } from '../selectors';
@@ -25,56 +20,37 @@ import MultiCVEnvForm from './MultiCVEnvForm';
 const ContentSourceSelect = ({
   contentSources,
   selections,
-  onToggle,
   onSelect,
-  isOpen,
   isDisabled,
-  onClear,
 }) => (
   <div className="content_source_section">
-    <TextContent>{__('Content source')}</TextContent>
-    <Select
-      variant={SelectVariant.single}
-      aria-label="content-source-select"
-      ouiaId="content-source-select"
-      onToggle={onToggle}
+    <Content>{__('Content source')}</Content>
+    <SimpleSelect
+      initialOptions={contentSources.map(cs => ({
+        value: cs.id,
+        content: cs.name,
+        selected: String(cs.id) === selections,
+      }))}
       onSelect={onSelect}
-      selections={selections}
-      isOpen={isOpen}
       isDisabled={isDisabled}
-      onClear={onClear}
-      className="set-select-width"
-      placeholderText={__('Select a source')}
-    >
-      {contentSources.map(cs => (
-        <SelectOption
-          key={cs.id}
-          value={cs.id}
-        >
-          {cs.name}
-        </SelectOption>
-      ))}
-    </Select>
+      placeholder={__('Select a source')}
+      toggleWidth="65%"
+      toggleProps={{ ouiaId: 'content-source-select', 'aria-label': 'content-source-select' }}
+    />
   </div>
 );
 
 ContentSourceSelect.propTypes = {
   contentSources: PropTypes.arrayOf(PropTypes.shape({})),
   selections: PropTypes.string,
-  onToggle: PropTypes.func,
   onSelect: PropTypes.func,
-  onClear: PropTypes.func,
-  isOpen: PropTypes.bool,
   isDisabled: PropTypes.bool,
 };
 
 ContentSourceSelect.defaultProps = {
   contentSources: [],
   selections: null,
-  onToggle: undefined,
   onSelect: undefined,
-  onClear: undefined,
-  isOpen: false,
   isDisabled: false,
 };
 
@@ -97,12 +73,10 @@ const ContentSourceForm = ({
   const jobInvocationPath = useSelector(selectJobInvocationPath);
   const environmentPathResponse = useSelector(selectEnvironmentPaths);
   const envList = environmentPathResponse?.results?.map(path => path.environments).flat();
-  const [csSelectOpen, setCSSelectOpen] = useState(false);
   const hostCount = contentHosts.length;
 
   const handleCSSelect = (_event, selection) => {
     handleContentSource(typeof selection === 'number' ? selection.toString() : selection);
-    setCSSelectOpen(false);
   };
 
   const formIsValid = () => (
@@ -139,10 +113,7 @@ const ContentSourceForm = ({
       <ContentSourceSelect
         contentSources={contentSources}
         selections={contentSourceId}
-        onToggle={isExpanded => setCSSelectOpen(!!isExpanded)}
         onSelect={handleCSSelect}
-        onClear={() => handleContentSource(null)}
-        isOpen={!!csSelectOpen}
         isDisabled={contentSourcesIsDisabled || hostsUpdated}
       />
       {envList?.some(env => env?.content_source?.environment_is_associated === false) &&
@@ -184,29 +155,28 @@ const ContentSourceForm = ({
         />
       }
       {!showCVOnlyAlert &&
-      <TextContent>
-        <Text
-          ouiaId="ccs-options-description"
-        >
-          <FormattedMessage
-            defaultMessage={__('After configuring Foreman, configuration must also be updated on {hosts}. Choose one of the following options to update {hosts}:')}
-            values={{
-              hosts: (
-                <FormattedMessage
-                  defaultMessage="{count, plural, one {{singular}} other {# {plural}}}"
-                  values={{
-                    count: hostCount,
-                    singular: __('the host'),
-                    plural: __('hosts'),
-                  }}
-                  id="ccs-options-i18n"
-                />
-              ),
-            }}
-            id="ccs-options-description-i18n"
-          />
-        </Text>
-      </TextContent>
+      <Content
+        component="p"
+        ouiaId="ccs-options-description"
+      >
+        <FormattedMessage
+          defaultMessage={__('After configuring Foreman, configuration must also be updated on {hosts}. Choose one of the following options to update {hosts}:')}
+          values={{
+            hosts: (
+              <FormattedMessage
+                defaultMessage="{count, plural, one {{singular}} other {# {plural}}}"
+                values={{
+                  count: hostCount,
+                  singular: __('the host'),
+                  plural: __('hosts'),
+                }}
+                id="ccs-options-i18n"
+              />
+            ),
+          }}
+          id="ccs-options-description-i18n"
+        />
+      </Content>
       }
       <ActionGroup style={{ display: 'block' }}>
         {!showCVOnlyAlert &&

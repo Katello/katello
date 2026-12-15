@@ -64,13 +64,15 @@ test('Can view container image filter rules', async (done) => {
   await patientlyWaitFor(() => {
     expect(queryByText(firstResultName)).toBeInTheDocument();
     expect(getByLabelText('Select all rows')).toBeInTheDocument();
-    getByLabelText('Select all rows').click();
   });
+  fireEvent.click(getByLabelText('Select all rows'));
 
   await patientlyWaitFor(() => {
     expect(getByLabelText('bulk_actions')).toBeInTheDocument();
-    getByLabelText('bulk_actions').click();
-    expect(getByLabelText('bulk_remove')).toHaveAttribute('aria-disabled', 'false');
+  });
+  fireEvent.click(getByLabelText('bulk_actions'));
+  await patientlyWaitFor(() => {
+    expect(getByLabelText('bulk_remove')).toBeEnabled();
   });
 
 
@@ -173,7 +175,7 @@ test('Can add filter rules', async (done) => {
 
   await patientlyWaitFor(() => {
     expect(getByLabelText('add_edit_filter_rule')).toBeInTheDocument();
-    expect(getByLabelText('add_edit_filter_rule')).toHaveAttribute('aria-disabled', 'true');
+    expect(getByLabelText('add_edit_filter_rule')).toBeDisabled();
   });
 
   const searchInput = getAllByLabelText('Search input')[1];
@@ -255,7 +257,7 @@ test('Can edit filter rules', async (done) => {
 
   await patientlyWaitFor(() => {
     expect(getByLabelText('add_edit_filter_rule')).toBeInTheDocument();
-    expect(getByLabelText('add_edit_filter_rule')).toHaveAttribute('aria-disabled', 'false');
+    expect(getByLabelText('add_edit_filter_rule')).toBeEnabled();
   });
 
   const searchInput = getAllByLabelText('Search input')[1];

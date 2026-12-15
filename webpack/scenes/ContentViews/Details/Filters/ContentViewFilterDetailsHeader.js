@@ -7,19 +7,17 @@ import {
   SplitItem,
   Grid,
   GridItem,
-  TextContent,
-  Text,
-  TextVariants,
+  Content,
+  ContentVariants,
   Label,
   Flex,
   FlexItem,
-} from '@patternfly/react-core';
-import {
   Dropdown,
   DropdownItem,
-  KebabToggle,
-  DropdownPosition,
-} from '@patternfly/react-core/deprecated';
+  DropdownList,
+  MenuToggle,
+} from '@patternfly/react-core';
+import { EllipsisVIcon } from '@patternfly/react-icons';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { useDispatch } from 'react-redux';
 import getContentViewDetails, {
@@ -85,7 +83,7 @@ const ContentViewFilterDetailsHeader = ({
   return (
     <Grid className="margin-0-24">
       <GridItem span={9}>
-        <TextContent>
+        <Content>
           <ActionableDetail
             key={name} // This fixes a render issue with the initial value
             attribute="name"
@@ -94,19 +92,19 @@ const ContentViewFilterDetailsHeader = ({
             onEdit={onEdit}
             disabled={!hasPermission(permissions, 'edit_content_views')}
             value={name}
-            component={TextVariants.h2}
+            component={ContentVariants.h2}
             currentAttribute={currentAttribute}
             setCurrentAttribute={setCurrentAttribute}
           />
-        </TextContent>
+        </Content>
         {showArtifactsWithNoErrata &&
-          <TextContent style={{ padding: '12px 0 12px' }}>
+          <Content style={{ padding: '12px 0 12px' }}>
             <ArtifactsWithNoErrataRenderer
               filterDetails={filterDetails}
             />
-          </TextContent>
+          </Content>
         }
-        <TextContent style={{ padding: '12px 0 12px' }}>
+        <Content style={{ padding: '12px 0 12px' }}>
           <ActionableDetail
             key={description} // This fixes a render issue with the initial value
             textArea
@@ -119,7 +117,7 @@ const ContentViewFilterDetailsHeader = ({
             currentAttribute={currentAttribute}
             setCurrentAttribute={setCurrentAttribute}
           />
-        </TextContent>
+        </Content>
       </GridItem>
       <GridItem span={3} style={{ float: 'right' }}>
         <Flex justifyContent={{ lg: 'justifyContentFlexEnd', sm: 'justifyContentFlexStart' }}>
@@ -133,14 +131,28 @@ const ContentViewFilterDetailsHeader = ({
           </FlexItem>
           <FlexItem>
             <Dropdown
-              ouiaId="cv-filter-actions-kebab"
-              position={DropdownPosition.right}
-              style={{ marginLeft: 'auto' }}
-              toggle={<KebabToggle onToggle={(_event, val) => setDropdownOpen(val)} id="toggle-dropdown" />}
+              containerOuiaId="cv-filter-actions-kebab"
+              popperProps={{ position: 'right' }}
               isOpen={dropDownOpen}
-              isPlain
-              dropdownItems={dropDownItems}
-            />
+              onSelect={() => setDropdownOpen(false)}
+              onOpenChange={setDropdownOpen}
+              toggle={toggleRef => (
+                <MenuToggle
+                  ref={toggleRef}
+                  variant="plain"
+                  id="toggle-dropdown"
+                  style={{ marginLeft: 'auto' }}
+                  aria-label="Actions"
+                  onClick={() => setDropdownOpen(prev => !prev)}
+                  isExpanded={dropDownOpen}
+                  icon={<EllipsisVIcon />}
+                />
+              )}
+            >
+              <DropdownList>
+                {dropDownItems}
+              </DropdownList>
+            </Dropdown>
           </FlexItem>
         </Flex>
       </GridItem>
@@ -153,9 +165,9 @@ const ContentViewFilterDetailsHeader = ({
             <RepoIcon type={repositoryType} />
           </SplitItem>
           <SplitItem>
-            <Text ouiaId={`text-${displayedType()}`} component={TextVariants.p}>
+            <Content ouiaId={`text-${displayedType()}`} component={ContentVariants.p}>
               {displayedType()}
-            </Text>
+            </Content>
           </SplitItem>
         </Split>
       </GridItem>

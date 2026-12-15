@@ -4,27 +4,32 @@ h1[data-ouia-component-id="subscriptions-title"] {
   align-items: flex-start;
 
   [data-ouia-component-id="subscriptions-help-button"] {
-    padding-top: var(--pf-v5-global--spacer--xs);
+    padding-top: var(--pf-t--global--spacer--xs);
   }
 }
 
+// Same as Foreman's #page-layout-toolbar-section when it follows the title section
+#subscriptions-toolbar-section {
+  padding-block: 0;
+}
+
 #subscriptions-toolbar {
-  .subscriptions-filter-group {
-    flex-grow: 0;
-    margin-inline-end: var(--pf-v5-global--spacer--md);
+  // Same as Foreman's #page-layout-toolbar-search: let the search bar fill its growing group
+  .subscriptions-search-item {
+    display: block;
   }
 
   [data-ouia-component-id="subscriptions-kebab-dropdown"] {
-    padding: var(--pf-v5-global--spacer--xs) 0;
+    padding: var(--pf-t--global--spacer--xs) 0;
 
     > button svg {
-      font-size: var(--pf-v5-global--FontSize--xl);
+      font-size: var(--pf-t--global--font--size--xl);
     }
 
     li svg {
       fill: currentcolor;
-      margin-left: var(--pf-v5-global--spacer--sm);
-      font-size: var(--pf-v5-global--FontSize--sm);
+      margin-left: var(--pf-t--global--spacer--sm);
+      font-size: var(--pf-t--global--font--size--sm);
     }
   }
 
@@ -33,38 +38,23 @@ h1[data-ouia-component-id="subscriptions-title"] {
 
     #column-selector {
       button {
-        padding-left: var(--pf-v5-global--spacer--md);
-        padding-right: var(--pf-v5-global--spacer--md);
-        color: var(--pf-v5-global--Color--200);
+        padding-left: var(--pf-t--global--spacer--md);
+        padding-right: var(--pf-t--global--spacer--md);
+        color: var(--pf-t--global--text--color--subtle);
 
         .columns-selector-text {
           display: none;
         }
 
         svg {
-          font-size: var(--pf-v5-global--FontSize--xl);
+          font-size: var(--pf-t--global--font--size--xl);
         }
 
         &:hover {
-          color: var(--pf-v5-global--Color--100);
+          color: var(--pf-t--global--text--color--regular);
         }
       }
     }
-  }
-}
-
-.table-index-page #subscriptions-toolbar {
-  width: 100%;
-  padding-left: var(--pf-v5-global--spacer--lg);
-  padding-right: var(--pf-v5-global--spacer--lg);
-
-  .subscriptions-toolbar-content {
-    padding-left: 0;
-    padding-right: 0;
-  }
-
-  .subscriptions-filter-group {
-    width: auto;
   }
 }
 
@@ -77,7 +67,7 @@ h1[data-ouia-component-id="subscriptions-title"] {
 
     .entitlements-edit-icon {
       display: none;
-      margin-inline-start: var(--pf-v5-global--spacer--sm);
+      margin-inline-start: var(--pf-t--global--spacer--sm);
       flex-shrink: 0;
     }
 
@@ -88,7 +78,7 @@ h1[data-ouia-component-id="subscriptions-title"] {
   }
 
   .editable.changed {
-    font-weight: var(--pf-v5-global--FontWeight--bold);
+    font-weight: var(--pf-t--global--font--weight--body--bold);
   }
 
   .subscriptions-table-select {
@@ -100,8 +90,8 @@ h1[data-ouia-component-id="subscriptions-title"] {
   .subscriptions-table-select-cell {
     display: flex;
     align-items: center;
-    gap: var(--pf-v5-global--spacer--sm);
-    min-height: var(--pf-v5-global--FontSize--xl);
+    gap: var(--pf-t--global--spacer--sm);
+    min-height: var(--pf-t--global--font--size--xl);
   }
 
   .collapse-subscription-group-button {
@@ -113,10 +103,10 @@ h1[data-ouia-component-id="subscriptions-title"] {
   }
 
   tr.open-grouped-row {
-    background-color: var(--pf-v5-global--BackgroundColor--200);
+    background-color: var(--pf-t--global--background--color--secondary--default);
 
     td {
-      border-bottom-color: var(--pf-v5-global--BorderColor--100);
+      border-bottom-color: var(--pf-t--global--border--color--default);
     }
   }
 }

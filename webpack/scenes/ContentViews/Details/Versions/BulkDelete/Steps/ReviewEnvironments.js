@@ -5,7 +5,7 @@ import { FormattedMessage } from 'react-intl';
 
 import { Label } from '@patternfly/react-core';
 import {
-  Table /* data-codemods */,
+  Table,
   TableVariant,
   Tbody,
   Td,
@@ -84,7 +84,6 @@ export default () => {
               <Td>
                 <Label
                   /* TODO: Add "isCompact" to this on update of patternfly */
-
                   color="purple"
                 >
                   {name}

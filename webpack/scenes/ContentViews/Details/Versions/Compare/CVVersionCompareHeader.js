@@ -1,23 +1,19 @@
-import React, { useState } from 'react';
+import React from 'react';
 import PropTypes from 'prop-types';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { useSelector } from 'react-redux';
 import {
   Grid,
   GridItem,
-  TextContent,
-  Text,
-  TextVariants,
+  Content,
+  ContentVariants,
   Flex,
   FlexItem,
 } from '@patternfly/react-core';
-import {
-  Select,
-  SelectOption,
-  SelectVariant,
-} from '@patternfly/react-core/deprecated';
+import { SimpleSelect } from '@patternfly/react-templates';
 import { selectCVDetails } from '../../ContentViewDetailSelectors';
 import { HelpToolTip } from '../../../Create/ContentViewFormComponents';
+import { CV_VERSION_COMPARE_VIEW_BY_OPTIONS } from '../../../ContentViewsConstants';
 
 const CVVersionCompareHeader = ({
   versionOne, versionTwo, cvId, setVersionOne, setVersionTwo, selectedViewBy, setSelectedViewBy,
@@ -25,72 +21,25 @@ const CVVersionCompareHeader = ({
   const toolTipContent = 'Compare the content of any two versions of this content view.';
   const response = useSelector(state => selectCVDetails(state, cvId));
   const { versions } = response;
-  const [isOpenSelectVersionOne, setIsOpenSelectVersionOne] = useState(false);
-  const [isOpenSelectVersionTwo, setIsOpenSelectVersionTwo] = useState(false);
-  const [isOpenSelectViewBy, setIsOpenSelectViewBy] = useState(false);
-  const viewBySelectionOptions = ['All', 'Different', 'Same'];
-
-  const clearSelectionVersionOne = () => {
-    setVersionOne(null);
-    setIsOpenSelectVersionOne(false);
-  };
-  const clearSelectionVersionTwo = () => {
-    setVersionTwo(null);
-    setIsOpenSelectVersionTwo(false);
-  };
-
-  const clearSelectionViewBy = () => {
-    setSelectedViewBy('');
-    setIsOpenSelectViewBy(false);
-  };
-  const onSelectVersionOne = (_event, selection, isPlaceholder) => {
-    if (isPlaceholder) {
-      clearSelectionVersionOne();
-    } else {
-      setVersionOne(selection);
-      setIsOpenSelectVersionOne(false);
-    }
-  };
-
-  const onSelectVersionTwo = (_event, selection, isPlaceholder) => {
-    if (isPlaceholder) {
-      clearSelectionVersionTwo();
-    } else {
-      setVersionTwo(selection);
-      setIsOpenSelectVersionTwo(false);
-    }
-  };
-
-  const onSelectViewBy = (_event, selection, isPlaceholder) => {
-    if (isPlaceholder) {
-      clearSelectionViewBy();
-    } else {
-      setSelectedViewBy(selection);
-      setIsOpenSelectViewBy(false);
-    }
-  };
-
-  const filteredVersions = selectedVersion =>
-    versions?.filter(result => Number(result.version) !== Number(selectedVersion));
   const filteredVersionsFirstSelect = versions?.filter(result =>
     Number(result.version) !== Number(versionTwo));
   const filteredVersionsSecondSelect = versions?.filter(result =>
     Number(result.version) !== Number(versionOne));
-  const selectionOptionsViewBy = viewBySelectionOptions.map(option => (
-    <SelectOption
-      key={option}
-      value={option}
-      aria-label={`View by ${option}`}
-    >
-      {__(`${option}`)}
-    </SelectOption>
-  ));
+
+  const versionOptions = (filteredVersions, selectedVersion) =>
+    (filteredVersions ?? []).map(({ version }) => ({
+      value: version, content: `${__('Version ')}${version}`, selected: version === selectedVersion,
+    }));
+  const viewByOptions = CV_VERSION_COMPARE_VIEW_BY_OPTIONS.map(option => ({
+    value: option,
+    content: __(`${option}`),
+    'aria-label': `View by ${option}`,
+    selected: option === selectedViewBy,
+  }));
   return (
     <Grid hasGutter style={{ margin: '0 24px' }}>
       <GridItem span={12} style={{ display: 'flex' }}>
-        <TextContent>
-          <Text ouiaId="cv-version-compare-button" component={TextVariants.h2}>{__('Compare')}</Text>
-        </TextContent>
+        <Content ouiaId="cv-version-compare-button" component={ContentVariants.h2}>{__('Compare')}</Content>
         <HelpToolTip className="cvv-spaced-tooltip" tooltip={toolTipContent} />
       </GridItem>
       <GridItem span={12}>
@@ -100,55 +49,28 @@ const CVVersionCompareHeader = ({
               <h3><b>{__('Versions to compare')}</b></h3>
               <FlexItem>
                 <Flex>
-                  <FlexItem>
-                    <Select
-                      style={{ marginRight: '10px' }}
-                      variant={SelectVariant.single}
-                      placeholderText={__('Select an option')}
-                      aria-label="Select version one"
-                      ouiaId="select-version-one"
-                      onToggle={(_event, val) => setIsOpenSelectVersionOne(val)}
-                      onSelect={onSelectVersionOne}
-                      selections={versionOne}
-                      isOpen={isOpenSelectVersionOne}
+                  <FlexItem style={{ marginRight: '10px' }}>
+                    <SimpleSelect
+                      placeholder={__('Select an option')}
+                      initialOptions={versionOptions(filteredVersionsFirstSelect, versionOne)}
+                      onSelect={(_event, selection) => setVersionOne(selection)}
                       isDisabled={!filteredVersionsFirstSelect?.length}
-                    >
-                      {filteredVersions(versionTwo)?.map(({ version }) => (
-                        <SelectOption
-                          key={version}
-                          value={version}
-                        >
-                          {__('Version ')}{version}
-                        </SelectOption>
-                      ))}
-                    </Select>
+                      toggleProps={{ ouiaId: 'select-version-one', 'aria-label': 'Select version one' }}
+                    />
                   </FlexItem>
                   <FlexItem>
-                    <TextContent style={{ marginRight: '10px' }}>
-                      <Text ouiaId="to-text" component={TextVariants.h4}>{__('to')}</Text>
-                    </TextContent>
+                    <Content style={{ marginRight: '10px' }}>
+                      <Content ouiaId="to-text" component={ContentVariants.h4}>{__('to')}</Content>
+                    </Content>
                   </FlexItem>
                   <FlexItem>
-                    <Select
-                      variant={SelectVariant.single}
-                      placeholderText="Select an option"
-                      aria-label="Select version two"
-                      ouiaId="select-version-two"
-                      onToggle={(_event, val) => setIsOpenSelectVersionTwo(val)}
-                      onSelect={onSelectVersionTwo}
-                      selections={versionTwo}
-                      isOpen={isOpenSelectVersionTwo}
+                    <SimpleSelect
+                      placeholder={__('Select an option')}
+                      initialOptions={versionOptions(filteredVersionsSecondSelect, versionTwo)}
+                      onSelect={(_event, selection) => setVersionTwo(selection)}
                       isDisabled={!filteredVersionsSecondSelect?.length}
-                    >
-                      {filteredVersions(versionOne)?.map(({ version }) => (
-                        <SelectOption
-                          key={version}
-                          value={version}
-                        >
-                          {__('Version ')}{version}
-                        </SelectOption>
-                      ))}
-                    </Select>
+                      toggleProps={{ ouiaId: 'select-version-two', 'aria-label': 'Select version two' }}
+                    />
                   </FlexItem>
                 </Flex>
               </FlexItem>
@@ -157,22 +79,15 @@ const CVVersionCompareHeader = ({
           <FlexItem className="border-left" style={{ paddingLeft: '60px' }}>
             <Flex direction={{ default: 'column' }}>
               <h3><b>{__('View by')}</b></h3>
-              <FlexItem>
-                <Select
-                  style={{ marginRight: '10px' }}
-                  variant={SelectVariant.single}
-                  placeholderText="Select an option"
-                  aria-label="Select view by"
-                  ouiaId="select-view-by"
-                  onToggle={(_event, val) => setIsOpenSelectViewBy(val)}
-                  onSelect={onSelectViewBy}
-                  selections={selectedViewBy}
-                  isOpen={isOpenSelectViewBy}
+              <FlexItem style={{ marginRight: '10px' }}>
+                <SimpleSelect
+                  placeholder={__('Select an option')}
+                  initialOptions={viewByOptions}
+                  onSelect={(_event, selection) => setSelectedViewBy(selection)}
                   isDisabled={!(filteredVersionsFirstSelect?.length
                     && filteredVersionsSecondSelect?.length)}
-                >
-                  {selectionOptionsViewBy}
-                </Select>
+                  toggleProps={{ ouiaId: 'select-view-by', 'aria-label': 'Select view by' }}
+                />
               </FlexItem>
             </Flex>
           </FlexItem >

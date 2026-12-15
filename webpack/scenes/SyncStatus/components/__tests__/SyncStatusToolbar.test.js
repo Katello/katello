@@ -50,7 +50,7 @@ describe('SyncStatusToolbar', () => {
     };
     render(<SyncStatusToolbar {...props} />);
 
-    const syncButton = screen.getByText('Synchronize');
+    const syncButton = screen.getByRole('button', { name: 'Synchronize' });
     expect(syncButton).toBeDisabled();
   });
 

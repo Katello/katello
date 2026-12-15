@@ -52,10 +52,10 @@ test('Can enable and disable add repositories button', async (done) => {
 
   await patientlyWaitFor(() => expect(getByText(firstRepo.name)).toBeInTheDocument());
   expect(getByLabelText('Select all')).toBeInTheDocument();
-  expect(getByLabelText('add_repositories')).toHaveAttribute('aria-disabled', 'true');
+  expect(getByLabelText('add_repositories')).toBeDisabled();
   fireEvent.click(getByLabelText('Select all'));
   await patientlyWaitFor(() => {
-    expect(getByLabelText('add_repositories')).toHaveAttribute('aria-disabled', 'false');
+    expect(getByLabelText('add_repositories')).toBeEnabled();
   });
   assertNockRequest(autocompleteScope);
   assertNockRequest(noReposScope);
@@ -96,7 +96,7 @@ test('Can add repositories', async (done) => {
 
   await patientlyWaitFor(() => expect(getByText(firstRepo.name)).toBeInTheDocument());
   expect(getByLabelText('Select all')).toBeInTheDocument();
-  expect(getByLabelText('add_repositories')).toHaveAttribute('aria-disabled', 'true');
+  expect(getByLabelText('add_repositories')).toBeDisabled();
   fireEvent.click(getByLabelText('Select all'));
   fireEvent.click(getByLabelText('add_repositories'));
   await patientlyWaitFor(() => expect(getByText(firstRepo.name)).toBeInTheDocument());

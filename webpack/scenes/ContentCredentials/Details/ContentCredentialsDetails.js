@@ -4,23 +4,20 @@ import { useParams, useHistory } from 'react-router-dom';
 import {
   Grid,
   GridItem,
-  TextContent,
-  Text,
-  TextVariants,
+  Content,
+  ContentVariants,
   Button,
   Flex,
   FlexItem,
-  Modal,
-  ModalVariant,
   Breadcrumb,
   BreadcrumbItem,
-} from '@patternfly/react-core';
-import {
   Dropdown,
   DropdownItem,
-  KebabToggle,
-  DropdownPosition,
-} from '@patternfly/react-core/deprecated';
+  DropdownList,
+  MenuToggle,
+} from '@patternfly/react-core';
+import { Modal, ModalVariant } from '@patternfly/react-core/deprecated';
+import { EllipsisVIcon } from '@patternfly/react-icons';
 import { STATUS } from 'foremanReact/constants';
 import { translate as __ } from 'foremanReact/common/I18n';
 
@@ -136,11 +133,9 @@ const ContentCredentialsDetails = () => {
             }}
             >
               <FlexItem>
-                <TextContent>
-                  <Text ouiaId="credential-details-header-name" component={TextVariants.h1}>
-                    {name} ({formatContentType(contentType)})
-                  </Text>
-                </TextContent>
+                <Content ouiaId="credential-details-header-name" component={ContentVariants.h1}>
+                  {name} ({formatContentType(contentType)})
+                </Content>
               </FlexItem>
             </Flex>
           </GridItem>
@@ -148,16 +143,27 @@ const ContentCredentialsDetails = () => {
             <Flex justifyContent={{ lg: 'justifyContentFlexEnd', sm: 'justifyContentFlexStart' }}>
               <FlexItem>
                 <Dropdown
-                  position={DropdownPosition.right}
-                  ouiaId="credential-details-actions"
-                  toggle={<KebabToggle
-                    onToggle={(_event, val) => setDropdownOpen(val)}
-                    id="toggle-dropdown"
-                  />}
+                  containerOuiaId="credential-details-actions"
+                  popperProps={{ position: 'right' }}
                   isOpen={dropDownOpen}
-                  isPlain
-                  dropdownItems={dropDownItems}
-                />
+                  onSelect={() => setDropdownOpen(false)}
+                  onOpenChange={setDropdownOpen}
+                  toggle={toggleRef => (
+                    <MenuToggle
+                      ref={toggleRef}
+                      variant="plain"
+                      id="toggle-dropdown"
+                      aria-label="Actions"
+                      onClick={() => setDropdownOpen(prev => !prev)}
+                      isExpanded={dropDownOpen}
+                      icon={<EllipsisVIcon />}
+                    />
+                  )}
+                >
+                  <DropdownList>
+                    {dropDownItems}
+                  </DropdownList>
+                </Dropdown>
               </FlexItem>
             </Flex>
           </GridItem>

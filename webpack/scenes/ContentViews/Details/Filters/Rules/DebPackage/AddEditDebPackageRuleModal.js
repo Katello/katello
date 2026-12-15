@@ -5,9 +5,19 @@ import { STATUS } from 'foremanReact/constants';
 import PropTypes from 'prop-types';
 import { translate as __ } from 'foremanReact/common/I18n';
 import {
-  Modal, ModalVariant, Form, FormGroup, TextInput,
-  ActionGroup, Button, FormSelect, FormSelectOption, Popover,
+  Form,
+  FormGroup,
+  TextInput,
+  ActionGroup,
+  Button,
+  FormSelect,
+  FormSelectOption,
+  Popover,
 } from '@patternfly/react-core';
+import {
+  Modal,
+  ModalVariant,
+} from '@patternfly/react-core/deprecated';
 import {
   HelpIcon,
 } from '@patternfly/react-icons';
@@ -145,9 +155,7 @@ const AddEditDebPackageRuleModal = ({
         '(epoch:upstream-revision; "~" sorts before empty). Leave all version fields ' +
         'blank to match all versions.')}
         >
-          <Button variant="plain" aria-label="Help" ouiaId="deb-filter-rule-modal-help">
-            <HelpIcon />
-          </Button>
+          <Button icon={<HelpIcon />} variant="plain" aria-label="Help" ouiaId="deb-filter-rule-modal-help" />
         </Popover>
       }
     >

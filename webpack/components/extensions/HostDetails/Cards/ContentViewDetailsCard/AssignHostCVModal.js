@@ -2,14 +2,15 @@ import React, { useState, useRef, useCallback } from 'react';
 import PropTypes from 'prop-types';
 import { useDispatch, useSelector } from 'react-redux';
 import {
-  Modal,
   Button,
   Alert,
   Checkbox,
-  TextContent,
-  Text,
-  TextVariants,
+  Content,
+  ContentVariants,
 } from '@patternfly/react-core';
+import {
+  Modal,
+} from '@patternfly/react-core/deprecated';
 import { PlusCircleIcon } from '@patternfly/react-icons';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { STATUS } from 'foremanReact/constants';
@@ -183,11 +184,11 @@ const AssignHostCVModal = ({
       id="assign-cv-modal"
       ouiaId="assign-cv-modal"
     >
-      <TextContent style={{ marginBottom: '1rem' }}>
-        <Text component={TextVariants.p} ouiaId="modal-description">
+      <Content style={{ marginBottom: '1rem' }}>
+        <Content component={ContentVariants.p} ouiaId="modal-description">
           {__('A content view environment is a combination of a particular lifecycle environment and content view. Select content view environments to assign to this host. You can assign multiple content view environments to provide access to different sets of content.')}
-        </Text>
-      </TextContent>
+        </Content>
+      </Content>
 
       {environments?.some(env => env?.content_source?.environment_is_associated === false) && (
         <Alert
@@ -205,13 +206,13 @@ const AssignHostCVModal = ({
       )}
 
       <div className="attached-content-views">
-        <Text
-          component={TextVariants.h3}
+        <Content
+          component={ContentVariants.h3}
           style={{ marginBottom: '0.5rem' }}
           ouiaId="attached-content-views-heading"
         >
           {__('Associated content view environments')}
-        </Text>
+        </Content>
 
         <OrderableAssignmentList
           existingAssignments={existingAssignments}
@@ -226,13 +227,11 @@ const AssignHostCVModal = ({
 
       <hr style={{ margin: '1.5rem 0' }} />
 
-      <TextContent>
-        <Text component={TextVariants.small} ouiaId="force-profile-upload-text">
-          {forceProfileUpload
-            ? __('Errata and package information will be updated immediately.')
-            : __('Errata and package information will be updated at the next host check-in or package action.')}
-        </Text>
-      </TextContent>
+      <Content component={ContentVariants.small} ouiaId="force-profile-upload-text">
+        {forceProfileUpload
+          ? __('Errata and package information will be updated immediately.')
+          : __('Errata and package information will be updated at the next host check-in or package action.')}
+      </Content>
       <Checkbox
         isChecked={forceProfileUpload}
         onChange={(_event, val) => setForceProfileUpload(val)}

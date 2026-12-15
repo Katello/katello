@@ -1,21 +1,21 @@
 import React, { useState } from 'react';
 import { Table, Thead, Th, Tbody, Tr, Td, ActionsColumn } from '@patternfly/react-table';
 import { Button } from '@patternfly/react-core';
-import TableIndexPage from 'foremanReact/components/PF4/TableIndexPage/TableIndexPage';
+import TableIndexPage from 'foremanReact/components/PF/TableIndexPage/TableIndexPage';
 import {
   useSetParamsAndApiAndSearch,
   useTableIndexAPIResponse,
-} from 'foremanReact/components/PF4/TableIndexPage/Table/TableIndexHooks';
+} from 'foremanReact/components/PF/TableIndexPage/Table/TableIndexHooks';
 import {
   useUrlParams,
   useSet,
-} from 'foremanReact/components/PF4/TableIndexPage/Table/TableHooks';
+} from 'foremanReact/components/PF/TableIndexPage/Table/TableHooks';
 import {
   getColumnHelpers,
-} from 'foremanReact/components/PF4/TableIndexPage/Table/helpers';
+} from 'foremanReact/components/PF/TableIndexPage/Table/helpers';
 import {
   useTableSort,
-} from 'foremanReact/components/PF4/Helpers/useTableSort';
+} from 'foremanReact/components/PF/Helpers/useTableSort';
 import Pagination from 'foremanReact/components/Pagination';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { orgId } from '../../../services/api';

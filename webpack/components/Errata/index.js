@@ -3,10 +3,13 @@ import PropTypes from 'prop-types';
 import { TableText } from '@patternfly/react-table';
 import { Tooltip } from '@patternfly/react-core';
 import {
-  chart_color_black_500 as pfBlack,
-  chart_color_gold_400 as pfGold,
-  chart_color_orange_300 as pfOrange,
-  chart_color_red_200 as pfRed,
+  chart_theme_blue_ColorScale_100 as securityChartColor,
+  chart_theme_blue_ColorScale_200 as bugfixChartColor,
+  chart_theme_blue_ColorScale_300 as enhancementChartColor,
+  t_global_icon_color_severity_minor_default as severityMinorColor,
+  t_global_icon_color_severity_moderate_default as severityModerateColor,
+  t_global_icon_color_severity_important_default as severityImportantColor,
+  t_global_icon_color_severity_critical_default as severityCriticalColor,
 } from '@patternfly/react-tokens';
 import { translate as __ } from 'foremanReact/common/I18n';
 import {
@@ -31,7 +34,7 @@ export const ErrataSummary = ({ type, count, errataCategory }) => {
   case 'security':
     label = __('Security');
     ErrataIcon = SecurityIcon;
-    color = '#0066cc';
+    color = securityChartColor.var;
     url = (
       <TranslatedAnchor
         id="errata-card-security-count"
@@ -49,7 +52,7 @@ export const ErrataSummary = ({ type, count, errataCategory }) => {
   case 'bugfix':
     label = __('Bugfix');
     ErrataIcon = BugIcon;
-    color = '#8bc1f7';
+    color = bugfixChartColor.var;
     url = (
       <TranslatedAnchor
         id="errata-card-bugfix-count"
@@ -67,7 +70,7 @@ export const ErrataSummary = ({ type, count, errataCategory }) => {
   case 'optional':
     label = __('Enhancement');
     ErrataIcon = EnhancementIcon;
-    color = '#002f5d';
+    color = enhancementChartColor.var;
     url = (
       <TranslatedAnchor
         id="errata-card-enhancement-count"
@@ -84,7 +87,7 @@ export const ErrataSummary = ({ type, count, errataCategory }) => {
   default:
     label = __('Other');
     ErrataIcon = QuestionCircleIcon;
-    color = '#6a6e73';
+    color = 'var(--pf-t--global--icon--color--subtle)';
     url = (
       <TranslatedAnchor
         id="errata-card-other-count"
@@ -170,19 +173,19 @@ export const ErrataSeverity = ({ severity }) => {
 
   switch (severity) {
   case 'Low':
-    color = pfBlack.value;
+    color = severityMinorColor.var;
     label = __('Low');
     break;
   case 'Moderate':
-    color = pfGold.value;
+    color = severityModerateColor.var;
     label = __('Moderate');
     break;
   case 'Important':
-    color = pfOrange.value;
+    color = severityImportantColor.var;
     label = __('Important');
     break;
   case 'Critical':
-    color = pfRed.value;
+    color = severityCriticalColor.var;
     label = __('Critical');
     break;
   default:

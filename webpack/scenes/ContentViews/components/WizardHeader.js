@@ -1,6 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { Grid, TextContent, Text, TextVariants, Flex, FlexItem } from '@patternfly/react-core';
+import { Grid, Content, ContentVariants, Flex, FlexItem } from '@patternfly/react-core';
 
 const WizardHeader = ({
   title,
@@ -8,19 +8,16 @@ const WizardHeader = ({
 }) => (
   <Grid style={{ gridGap: '24px' }}>
     {title &&
-      <TextContent>
-        <Text ouiaId="wizard-header-text" component={TextVariants.h2}>{title}</Text>
-      </TextContent>}
+      <Content ouiaId="wizard-header-text" component={ContentVariants.h2}>{title}</Content>}
     {description &&
-      <TextContent>
-        <Flex flex={{ default: 'inlineFlex' }}>
-          <FlexItem>
-            <TextContent>
-              {description}
-            </TextContent>
-          </FlexItem>
-        </Flex>
-      </TextContent>}
+    <Flex flex={{ default: 'inlineFlex' }}>
+      <FlexItem>
+        <Content>
+          {description}
+        </Content>
+      </FlexItem>
+    </Flex>
+      }
   </Grid>
 );
 

@@ -35,7 +35,7 @@ test('Can update to Airgapped type', async (done) => {
     })
     .reply(200, updateCdnConfigurationSuccessResponse);
 
-  expect(getByLabelText(updateButtonName)).toHaveAttribute('aria-disabled', 'false');
+  expect(getByLabelText(updateButtonName)).toBeEnabled();
 
   const updateButton = getByLabelText(updateButtonName);
   fireEvent.click(updateButton);

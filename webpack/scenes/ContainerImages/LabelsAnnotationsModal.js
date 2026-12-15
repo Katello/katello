@@ -2,13 +2,15 @@ import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import { translate as __ } from 'foremanReact/common/I18n';
 import {
-  Modal,
-  ModalVariant,
   Button,
   Label,
   Flex,
   FlexItem,
 } from '@patternfly/react-core';
+import {
+  Modal,
+  ModalVariant,
+} from '@patternfly/react-core/deprecated';
 
 const LabelsAnnotationsModal = ({
   show, setIsOpen, digest, labels, annotations,

@@ -7,8 +7,8 @@ import {
   DescriptionListTerm,
   DescriptionListGroup,
   DescriptionListDescription,
-  Text,
-  TextVariants,
+  Content,
+  ContentVariants,
 } from '@patternfly/react-core';
 import CardTemplate from 'foremanReact/components/HostDetails/Templates/CardItem/CardTemplate';
 import { TranslatedPlural } from '../../../Table/components/TranslatedPlural';
@@ -24,9 +24,9 @@ const HostDisks = ({ blockDevices }) => {
   return (
     <>
       <DescriptionListTerm>{__('Storage')}</DescriptionListTerm>
-      <Text component={TextVariants.h4} ouiaId="storage-text">
+      <Content component={ContentVariants.h4} ouiaId="storage-text">
         <TranslatedPlural count={totalDisks} singular={__('disk')} id="total-disks" />
-      </Text>
+      </Content>
     </>
   );
 };

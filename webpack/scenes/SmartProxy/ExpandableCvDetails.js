@@ -2,12 +2,12 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { useDispatch } from 'react-redux';
 import { translate as __ } from 'foremanReact/common/I18n';
-import { Table /* data-codemods */, Thead, Tr, Th, Tbody, Td } from '@patternfly/react-table';
+import { Table, Thead, Tr, Th, Tbody, Td } from '@patternfly/react-table';
 import { CheckCircleIcon, TimesCircleIcon, ExclamationTriangleIcon, InProgressIcon } from '@patternfly/react-icons';
 import { Tooltip, TooltipPosition } from '@patternfly/react-core';
 import LongDateTime from 'foremanReact/components/common/dates/LongDateTime';
 import { urlBuilder } from 'foremanReact/common/urlHelpers';
-import { useSet } from 'foremanReact/components/PF4/TableIndexPage/Table/TableHooks';
+import { useSet } from 'foremanReact/components/PF/TableIndexPage/Table/TableHooks';
 import ContentViewIcon from '../ContentViews/components/ContentViewIcon';
 import ExpandedSmartProxyRepositories from './ExpandedSmartProxyRepositories';
 import { updateSmartProxyContentCounts, repairSmartProxyContent } from './SmartProxyContentActions';
@@ -84,7 +84,7 @@ const ExpandableCvDetails = ({
         if (upToDate === false || upToDate === 'partial') {
           upToDateVal = (
             <Tooltip position={TooltipPosition.top} content={__('Content view not synced to capsule')}>
-              <TimesCircleIcon style={{ color: 'red' }} />
+              <TimesCircleIcon style={{ color: 'var(--pf-t--global--icon--color--status--danger--default)' }} />
             </Tooltip>
           );
         } else if (upToDate === true) {
@@ -92,32 +92,32 @@ const ExpandableCvDetails = ({
           if (lastSyncResult === 'warning') {
             upToDateVal = (
               <Tooltip position={TooltipPosition.top} content={__('Last sync finished with warnings')}>
-                <ExclamationTriangleIcon style={{ color: 'orange' }} />
+                <ExclamationTriangleIcon style={{ color: 'var(--pf-t--global--icon--color--status--warning--default)' }} />
               </Tooltip>
             );
           } else if (lastSyncResult === 'in progress' || lastSyncResult === 'pending') {
             upToDateVal = (
               <Tooltip position={TooltipPosition.top} content={__('Sync in progress')}>
-                <InProgressIcon style={{ color: 'blue' }} />
+                <InProgressIcon style={{ color: 'var(--pf-t--global--icon--color--status--info--default)' }} />
               </Tooltip>
             );
           } else if (lastSyncResult === 'error' || lastSyncResult === 'failed') {
             upToDateVal = (
               <Tooltip position={TooltipPosition.top} content={__('Last sync failed')}>
-                <TimesCircleIcon style={{ color: 'red' }} />
+                <TimesCircleIcon style={{ color: 'var(--pf-t--global--icon--color--status--danger--default)' }} />
               </Tooltip>
             );
           } else {
             upToDateVal = (
               <Tooltip position={TooltipPosition.top} content={__('Successfully synced')}>
-                <CheckCircleIcon style={{ color: 'green' }} />
+                <CheckCircleIcon style={{ color: 'var(--pf-t--global--icon--color--status--success--default)' }} />
               </Tooltip>
             );
           }
         } else {
           upToDateVal = (
             <Tooltip position={TooltipPosition.top} content={__('Content view not synced to capsule')}>
-              <TimesCircleIcon style={{ color: 'red' }} />
+              <TimesCircleIcon style={{ color: 'var(--pf-t--global--icon--color--status--danger--default)' }} />
             </Tooltip>
           );
         }

@@ -1,6 +1,5 @@
 import React from 'react';
-import { render } from 'react-testing-lib-wrapper';
-import * as hooks from 'foremanReact/components/PF4/TableIndexPage/Table/TableHooks';
+import { renderWithRedux } from 'react-testing-lib-wrapper';
 import ContentViewDetailsCard from '../ContentViewDetailsCard';
 
 const baseHostDetails = {
@@ -42,12 +41,8 @@ const baseHostDetails = {
   },
 };
 
-beforeEach(() => {
-  jest.spyOn(hooks, 'useUrlParams').mockImplementation(() => ({}));
-});
-
 test('shows content view details when host is registered', () => {
-  const { getByText } = render(<ContentViewDetailsCard hostDetails={baseHostDetails} />);
+  const { getByText } = renderWithRedux(<ContentViewDetailsCard hostDetails={baseHostDetails} />);
   expect(getByText('Version 1.0 (latest)')).toBeInTheDocument();
 });
 
@@ -57,7 +52,7 @@ test('does not show content view details when host is not registered', () => {
     ...baseHostDetails,
     subscription_facet_attributes: undefined,
   };
-  const { queryByText } = render(<ContentViewDetailsCard hostDetails={hostDetails} />);
+  const { queryByText } = renderWithRedux(<ContentViewDetailsCard hostDetails={hostDetails} />);
   expect(queryByText('Version 1.0')).toBeNull();
 });
 
@@ -78,7 +73,8 @@ test('shows when the CV in use is not the latest version', () => {
       ],
     },
   };
-  const { getByText, queryByText } = render(<ContentViewDetailsCard hostDetails={hostDetails} />);
+  const { getByText, queryByText } =
+    renderWithRedux(<ContentViewDetailsCard hostDetails={hostDetails} />);
   expect(getByText('Version 1.0')).toBeInTheDocument();
   expect(queryByText('Version 1.0 (latest)')).toBeNull();
 });
@@ -101,7 +97,7 @@ test('does not show version info when using Default Organization View', () => {
     },
   };
 
-  const { queryByText } = render(<ContentViewDetailsCard hostDetails={hostDetails} />);
+  const { queryByText } = renderWithRedux(<ContentViewDetailsCard hostDetails={hostDetails} />);
   expect(queryByText('Default Organization View')).toBeInTheDocument();
   expect(queryByText(/^Version \d/)).toBeNull();
 });

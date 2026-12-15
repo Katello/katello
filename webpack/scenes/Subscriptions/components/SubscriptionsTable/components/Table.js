@@ -13,12 +13,12 @@ import {
 } from '@patternfly/react-core';
 import { AngleDownIcon, AngleRightIcon, PencilAltIcon } from '@patternfly/react-icons';
 import { Tr, Td } from '@patternfly/react-table';
-import TableIndexPage from 'foremanReact/components/PF4/TableIndexPage/TableIndexPage';
-import { Table as TableIndexTable } from 'foremanReact/components/PF4/TableIndexPage/Table/Table';
+import TableIndexPage from 'foremanReact/components/PF/TableIndexPage/TableIndexPage';
+import { Table as TableIndexTable } from 'foremanReact/components/PF/TableIndexPage/Table/Table';
 import {
   useTableIndexAPIResponse,
   useSetParamsAndApiAndSearch,
-} from 'foremanReact/components/PF4/TableIndexPage/Table/TableIndexHooks';
+} from 'foremanReact/components/PF/TableIndexPage/Table/TableIndexHooks';
 import { translate as __, sprintf } from 'foremanReact/common/I18n';
 import { STATUS } from 'foremanReact/constants';
 import { noop } from 'foremanReact/common/helpers';

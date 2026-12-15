@@ -129,7 +129,7 @@ describe('With tracer installed', () => {
       .reply(201, mockResolveTraceTask);
 
 
-    const { getByText, getByLabelText } = renderWithRedux(
+    const { getByLabelText, getByRole } = renderWithRedux(
       <TracesTab />,
       renderOptions(true),
     );
@@ -142,10 +142,10 @@ describe('With tracer installed', () => {
     fireEvent.click(traceCheckbox);
     expect(traceCheckbox.checked).toEqual(true);
 
-    const restartAppButton = getByText('Restart app');
+    const restartAppButton = getByRole('button', { name: 'Restart app' });
     // wait 50ms so that the button is enabled
     await waitFor(() => {
-      expect(restartAppButton.parentElement).not.toHaveClass('pf-m-disabled');
+      expect(restartAppButton).toBeEnabled();
       restartAppButton.click();
     });
 
@@ -392,7 +392,7 @@ describe('With tracer installed', () => {
       .query(true)
       .reply(200, mockTraceData);
 
-    const { getByLabelText, queryByText } = renderWithRedux(
+    const { getByLabelText, getByText } = renderWithRedux(
       <TracesTab />,
       renderOptions(true),
     );
@@ -407,7 +407,7 @@ describe('With tracer installed', () => {
     await act(async () => {
       fireEvent.click(actionMenu);
     });
-    const viaCustomizedRexAction = queryByText('Restart via customized remote execution');
+    const viaCustomizedRexAction = getByText('Restart via customized remote execution').closest('a');
 
     expect(viaCustomizedRexAction).toBeInTheDocument();
     expect(viaCustomizedRexAction).toHaveAttribute(
@@ -460,15 +460,15 @@ describe('Without tracer installed', () => {
   });
 
   test('Shows Enable Tracer modal', async () => {
-    const { getByText, queryByText } = renderWithRedux(<TracesTab />, renderOptions(false));
+    const { getByRole, queryByText } = renderWithRedux(<TracesTab />, renderOptions(false));
 
     await patientlyWaitFor(() => expect(queryByText('Traces are not enabled')).toBeInTheDocument());
-    const enableTracesButton = getByText('Enable Traces');
-    enableTracesButton.click();
+    const enableTracesButton = getByRole('button', { name: 'Enable Traces' });
+    fireEvent.click(enableTracesButton);
     expect(queryByText('via remote execution')).toBeInTheDocument();
 
     const cancelLink = queryByText('Cancel');
-    cancelLink.click();
+    fireEvent.click(cancelLink);
     expect(queryByText('via remote execution')).not.toBeInTheDocument();
   });
 
@@ -477,12 +477,12 @@ describe('Without tracer installed', () => {
       .post(jobInvocations)
       .reply(201, mockJobInvocationStatus);
 
-    const { getByText, getByRole, queryByText }
+    const { getByRole, queryByText }
       = renderWithRedux(<TracesTab />, renderOptions(false));
 
     await patientlyWaitFor(() => expect(queryByText('Traces are not enabled')).toBeInTheDocument());
-    const enableTracesButton = getByText('Enable Traces');
-    enableTracesButton.click();
+    const enableTracesButton = getByRole('button', { name: 'Enable Traces' });
+    fireEvent.click(enableTracesButton);
     expect(queryByText('via remote execution')).toBeVisible();
 
     const enableTracesModalButton = getByRole('button', { name: 'Enable Tracer' });
@@ -494,12 +494,12 @@ describe('Without tracer installed', () => {
   });
 
   test('Detects if tracer package is not available to install', async () => {
-    const { getByText, queryByText }
+    const { getByText, getByRole, queryByText }
       = renderWithRedux(<TracesTab />, renderOptions(false));
 
     await patientlyWaitFor(() => expect(queryByText('Traces are not enabled')).toBeInTheDocument());
-    const enableTracesButton = getByText('Enable Traces');
-    enableTracesButton.click();
+    const enableTracesButton = getByRole('button', { name: 'Enable Traces' });
+    fireEvent.click(enableTracesButton);
 
     expect(getByText('Before continuing, ensure that all of the following prerequisites are met:')).toBeInTheDocument();
   });
@@ -513,32 +513,32 @@ describe('Without tracer installed', () => {
       },
     };
 
-    const { getByText, queryByText }
+    const { getByRole, queryByText }
       = renderWithRedux(<TracesTab />, buildRenderOptions(rpmAvailableResponse));
 
     await patientlyWaitFor(() => expect(queryByText('Traces are not enabled')).toBeInTheDocument());
-    const enableTracesButton = getByText('Enable Traces');
-    enableTracesButton.click();
+    const enableTracesButton = getByRole('button', { name: 'Enable Traces' });
+    fireEvent.click(enableTracesButton);
 
     expect(queryByText('Before continuing, ensure that all of the following prerequisites are met:')).not.toBeInTheDocument();
   });
 
   test('Can enable tracer via customized remote execution', async () => {
     const feature = REX_FEATURES.KATELLO_PACKAGE_INSTALL;
-    const { getByText, getByRole, queryByText }
+    const { getByRole, queryByText }
       = renderWithRedux(<TracesTab />, renderOptions(false));
 
     await patientlyWaitFor(() => expect(queryByText('Traces are not enabled')).toBeInTheDocument());
-    const enableTracesButton = getByText('Enable Traces');
-    enableTracesButton.click();
+    const enableTracesButton = getByRole('button', { name: 'Enable Traces' });
+    fireEvent.click(enableTracesButton);
 
     const dropdown = queryByText('via remote execution');
     await act(async () => fireEvent.click(dropdown));
 
     const viaCustomizedRex = queryByText('via customized remote execution');
     expect(viaCustomizedRex).toBeVisible();
-    viaCustomizedRex.click();
-    expect(queryByText('via remote execution')).not.toBeInTheDocument();
+    fireEvent.click(viaCustomizedRex);
+    await patientlyWaitFor(() => expect(queryByText('via remote execution')).not.toBeInTheDocument());
 
     const enableTracesModalLink = getByRole('link', { name: 'Enable Tracer' });
     expect(enableTracesModalLink)
@@ -546,7 +546,7 @@ describe('Without tracer installed', () => {
         'href',
         `/job_invocations/new?feature=${feature}&search=name%20%5E%20(${hostName})&inputs%5Bpackage%5D=katello-host-tools-tracer`,
       );
-    enableTracesModalLink.click();
+    fireEvent.click(enableTracesModalLink);
     expect(enableTracesModalLink).toHaveClass('pf-m-in-progress');
   });
 });
@@ -560,11 +560,11 @@ describe('Without tracer installed on a DEB host', () => {
   });
 
   test('Shows DEB-specific prerequisites when deb tracer package is not available', async () => {
-    const { getByText, queryByText }
+    const { getByText, getByRole, queryByText }
       = renderWithRedux(<TracesTab />, buildRenderOptions(tracerNotInstalledDebResponse));
 
     await patientlyWaitFor(() => expect(queryByText('Traces are not enabled')).toBeInTheDocument());
-    getByText('Enable Traces').click();
+    fireEvent.click(getByRole('button', { name: 'Enable Traces' }));
 
     expect(getByText('Before continuing, ensure that all of the following prerequisites are met:')).toBeInTheDocument();
     expect(queryByText('The Foreman Client DEB repository is enabled and synced.')).toBeInTheDocument();
@@ -580,11 +580,11 @@ describe('Without tracer installed on a DEB host', () => {
       },
     };
 
-    const { getByText, queryByText }
+    const { getByRole, queryByText }
       = renderWithRedux(<TracesTab />, buildRenderOptions(debAvailableResponse));
 
     await patientlyWaitFor(() => expect(queryByText('Traces are not enabled')).toBeInTheDocument());
-    getByText('Enable Traces').click();
+    fireEvent.click(getByRole('button', { name: 'Enable Traces' }));
 
     expect(queryByText('Before continuing, ensure that all of the following prerequisites are met:')).not.toBeInTheDocument();
   });

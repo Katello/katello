@@ -77,7 +77,7 @@ test('Save button is disabled by default', async (done) => {
   await patientlyWaitFor(() => {
     const saveButton = getAllByRole('button', { name: 'Save' })[0];
     expect(saveButton).toBeInTheDocument();
-    expect(saveButton).toHaveAttribute('aria-disabled', 'true');
+    expect(saveButton).toBeDisabled();
   });
 
   assertNockRequest(releasesScope);
@@ -111,7 +111,7 @@ test('Save button is enabled when a field is changed', async (done) => {
 
   await patientlyWaitFor(() => {
     const saveButton = getAllByRole('button', { name: 'Save' })[0];
-    expect(saveButton).toHaveAttribute('aria-disabled', 'false');
+    expect(saveButton).toBeEnabled();
   });
 
   assertNockRequest(releasesScope);
@@ -180,7 +180,7 @@ test('Dropdown selection updates value correctly', async (done) => {
   // Verify the Save button is now enabled
   await patientlyWaitFor(() => {
     const saveButton = getAllByRole('button', { name: 'Save' })[0];
-    expect(saveButton).toHaveAttribute('aria-disabled', 'false');
+    expect(saveButton).toBeEnabled();
   });
 
   assertNockRequest(releasesScope);
@@ -279,7 +279,7 @@ test('Submitting multiple changed fields triggers correct API calls', async () =
   // Save button should be enabled
   await patientlyWaitFor(() => {
     const saveButton = getAllByRole('button', { name: 'Save' })[0];
-    expect(saveButton).toHaveAttribute('aria-disabled', 'false');
+    expect(saveButton).toBeEnabled();
   });
 
   // Click Save
@@ -333,7 +333,7 @@ test("Selecting '(unset)' option in dropdown sends expected value", async () => 
   await patientlyWaitFor(() => {
     expect(roleSelect.value).toBe('');
     const saveButton = getAllByRole('button', { name: 'Save' })[0];
-    expect(saveButton).toHaveAttribute('aria-disabled', 'false');
+    expect(saveButton).toBeEnabled();
   });
 });
 
@@ -379,10 +379,10 @@ test('Save button shows loading and is disabled during API call', async () => {
   // Check that Save button is disabled and has loading state
   await patientlyWaitFor(() => {
     const saveButton = getAllByRole('button', { name: 'Save' })[0];
-    expect(saveButton).toHaveAttribute('aria-disabled', 'true');
+    expect(saveButton).toBeDisabled();
     // PatternFly Button with isLoading adds a spinner, check that button is disabled during loading
     expect(saveButton.classList.contains('pf-m-progress') ||
-           saveButton.getAttribute('aria-disabled') === 'true').toBeTruthy();
+           saveButton.disabled).toBeTruthy();
   });
 
   // Wait for API call to finish and modal to close

@@ -1,6 +1,13 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { Modal, ModalVariant, Button, TextContent, Text } from '@patternfly/react-core';
+import {
+  Button,
+  Content,
+} from '@patternfly/react-core';
+import {
+  Modal,
+  ModalVariant,
+} from '@patternfly/react-core/deprecated';
 import { translate as __ } from 'foremanReact/common/I18n';
 import ManifestRepositoriesTable from './ManifestRepositoriesTable';
 
@@ -26,11 +33,9 @@ const PullablePathsModal = ({
       ]}
     >
       <>
-        <TextContent>
-          <Text ouiaId="pullable-paths-description">
-            {__('Copy this to pull the specific image version from your published content view, ensuring consistency across your deployments.')}
-          </Text>
-        </TextContent>
+        <Content component="p" ouiaId="pullable-paths-description">
+          {__('Copy this to pull the specific image version from your published content view, ensuring consistency across your deployments.')}
+        </Content>
         <ManifestRepositoriesTable repositories={repositories} tagName={tagName} />
       </>
     </Modal>

@@ -39,13 +39,12 @@ const SyncProgressCell = ({ repo, onCancelSync }) => {
       </FlexItem>
       <FlexItem>
         <Button
+          icon={<TimesIcon />}
           variant="plain"
           aria-label={__('Cancel sync')}
           onClick={() => onCancelSync(id)}
           ouiaId={`cancel-sync-${id}`}
-        >
-          <TimesIcon />
-        </Button>
+        />
       </FlexItem>
     </Flex>
   );

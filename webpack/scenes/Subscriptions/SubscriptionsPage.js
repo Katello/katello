@@ -7,7 +7,7 @@ import { Popover, Title, Button } from '@patternfly/react-core';
 import { OutlinedQuestionCircleIcon } from '@patternfly/react-icons';
 import ModalProgressBar from 'foremanReact/components/common/ModalProgressBar';
 import PermissionDenied from 'foremanReact/components/PermissionDenied';
-import { useCurrentUserTablePreferences } from 'foremanReact/components/PF4/TableIndexPage/Table/TableIndexHooks';
+import { useCurrentUserTablePreferences } from 'foremanReact/components/PF/TableIndexPage/Table/TableIndexHooks';
 import { selectAPIResponse } from 'foremanReact/redux/API/APISelectors';
 import ManageManifestModal from './Manifest/';
 import SubscriptionsTable from './components/SubscriptionsTable/SubscriptionsTable';

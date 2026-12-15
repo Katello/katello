@@ -64,7 +64,7 @@ test('Can call API and display details on load', async () => {
   });
 
   const scanButton = screen.getByLabelText('scan_flatpak_remote');
-  expect(scanButton).toHaveAttribute('aria-disabled', 'false');
+  expect(scanButton).toBeEnabled();
 
   await patientlyWaitFor(() => {
     expect(getByText(`${frDetailData.last_scan_words} ago`)).toBeInTheDocument();
@@ -115,7 +115,7 @@ test('Can call API and display in progress scan state', async () => {
   expect(queryByText(`${frDetailData.last_scan_words} ago`)).not.toBeInTheDocument();
 
   const scanButton = screen.getByLabelText('scan_flatpak_remote');
-  expect(scanButton).toHaveAttribute('aria-disabled', 'true');
+  expect(scanButton).toBeDisabled();
   expect(scanButton).toHaveClass('pf-m-in-progress');
 
   unmount();

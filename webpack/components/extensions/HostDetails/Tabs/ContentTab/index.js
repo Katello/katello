@@ -15,7 +15,7 @@ const ContentTab = ({ location: { pathname } }) => {
     SECONDARY_TABS?.filter(tab => !tab.hideTab?.({ hostDetails })) ?? [];
   return (
     <PageSection
-      variant="light"
+      hasBodyWrapper={false}
       padding={{ default: 'noPadding' }}
       className="host-content-tabs-section"
     >
@@ -24,7 +24,7 @@ const ContentTab = ({ location: { pathname } }) => {
         ouiaId="host-content-tabs"
         className="margin-0-24"
         onSelect={(evt, subTab) => hashHistory.push(subTab)}
-        isSecondary
+        isSubtab
         activeKey={activeTab(pathname)}
       >
         {filteredTabs.map(({ key, title }) => (

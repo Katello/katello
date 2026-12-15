@@ -10,12 +10,12 @@ import {
   Split,
   SplitItem,
   Button,
-} from '@patternfly/react-core';
-import {
   Dropdown,
   DropdownItem,
-  KebabToggle,
-} from '@patternfly/react-core/deprecated';
+  DropdownList,
+  MenuToggle,
+} from '@patternfly/react-core';
+import { EllipsisVIcon } from '@patternfly/react-icons';
 import { STATUS } from 'foremanReact/constants';
 import { translate as __ } from 'foremanReact/common/I18n';
 import onSelect from '../../../../components/Table/helpers';
@@ -211,23 +211,33 @@ const CVDebFilterContent = ({
                   </SplitItem>
                   <SplitItem>
                     <Dropdown
-                      ouiaId="bulk-actions-dropdown"
-                      toggle={<KebabToggle aria-label="bulk_actions" onToggle={toggleBulkAction} />}
+                      containerOuiaId="bulk-actions-dropdown"
                       isOpen={bulkActionOpen}
-                      isPlain
-                      dropdownItems={[
+                      onSelect={() => setBulkActionOpen(false)}
+                      onOpenChange={setBulkActionOpen}
+                      toggle={toggleRef => (
+                        <MenuToggle
+                          ref={toggleRef}
+                          variant="plain"
+                          aria-label="bulk_actions"
+                          onClick={toggleBulkAction}
+                          isExpanded={bulkActionOpen}
+                          icon={<EllipsisVIcon />}
+                        />
+                      )}
+                    >
+                      <DropdownList>
                         <DropdownItem
                           ouiaId="bulk-remove-dropdown-item"
                           aria-label="bulk_remove"
                           key="bulk_remove"
                           isDisabled={!hasSelected}
-                          component="button"
                           onClick={bulkRemove}
                         >
                           {__('Remove')}
-                        </DropdownItem>]
-                      }
-                    />
+                        </DropdownItem>
+                      </DropdownList>
+                    </Dropdown>
                   </SplitItem>
                 </Split>
                 {modalOpen &&

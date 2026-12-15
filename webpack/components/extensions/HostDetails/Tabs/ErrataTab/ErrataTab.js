@@ -10,15 +10,17 @@ import {
   Tooltip,
   ToggleGroup,
   ToggleGroupItem,
-} from '@patternfly/react-core';
-import {
   Dropdown,
   DropdownItem,
-  KebabToggle,
-  DropdownToggle,
-  DropdownToggleAction,
-} from '@patternfly/react-core/deprecated';
-import { TimesIcon, CheckIcon } from '@patternfly/react-icons';
+  DropdownList,
+  MenuToggle,
+  MenuToggleAction,
+} from '@patternfly/react-core';
+import {
+  TimesIcon,
+  CheckIcon,
+  EllipsisVIcon,
+} from '@patternfly/react-icons';
 import {
   TableVariant,
   TableText,
@@ -36,8 +38,8 @@ import { selectAPIResponse } from 'foremanReact/redux/API/APISelectors';
 import IsoDate from 'foremanReact/components/common/dates/IsoDate';
 import { urlBuilder } from 'foremanReact/common/urlHelpers';
 import { propsToCamelCase } from 'foremanReact/common/helpers';
-import { useSet, useBulkSelect, useUrlParams } from 'foremanReact/components/PF4/TableIndexPage/Table/TableHooks';
-import { useTableSort } from 'foremanReact/components/PF4/Helpers/useTableSort';
+import { useSet, useBulkSelect, useUrlParams } from 'foremanReact/components/PF/TableIndexPage/Table/TableHooks';
+import { useTableSort } from 'foremanReact/components/PF/Helpers/useTableSort';
 import SelectableDropdown from '../../../../SelectableDropdown';
 import TableWrapper from '../../../../../components/Table/TableWrapper';
 import { ErrataType, ErrataSeverity } from '../../../../../components/Errata';
@@ -314,7 +316,6 @@ export const ErrataTab = () => {
       aria-label="bulk_add"
       ouiaId="bulk_add"
       key="bulk_add"
-      component="button"
       onClick={recalculateErrata}
     >
       {__('Refresh errata applicability')}
@@ -326,7 +327,6 @@ export const ErrataTab = () => {
       aria-label="apply_via_remote_execution"
       ouiaId="apply_via_remote_execution"
       key="apply_via_remote_execution"
-      component="button"
       onClick={applyErrata}
       isDisabled={selectedCount === 0}
     >
@@ -337,7 +337,7 @@ export const ErrataTab = () => {
       ouiaId="apply_via_customized_remote_execution"
       key="apply_via_customized_remote_execution"
       component="a"
-      href={bulkCustomizedRexUrl()}
+      to={bulkCustomizedRexUrl()}
       isDisabled={selectedCount === 0}
     >
       {__('Apply via customized remote execution')}
@@ -366,35 +366,54 @@ export const ErrataTab = () => {
             <ActionListItem>
               <Dropdown
                 aria-label="errata_dropdown"
-                ouiaId="errata_dropdown"
-                toggle={
-                  <DropdownToggle
+                containerOuiaId="errata_dropdown"
+                isOpen={isActionOpen}
+                onSelect={() => setIsActionOpen(false)}
+                onOpenChange={setIsActionOpen}
+                toggle={toggleRef => (
+                  <MenuToggle
+                    ref={toggleRef}
+                    variant="primary"
                     aria-label="expand_errata_toggle"
                     ouiaId="expand_errata_toggle"
-                    splitButtonItems={[
-                      <DropdownToggleAction key="action" aria-label="bulk_actions" onClick={applyErrata}>
-                        {__('Apply')}
-                      </DropdownToggleAction>,
-                    ]}
-                    splitButtonVariant="action"
-                    toggleVariant="primary"
-                    onToggle={onActionToggle}
                     isDisabled={selectedCount === 0}
+                    onClick={onActionToggle}
+                    isExpanded={isActionOpen}
+                    splitButtonItems={[
+                      <MenuToggleAction isDisabled={selectedCount === 0} key="action" aria-label="bulk_actions" onClick={applyErrata}>
+                        {__('Apply')}
+                      </MenuToggleAction>,
+                    ]}
                   />
-              }
-                isOpen={isActionOpen}
-                dropdownItems={dropdownItems}
-              />
+                )}
+              >
+                <DropdownList>
+                  {dropdownItems}
+                </DropdownList>
+              </Dropdown>
             </ActionListItem>
             {showRecalculate &&
             <ActionListItem>
               <Dropdown
-                ouiaId="bulk-actions-dropdown"
-                toggle={<KebabToggle aria-label="bulk_actions_kebab" onToggle={toggleBulkAction} />}
+                containerOuiaId="bulk-actions-dropdown"
                 isOpen={isBulkActionOpen}
-                isPlain
-                dropdownItems={dropdownKebabItems}
-              />
+                onSelect={() => setIsBulkActionOpen(false)}
+                onOpenChange={setIsBulkActionOpen}
+                toggle={toggleRef => (
+                  <MenuToggle
+                    ref={toggleRef}
+                    variant="plain"
+                    aria-label="bulk_actions_kebab"
+                    onClick={toggleBulkAction}
+                    isExpanded={isBulkActionOpen}
+                    icon={<EllipsisVIcon />}
+                  />
+                )}
+              >
+                <DropdownList>
+                  {dropdownKebabItems}
+                </DropdownList>
+              </Dropdown>
             </ActionListItem>
             }
           </ActionList>

@@ -6,19 +6,19 @@ import {
   Grid,
   GridItem,
   Button,
-} from '@patternfly/react-core';
-import {
   Dropdown,
   DropdownItem,
-  KebabToggle,
-} from '@patternfly/react-core/deprecated';
+  DropdownList,
+  MenuToggle,
+} from '@patternfly/react-core';
+import { EllipsisVIcon } from '@patternfly/react-icons';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { urlBuilder } from 'foremanReact/common/urlHelpers';
 import { STATUS } from 'foremanReact/constants';
 import { Link } from 'react-router-dom';
 import PropTypes from 'prop-types';
 import { first } from 'lodash';
-import { useSelectionSet } from 'foremanReact/components/PF4/TableIndexPage/Table/TableHooks';
+import { useSelectionSet } from 'foremanReact/components/PF/TableIndexPage/Table/TableHooks';
 import TableWrapper from '../../../../components/Table/TableWrapper';
 import InactiveText from '../../components/InactiveText';
 import ContentViewVersionEnvironments from './ContentViewVersionEnvironments';
@@ -316,25 +316,36 @@ const ContentViewVersions = ({ cvId, details }) => {
               </GridItem>
               <GridItem md={4} sm={12}>
                 <Dropdown
-                  toggle={<KebabToggle aria-label="bulk_actions" onToggle={(_event, val) => setKebabOpen(val)} />}
+                  containerOuiaId="cv-versions-bulk-actions"
                   isOpen={kebabOpen}
-                  ouiaId="cv-versions-bulk-actions"
-                  isPlain
-                  dropdownItems={[
+                  onSelect={() => setKebabOpen(false)}
+                  onOpenChange={setKebabOpen}
+                  toggle={toggleRef => (
+                    <MenuToggle
+                      ref={toggleRef}
+                      variant="plain"
+                      aria-label="bulk_actions"
+                      onClick={() => setKebabOpen(prev => !prev)}
+                      isExpanded={kebabOpen}
+                      icon={<EllipsisVIcon />}
+                    />
+                  )}
+                >
+                  <DropdownList>
                     <DropdownItem
                       aria-label="bulk_delete"
                       ouiaId="bulk_delete"
                       key="bulk_delete"
                       isDisabled={selectedCount < 1}
-                      component="button"
                       onClick={() => {
                         setKebabOpen(false);
                         setBulkDeleteModalOpen(true);
                       }}
                     >
                       {__('Delete')}
-                    </DropdownItem>]}
-                />
+                    </DropdownItem>
+                  </DropdownList>
+                </Dropdown>
               </GridItem>
             </Grid>
           )}

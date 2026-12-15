@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import useDeepCompareEffect from 'use-deep-compare-effect';
 import PropTypes from 'prop-types';
 import { shallowEqual, useSelector, useDispatch } from 'react-redux';
@@ -10,15 +10,13 @@ import {
   Split,
   SplitItem,
   Button,
-} from '@patternfly/react-core';
-import {
   Dropdown,
   DropdownItem,
-  KebabToggle,
-  Select,
-  SelectVariant,
-  SelectOption,
-} from '@patternfly/react-core/deprecated';
+  DropdownList,
+  MenuToggle,
+} from '@patternfly/react-core';
+import { SimpleSelect } from '@patternfly/react-templates';
+import { EllipsisVIcon } from '@patternfly/react-icons';
 import { STATUS } from 'foremanReact/constants';
 import { translate as __ } from 'foremanReact/common/I18n';
 
@@ -36,7 +34,7 @@ import getContentViewDetails, {
   deleteContentViewFilterRules, addContentViewFilterRules,
 } from '../ContentViewDetailActions';
 import AffectedRepositoryTable from './AffectedRepositories/AffectedRepositoryTable';
-import { ADDED, ALL_STATUSES, NOT_ADDED } from '../../ContentViewsConstants';
+import { ALL_ADDED_NOT_ADDED } from '../../ContentViewsConstants';
 import { hasPermission } from '../../helpers';
 
 const CVPackageGroupFilterContent = ({
@@ -59,7 +57,6 @@ const CVPackageGroupFilterContent = ({
   const [activeTabKey, setActiveTabKey] = useState(0);
   const loading = status === STATUS.PENDING;
   const [bulkActionOpen, setBulkActionOpen] = useState(false);
-  const [selectOpen, setSelectOpen] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const deselectAll = () => setRows(rows.map(row => ({ ...row, selected: false })));
   const toggleBulkAction = () => setBulkActionOpen(prevState => !prevState);
@@ -76,13 +73,14 @@ const CVPackageGroupFilterContent = ({
     __('Status'),
   ];
 
-  const allAddedNotAdded = [
-    ALL_STATUSES,
-    ADDED,
-    NOT_ADDED,
-  ];
 
-  const selectedAdded = allAddedNotAdded[selectedIndex];
+  const selectedAdded = ALL_ADDED_NOT_ADDED[selectedIndex];
+  const addedNotAddedOptions = useMemo(() => ALL_ADDED_NOT_ADDED.map(item => ({
+    value: item,
+    content: item,
+    'aria-label': item,
+    selected: item === ALL_ADDED_NOT_ADDED[selectedIndex],
+  })), [selectedIndex]);
 
   const fetchItems = useCallback((params) => {
     const adjustedParams = { ...params };
@@ -232,7 +230,7 @@ const CVPackageGroupFilterContent = ({
             ouiaId="content-view-package-group-filter-table"
             additionalListeners={[selectedIndex]}
             activeFilters={[selectedAdded]}
-            defaultFilters={[allAddedNotAdded[0]]}
+            defaultFilters={[ALL_ADDED_NOT_ADDED[0]]}
             cells={columnHeaders}
             variant={TableVariant.compact}
             autocompleteEndpoint="/katello/api/v2/package_groups"
@@ -245,21 +243,12 @@ const CVPackageGroupFilterContent = ({
                 status === STATUS.RESOLVED && rows.length !== 0 &&
                 <Split hasGutter>
                   <SplitItem data-testid="allAddedNotAdded">
-                    <Select
-                      variant={SelectVariant.single}
-                      onToggle={(_event, val) => setSelectOpen(val)}
-                      ouiaId="allAddedNotAdded"
-                      onSelect={(_event, selection) => {
-                        setSelectedIndex(allAddedNotAdded.indexOf(selection));
-                        setSelectOpen(false);
-                      }}
-                      selections={allAddedNotAdded[selectedIndex]}
-                      isOpen={selectOpen}
-                      isCheckboxSelectionBadgeHidden
-                    >
-                      {allAddedNotAdded.map(item =>
-                        <SelectOption aria-label={item} key={item} value={item} />)}
-                    </Select>
+                    <SimpleSelect
+                      toggleProps={{ ouiaId: 'allAddedNotAdded' }}
+                      initialOptions={addedNotAddedOptions}
+                      onSelect={(_event, selection) =>
+                        setSelectedIndex(ALL_ADDED_NOT_ADDED.indexOf(selection))}
+                    />
                   </SplitItem>
                   <SplitItem>
                     <Button
@@ -274,16 +263,27 @@ const CVPackageGroupFilterContent = ({
                   </SplitItem>
                   <SplitItem>
                     <Dropdown
-                      toggle={<KebabToggle aria-label="bulk_actions" onToggle={toggleBulkAction} />}
+                      containerOuiaId="cv-package-group-filter-bulk-actions-dropdown"
                       isOpen={bulkActionOpen}
-                      ouiaId="cv-package-group-filter-bulk-actions-dropdown"
-                      isPlain
-                      dropdownItems={[
-                        <DropdownItem ouiaId="bulk_remove" aria-label="bulk_remove" key="bulk_remove" isDisabled={!hasAddedSelected} component="button" onClick={bulkRemove}>
+                      onSelect={() => setBulkActionOpen(false)}
+                      onOpenChange={setBulkActionOpen}
+                      toggle={toggleRef => (
+                        <MenuToggle
+                          ref={toggleRef}
+                          variant="plain"
+                          aria-label="bulk_actions"
+                          onClick={toggleBulkAction}
+                          isExpanded={bulkActionOpen}
+                          icon={<EllipsisVIcon />}
+                        />
+                      )}
+                    >
+                      <DropdownList>
+                        <DropdownItem ouiaId="bulk_remove" aria-label="bulk_remove" key="bulk_remove" isDisabled={!hasAddedSelected} onClick={bulkRemove}>
                           {__('Remove')}
-                        </DropdownItem>]
-                    }
-                    />
+                        </DropdownItem>
+                      </DropdownList>
+                    </Dropdown>
                   </SplitItem>
                 </Split>
             }

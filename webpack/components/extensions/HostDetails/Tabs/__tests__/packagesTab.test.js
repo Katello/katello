@@ -1,6 +1,5 @@
 import React from 'react';
 import { renderWithRedux, patientlyWaitFor, fireEvent, act, within } from 'react-testing-lib-wrapper';
-import * as hooks from 'foremanReact/components/PF4/TableIndexPage/Table/TableHooks';
 import { nockInstance, assertNockRequest, mockForemanAutocomplete } from '../../../../../test-utils/nockWrapper';
 import { foremanApi } from '../../../../../services/api';
 import { HOST_PACKAGES_KEY, PACKAGES_SEARCH_QUERY, SELECTED_UPDATE_VERSIONS } from '../PackagesTab/HostPackagesConstants';
@@ -195,7 +194,7 @@ test('Can upgrade a package via remote execution', async (done) => {
   });
 
   const kebabDropdown = getByLabelText('Kebab toggle');
-  kebabDropdown.click();
+  fireEvent.click(kebabDropdown);
 
   await patientlyWaitFor(() => expect(getByText('Upgrade via remote execution')).toBeInTheDocument());
   const rexAction = getByText('Upgrade via remote execution');
@@ -242,7 +241,7 @@ test('Can upgrade a package via customized remote execution', async (done) => {
   });
 
   const kebabDropdown = getByLabelText('Kebab toggle');
-  kebabDropdown.click();
+  fireEvent.click(kebabDropdown);
 
   const rexAction = getByText('Upgrade via customized remote execution');
   const feature = REX_FEATURES.KATELLO_PACKAGE_UPDATE;
@@ -334,9 +333,9 @@ test('Can bulk remove a package via remote execution', async (done) => {
 
   await patientlyWaitFor(() => expect(getAllByText(firstPackage.name)[0]).toBeInTheDocument());
 
-  getByRole('checkbox', { name: 'Select row 0' }).click();
+  fireEvent.click(getByRole('checkbox', { name: 'Select row 0' }));
   expect(getByLabelText('Select row 0').checked).toEqual(true);
-  getByRole('checkbox', { name: 'Select row 1' }).click();
+  fireEvent.click(getByRole('checkbox', { name: 'Select row 1' }));
   expect(getByLabelText('Select row 1').checked).toEqual(true);
 
   const kebabDropdown = getByRole('button', { name: 'bulk_actions' });
@@ -377,7 +376,6 @@ test('Can bulk upgrade via remote execution', async (done) => {
     .reply(201);
 
   const {
-    getAllByRole,
     getAllByText,
     getByRole,
     getByLabelText,
@@ -385,12 +383,12 @@ test('Can bulk upgrade via remote execution', async (done) => {
 
   await patientlyWaitFor(() => expect(getAllByText(firstPackage.name)[0]).toBeInTheDocument());
 
-  getByRole('checkbox', { name: 'Select row 0' }).click();
+  fireEvent.click(getByRole('checkbox', { name: 'Select row 0' }));
   expect(getByLabelText('Select row 0').checked).toEqual(true);
-  getByRole('checkbox', { name: 'Select row 1' }).click();
+  fireEvent.click(getByRole('checkbox', { name: 'Select row 1' }));
   expect(getByLabelText('Select row 1').checked).toEqual(true);
 
-  const upgradeDropdown = getAllByRole('button', { name: 'Select' })[1];
+  const upgradeDropdown = getByRole('button', { name: 'Select' });
   fireEvent.click(upgradeDropdown);
   const rexAction = getByLabelText('bulk_upgrade_rex');
   expect(rexAction).toBeInTheDocument();
@@ -413,7 +411,6 @@ test('Can bulk upgrade via customized remote execution', async (done) => {
     .reply(200, mockPackagesData);
 
   const {
-    getAllByRole,
     getAllByText,
     getByRole,
     getByLabelText,
@@ -426,12 +423,12 @@ test('Can bulk upgrade via customized remote execution', async (done) => {
   const job =
     `/job_invocations/new?feature=${feature}&search=name%20%5E%20(${hostname})&inputs%5BPackages%20search%20query%5D=id%20%5E%20(${packages})&inputs%5BSelected%20update%20versions%5D=%5B%5D`;
 
-  getByRole('checkbox', { name: 'Select row 0' }).click();
+  fireEvent.click(getByRole('checkbox', { name: 'Select row 0' }));
   expect(getByLabelText('Select row 0').checked).toEqual(true);
-  getByRole('checkbox', { name: 'Select row 1' }).click();
+  fireEvent.click(getByRole('checkbox', { name: 'Select row 1' }));
   expect(getByLabelText('Select row 1').checked).toEqual(true);
 
-  const upgradeDropdown = getAllByRole('button', { name: 'Select' })[1];
+  const upgradeDropdown = getByRole('button', { name: 'Select' });
   fireEvent.click(upgradeDropdown);
   expect(upgradeDropdown).not.toHaveAttribute('disabled');
 
@@ -453,7 +450,6 @@ test('Upgrade is disabled when there are non-upgradable packages selected', asyn
     .reply(200, mockPackagesData);
 
   const {
-    getAllByRole,
     getAllByText,
     getByLabelText,
     getByRole,
@@ -462,12 +458,12 @@ test('Upgrade is disabled when there are non-upgradable packages selected', asyn
   await patientlyWaitFor(() => expect(getAllByText(firstPackage.name)[0]).toBeInTheDocument());
 
   // select an upgradable package
-  getByRole('checkbox', { name: 'Select row 0' }).click();
+  fireEvent.click(getByRole('checkbox', { name: 'Select row 0' }));
   // select an up-to-date package
-  getByRole('checkbox', { name: 'Select row 2' }).click();
+  fireEvent.click(getByRole('checkbox', { name: 'Select row 2' }));
   expect(getByLabelText('Select row 2').checked).toEqual(true);
 
-  const upgradeDropdown = getAllByRole('button', { name: 'Select' })[1];
+  const upgradeDropdown = getByRole('button', { name: 'Select' });
   expect(upgradeDropdown).toHaveAttribute('disabled');
 
   assertNockRequest(autocompleteScope);
@@ -491,11 +487,11 @@ test('Remove is disabled when in select all mode', async (done) => {
   // find and click the select all checkbox
   const selectAllCheckbox = getByRole('checkbox', { name: 'Select all' });
   fireEvent.click(selectAllCheckbox);
-  getByRole('button', { name: 'bulk_actions' }).click();
+  fireEvent.click(getByRole('button', { name: 'bulk_actions' }));
 
   const removeButton = getByRole('menuitem', { name: 'bulk_remove' });
   await patientlyWaitFor(() => expect(removeButton).toBeInTheDocument());
-  expect(removeButton).toHaveAttribute('aria-disabled', 'true');
+  expect(removeButton).toBeDisabled();
 
   assertNockRequest(autocompleteScope);
   assertNockRequest(scope);
@@ -510,18 +506,16 @@ test('Sets initial search query from url params', async (done) => {
     .query({ ...defaultQuery, search: `name=${firstPackage.name}` })
     .reply(200, { ...mockPackagesData, results: [firstPackage] });
 
-  const urlParamsSpy = jest.spyOn(hooks, 'useUrlParams').mockImplementation(() => ({
-    searchParam: `name=${firstPackage.name}`,
-  }));
-
-  const { getAllByText, queryByText } = renderWithRedux(<PackagesTab />, renderOptions());
+  const { getAllByText, queryByText } = renderWithRedux(<PackagesTab />, {
+    ...renderOptions(),
+    routerParams: { initialEntries: [`/?search=${encodeURIComponent(`name=${firstPackage.name}`)}`] },
+  });
 
   await patientlyWaitFor(() => expect(getAllByText(firstPackage.name)[0]).toBeInTheDocument());
   expect(queryByText(secondPackage.name)).not.toBeInTheDocument();
 
   assertNockRequest(autocompleteScope);
   assertNockRequest(scope);
-  urlParamsSpy.mockRestore();
   act(done); // Pass jest callback to confirm test is done
 });
 
@@ -825,8 +819,8 @@ test('Can open containerfile install command modal with selected packages', asyn
 
   await patientlyWaitFor(() => expect(getAllByText(firstPackage.name)[0]).toBeInTheDocument());
 
-  getByRole('checkbox', { name: 'Select row 0' }).click();
-  getByRole('checkbox', { name: 'Select row 1' }).click();
+  fireEvent.click(getByRole('checkbox', { name: 'Select row 0' }));
+  fireEvent.click(getByRole('checkbox', { name: 'Select row 1' }));
 
   const kebabDropdown = getByRole('button', { name: 'bulk_actions' });
   await patientlyWaitFor(() => expect(kebabDropdown).toBeInTheDocument());
@@ -895,7 +889,7 @@ test('Containerfile install command button is disabled when no packages selected
 
   const containerfileButton = getByRole('menuitem', { name: 'containerfile_install_command' });
   await patientlyWaitFor(() => expect(containerfileButton).toBeInTheDocument());
-  expect(containerfileButton).toHaveAttribute('aria-disabled', 'true');
+  expect(containerfileButton).toBeDisabled();
 
   assertNockRequest(autocompleteScope);
   assertNockRequest(scope);

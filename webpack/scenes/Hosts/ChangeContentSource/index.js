@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 
-import { Alert, Grid, GridItem, PageSection, Title, Text, TextContent } from '@patternfly/react-core';
+import { Alert, Grid, GridItem, PageSection, Title, Content } from '@patternfly/react-core';
 
 import { FormattedMessage } from 'react-intl';
 import { translate as __ } from 'foremanReact/common/I18n';
@@ -10,7 +10,7 @@ import { STATUS } from 'foremanReact/constants';
 import BreadcrumbBar from 'foremanReact/components/BreadcrumbBar';
 import Head from 'foremanReact/components/Head';
 import { useForemanHostsPageUrl } from 'foremanReact/Root/Context/ForemanContext';
-import { useUrlParams } from 'foremanReact/components/PF4/TableIndexPage/Table/TableHooks';
+import { useUrlParams } from 'foremanReact/components/PF/TableIndexPage/Table/TableHooks';
 
 import { selectApiDataStatus,
   selectApiContentViewStatus,
@@ -127,8 +127,8 @@ const ChangeContentSourcePage = () => {
         <title>{__('Change host content source')}</title>
       </Head>
       <PageSection
+        hasBodyWrapper={false}
         isFilled
-        variant="light"
       >
         <div className="margin-left-20">
           <BreadcrumbBar
@@ -145,11 +145,9 @@ const ChangeContentSourcePage = () => {
             >
               {__('Change host content source')}
             </Title>
-            <TextContent>
-              <Text ouiaId="change-content-source-description" id="ccs-description">
-                {__('Changing a host\'s content source will change the Smart Proxy from which the host gets its content.')}
-              </Text>
-            </TextContent>
+            <Content component="p" ouiaId="change-content-source-description" id="ccs-description">
+              {__('Changing a host\'s content source will change the Smart Proxy from which the host gets its content.')}
+            </Content>
           </GridItem>
           {noHostSpecified &&
             <GridItem span={8}>

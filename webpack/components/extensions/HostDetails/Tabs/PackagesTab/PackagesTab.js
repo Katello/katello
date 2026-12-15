@@ -6,24 +6,21 @@ import {
   Skeleton,
   Split,
   SplitItem,
-} from '@patternfly/react-core';
-import {
   Dropdown,
   DropdownItem,
-  DropdownSeparator,
-  DropdownToggle,
-  DropdownToggleAction,
-  KebabToggle,
-  Select,
-  SelectOption,
-  SelectVariant,
-} from '@patternfly/react-core/deprecated';
+  DropdownList,
+  MenuToggle,
+  MenuToggleAction,
+  Divider,
+} from '@patternfly/react-core';
 import { TableVariant, Thead, Tbody, Tr, Th, Td, TableText, ActionsColumn } from '@patternfly/react-table';
+import { SimpleSelect } from '@patternfly/react-templates';
+import { EllipsisVIcon } from '@patternfly/react-icons';
 import PropTypes from 'prop-types';
 import { translate as __, sprintf, ngettext as n__ } from 'foremanReact/common/I18n';
 import { selectAPIResponse } from 'foremanReact/redux/API/APISelectors';
-import { useSet, useBulkSelect, useUrlParams } from 'foremanReact/components/PF4/TableIndexPage/Table/TableHooks';
-import { useTableSort } from 'foremanReact/components/PF4/Helpers/useTableSort';
+import { useBulkSelect, useUrlParams } from 'foremanReact/components/PF/TableIndexPage/Table/TableHooks';
+import { useTableSort } from 'foremanReact/components/PF/Helpers/useTableSort';
 import { urlBuilder } from 'foremanReact/common/urlHelpers';
 import SelectableDropdown from '../../../../SelectableDropdown';
 import TableWrapper from '../../../../../components/Table/TableWrapper';
@@ -62,12 +59,9 @@ export const hidePackagesTab = ({ hostDetails }) => !(hostDetails?.operatingsyst
 
 const UpdateVersionsSelect = ({
   packageName,
-  rowIndex,
   selections,
   upgradableVersions,
-  toggleUpgradableVersionSelect,
   onUpgradableVersionSelect,
-  upgradableVersionSelectOpen,
 }) => {
   if (upgradableVersions === null) {
     return <TableText wrapModifier="nowrap">—</TableText>;
@@ -75,53 +69,36 @@ const UpdateVersionsSelect = ({
     return <TableText wrapModifier="nowrap">{upgradableVersions[0]}</TableText>;
   }
 
+  const selectedVersion = selections ?? upgradableVersions[0];
   return (
     <div>
-      <span id="style-select-id">
-        <Select
-          variant={SelectVariant.single}
-          aria-label="upgradable-version-select"
-          ouiaId="upgradable-version-select"
-          onToggle={(_event, isOpen) => toggleUpgradableVersionSelect(isOpen, rowIndex)}
-          onSelect={(event, selected) => {
-            onUpgradableVersionSelect(event, selected, rowIndex, packageName);
-          }}
-          selections={selections}
-          isOpen={upgradableVersionSelectOpen.has(rowIndex)}
-          isPlain
-        >
-          {upgradableVersions.map(version => (
-            <SelectOption
-              key={version}
-              value={version}
-              label={`${version}-version-select-option`}
-            />
-          ))}
-        </Select>
-      </span>
+      <SimpleSelect
+        initialOptions={upgradableVersions.map(version => ({
+          value: version,
+          content: version,
+          selected: version === selectedVersion,
+        }))}
+        onSelect={(event, selected) => {
+          onUpgradableVersionSelect(event, selected, packageName);
+        }}
+        toggleWidth="auto"
+        toggleProps={{ ouiaId: 'upgradable-version-select', variant: 'plainText', 'aria-label': 'upgradable-version-select' }}
+      />
     </div>
   );
 };
 
 UpdateVersionsSelect.propTypes = {
   packageName: PropTypes.string.isRequired,
-  rowIndex: PropTypes.number.isRequired,
   selections: PropTypes.string,
   upgradableVersions: PropTypes.arrayOf(PropTypes.string),
-  toggleUpgradableVersionSelect: PropTypes.func,
   onUpgradableVersionSelect: PropTypes.func,
-  upgradableVersionSelectOpen: PropTypes.shape({
-    has: PropTypes.func,
-    rowIndex: PropTypes.number,
-  }),
 };
 
 UpdateVersionsSelect.defaultProps = {
   selections: null,
   upgradableVersions: null,
-  toggleUpgradableVersionSelect: undefined,
   onUpgradableVersionSelect: undefined,
-  upgradableVersionSelectOpen: null,
 };
 
 const formatPersistence = (persistence) => {
@@ -163,18 +140,8 @@ export const PackagesTab = () => {
     setIsActionOpen(prev => !prev);
   };
 
-  const upgradableVersionSelectOpen = useSet([]);
-  const toggleUpgradableVersionSelect = (isOpenState, rowIndex) => {
-    if (isOpenState) {
-      upgradableVersionSelectOpen.add(rowIndex);
-    } else {
-      upgradableVersionSelectOpen.delete(rowIndex);
-    }
-  };
-
   const selectedNewVersions = useRef({});
-  const onUpgradableVersionSelect = (_event, selected, rowIndex, packageName) => {
-    toggleUpgradableVersionSelect(false, rowIndex);
+  const onUpgradableVersionSelect = (_event, selected, packageName) => {
     selectedNewVersions.current[packageName] = selected;
   };
   const selectedPackageUpgradeVersion = ({ packageName, upgradableVersions }) => (
@@ -411,7 +378,6 @@ export const PackagesTab = () => {
       aria-label="bulk_upgrade_rex"
       ouiaId="bulk_upgrade_rex"
       key="bulk_upgrade_rex"
-      component="button"
       onClick={upgradeBulkViaRemoteExecution}
     >
       {__('Upgrade via remote execution')}
@@ -421,7 +387,7 @@ export const PackagesTab = () => {
       ouiaId="bulk_upgrade_customized_rex"
       key="bulk_upgrade_customized_rex"
       component="a"
-      href={upgradeViaCustomizedRemoteExecution}
+      to={upgradeViaCustomizedRemoteExecution}
     >
       {__('Upgrade via customized remote execution')}
     </DropdownItem>,
@@ -432,18 +398,16 @@ export const PackagesTab = () => {
       aria-label="bulk_remove"
       ouiaId="bulk_remove"
       key="bulk_remove"
-      component="button"
       onClick={removeBulk}
       isDisabled={disableRemove()}
     >
       {__('Remove')}
     </DropdownItem>,
-    <DropdownSeparator key="separator" ouiaId="separator" />,
+    <Divider component="li" key="separator" />,
     <DropdownItem
       aria-label="install_pkg_on_host"
       ouiaId="install_pkg_on_host"
       key="install_pkg_on_host"
-      component="button"
       onClick={handleInstallPackagesClick}
     >
       {n__('Install package', 'Install packages', selectedCount)}
@@ -452,7 +416,6 @@ export const PackagesTab = () => {
       aria-label="refresh_applicability"
       ouiaId="refresh_applicability"
       key="refresh_applicability"
-      component="button"
       onClick={handleRefreshApplicabilityClick}
     >
       {__('Refresh package applicability')}
@@ -462,7 +425,6 @@ export const PackagesTab = () => {
         aria-label="containerfile_install_command"
         ouiaId="containerfile_install_command"
         key="containerfile_install_command"
-        component="button"
         onClick={handleContainerfileCommandClick}
         isDisabled={selectedCount === 0}
       >
@@ -493,34 +455,53 @@ export const PackagesTab = () => {
         <ActionList isIconList>
           <ActionListItem>
             <Dropdown
-              ouiaId="upgrade_actions_dropdown"
+              containerOuiaId="upgrade_actions_dropdown"
               onSelect={onActionSelect}
-              toggle={
-                <DropdownToggle
-                  ouiaId="upgrade_actions_dropdown_toggle"
-                  splitButtonItems={[
-                    <DropdownToggleAction key="action" aria-label="upgrade_actions" onClick={upgradeBulk}>
-                      {__('Upgrade')}
-                    </DropdownToggleAction>,
-                  ]}
-                  isDisabled={actionInProgress || disableUpgrade()}
-                  splitButtonVariant="action"
-                  toggleVariant="primary"
-                  onToggle={onActionToggle}
-                />
-              }
               isOpen={isActionOpen}
-              dropdownItems={dropdownUpgradeItems}
-            />
+              onOpenChange={setIsActionOpen}
+              toggle={toggleRef => (
+                <MenuToggle
+                  ref={toggleRef}
+                  variant="primary"
+                  ouiaId="upgrade_actions_dropdown_toggle"
+                  aria-label={__('Select')}
+                  isDisabled={actionInProgress || disableUpgrade()}
+                  onClick={onActionToggle}
+                  isExpanded={isActionOpen}
+                  splitButtonItems={[
+                    <MenuToggleAction isDisabled={actionInProgress || disableUpgrade()} key="action" aria-label="upgrade_actions" onClick={upgradeBulk}>
+                      {__('Upgrade')}
+                    </MenuToggleAction>,
+                  ]}
+                />
+              )}
+            >
+              <DropdownList>
+                {dropdownUpgradeItems}
+              </DropdownList>
+            </Dropdown>
           </ActionListItem>
           <ActionListItem>
             <Dropdown
-              toggle={<KebabToggle aria-label="bulk_actions" onToggle={toggleBulkAction} />}
+              containerOuiaId="bulk_actions_dropdown"
               isOpen={isBulkActionOpen}
-              isPlain
-              dropdownItems={kebabItems}
-              ouiaId="bulk_actions_dropdown"
-            />
+              onSelect={() => setIsBulkActionOpen(false)}
+              onOpenChange={setIsBulkActionOpen}
+              toggle={toggleRef => (
+                <MenuToggle
+                  ref={toggleRef}
+                  variant="plain"
+                  aria-label="bulk_actions"
+                  onClick={toggleBulkAction}
+                  isExpanded={isBulkActionOpen}
+                  icon={<EllipsisVIcon />}
+                />
+              )}
+            >
+              <DropdownList>
+                {kebabItems}
+              </DropdownList>
+            </Dropdown>
           </ActionListItem>
         </ActionList>
       </SplitItem>
@@ -682,12 +663,9 @@ export const PackagesTab = () => {
                   <Td>
                     <UpdateVersionsSelect
                       packageName={packageName}
-                      rowIndex={rowIndex}
                       selections={selectedNewVersions.current[packageName]}
                       upgradableVersions={upgradableVersions}
-                      toggleUpgradableVersionSelect={toggleUpgradableVersionSelect}
                       onUpgradableVersionSelect={onUpgradableVersionSelect}
-                      upgradableVersionSelectOpen={upgradableVersionSelectOpen}
                     />
                   </Td>
                   {showActions ? (

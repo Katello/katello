@@ -3,7 +3,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import PropTypes from 'prop-types';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { Thead, Tbody, Th, Tr, Td } from '@patternfly/react-table';
-import { useSet } from 'foremanReact/components/PF4/TableIndexPage/Table/TableHooks';
+import { useSet } from 'foremanReact/components/PF/TableIndexPage/Table/TableHooks';
 import getSmartProxyContent, { updateSmartProxyContentCounts, repairSmartProxyContent } from './SmartProxyContentActions';
 import {
   selectSmartProxyContent,

@@ -16,7 +16,7 @@ import {
   Alert,
   AlertActionCloseButton,
   AlertActionLink,
-  TextContent,
+  Content,
 } from '@patternfly/react-core';
 import { ExternalLinkAltIcon } from '@patternfly/react-icons';
 import { createFlatpakRemote } from '../FlatpakRemotesActions';
@@ -140,9 +140,9 @@ const FlatpakRemotesForm = ({ setModalOpen, remoteData, hasRedhatRemote }) => {
           </React.Fragment>
             }
       >
-        <TextContent>
+        <Content>
           {__('To continue with Red Hat Flatpak remote, you need to generate your username and password in')} <a target="_blank" href="https://access.redhat.com/terms-based-registry/" rel="noreferrer">access.redhat.com/terms-based-registry/</a>
-        </TextContent>
+        </Content>
       </Alert>
       )}
 

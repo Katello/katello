@@ -8,13 +8,13 @@ import {
   Button,
   ActionList,
   ActionListItem,
-} from '@patternfly/react-core';
-import {
   Dropdown,
   DropdownItem,
-  KebabToggle,
-} from '@patternfly/react-core/deprecated';
+  DropdownList,
+  MenuToggle,
+} from '@patternfly/react-core';
 import { TableVariant, fitContent } from '@patternfly/react-table';
+import { EllipsisVIcon } from '@patternfly/react-icons';
 import { omit } from 'lodash';
 import { STATUS } from 'foremanReact/constants';
 import { translate as __ } from 'foremanReact/common/I18n';
@@ -194,7 +194,6 @@ const AffectedRepositoryTable = ({
       aria-label="bulk_remove"
       key="bulk_remove"
       isDisabled={!hasAddedSelected}
-      component="button"
       onClick={removeBulk}
     >
       {__('Remove')}
@@ -248,12 +247,25 @@ const AffectedRepositoryTable = ({
                   </ActionListItem>
                   <ActionListItem>
                     <Dropdown
-                      ouiaId="bulk-actions-dropdown"
-                      toggle={<KebabToggle aria-label="bulk_actions" onToggle={toggleBulkAction} />}
+                      containerOuiaId="bulk-actions-dropdown"
                       isOpen={bulkActionOpen}
-                      isPlain
-                      dropdownItems={dropdownItems}
-                    />
+                      onSelect={() => setBulkActionOpen(false)}
+                      onOpenChange={setBulkActionOpen}
+                      toggle={toggleRef => (
+                        <MenuToggle
+                          ref={toggleRef}
+                          variant="plain"
+                          aria-label="bulk_actions"
+                          onClick={toggleBulkAction}
+                          isExpanded={bulkActionOpen}
+                          icon={<EllipsisVIcon />}
+                        />
+                      )}
+                    >
+                      <DropdownList>
+                        {dropdownItems}
+                      </DropdownList>
+                    </Dropdown>
                   </ActionListItem>
                 </ActionList>
               </SplitItem>

@@ -15,22 +15,17 @@ import {
   DrawerHead,
   DrawerPanelContent,
   DrawerPanelBody,
-  Text,
-  TextContent,
-  TextList,
-  TextListItem,
-  TextListItemVariants,
-  TextListVariants,
-  TextVariants,
-} from '@patternfly/react-core';
-import {
+  Content,
+  ContentVariants,
   Dropdown,
   DropdownItem,
-  KebabToggle,
-} from '@patternfly/react-core/deprecated';
+  DropdownList,
+  MenuToggle,
+} from '@patternfly/react-core';
 import { TableVariant, Tbody, Td, Th, Thead, Tr, ActionsColumn } from '@patternfly/react-table';
-import { useSelectionSet } from 'foremanReact/components/PF4/TableIndexPage/Table/TableHooks';
-import { useTableSort } from 'foremanReact/components/PF4/Helpers/useTableSort';
+import { EllipsisVIcon } from '@patternfly/react-icons';
+import { useSelectionSet } from 'foremanReact/components/PF/TableIndexPage/Table/TableHooks';
+import { useTableSort } from 'foremanReact/components/PF/Helpers/useTableSort';
 
 import TableWrapper from '../../../components/Table/TableWrapper';
 import {
@@ -150,7 +145,7 @@ const ACSTable = () => {
   const isSingleSelected = rowId => (Number(rowId) === Number(acsId) ||
       Number(rowId) === Number(expandedId));
   const customStyle = {
-    borderLeft: '5px solid var(--pf-v5-global--primary-color--100)',
+    borderLeft: '5px solid var(--pf-t--global--color--brand--default)',
   };
 
   const PanelContent = () => {
@@ -167,31 +162,29 @@ const ACSTable = () => {
         <DrawerHead>
           {results && isExpanded &&
           <div ref={drawerRef}>
-            <Text ouiaId="acs-name-text" component={TextVariants.h1} style={{ marginTop: '0px', fontWeight: 'bold' }}>
+            <Content ouiaId="acs-name-text" component={ContentVariants.h1} style={{ marginTop: '0px', fontWeight: 'bold' }}>
               {acs?.name}
-            </Text>
-            <TextContent>
-              <TextList style={{ marginBottom: '0px' }} component={TextListVariants.dl}>
-                <TextListItem component={TextListItemVariants.dt} style={{ fontWeight: 'normal' }}>
-                  {__('Last refresh :')}
-                </TextListItem>
-                <TextListItem
-                  aria-label="last_refresh_text_value"
-                  component={TextListItemVariants.dd}
-                >
-                  <LastSync
-                    startedAt={startedAt}
-                    lastSync={lastTask}
-                    lastSyncWords={lastRefreshWords}
-                    emptyMessage="N/A"
-                  />
-                </TextListItem>
-              </TextList>
-            </TextContent>
+            </Content>
+            <Content style={{ marginBottom: '0px' }} component={ContentVariants.dl}>
+              <Content component={ContentVariants.dt} style={{ fontWeight: 'normal' }}>
+                {__('Last refresh :')}
+              </Content>
+              <Content
+                aria-label="last_refresh_text_value"
+                component={ContentVariants.dd}
+              >
+                <LastSync
+                  startedAt={startedAt}
+                  lastSync={lastTask}
+                  lastSyncWords={lastRefreshWords}
+                  emptyMessage="N/A"
+                />
+              </Content>
+            </Content>
           </div>
             }
           {error && <EmptyStateMessage error={error} />}
-          <DrawerActions>
+          <DrawerActions className="pf-v6-u-align-items-center">
             {hasPermission(permissions, 'edit_alternate_content_sources') &&
             <>
               <Button
@@ -204,25 +197,36 @@ const ACSTable = () => {
                 {__('Refresh source')}
               </Button>
               <Dropdown
-                style={{ paddingRight: '0px' }}
-                toggle={<KebabToggle aria-label="details_actions" onToggle={(_event, val) => setDetailsKebabOpen(val)} style={{ paddingRight: '0px' }} />}
+                containerOuiaId="acs-details-actions"
                 isOpen={detailsKebabOpen}
-                ouiaId="acs-details-actions"
-                isPlain
-                dropdownItems={[
+                onSelect={() => setDetailsKebabOpen(false)}
+                onOpenChange={setDetailsKebabOpen}
+                toggle={toggleRef => (
+                  <MenuToggle
+                    ref={toggleRef}
+                    variant="plain"
+                    aria-label="details_actions"
+                    style={{ paddingRight: '0px' }}
+                    onClick={() => setDetailsKebabOpen(prev => !prev)}
+                    isExpanded={detailsKebabOpen}
+                    icon={<EllipsisVIcon />}
+                  />
+                )}
+              >
+                <DropdownList>
                   <DropdownItem
                     aria-label="details_delete"
                     ouiaId="details_delete"
                     key="details_delete"
-                    component="button"
                     onClick={() => {
                       setDetailsKebabOpen(false);
                       onDelete(acs?.id);
                     }}
                   >
                     {__('Delete')}
-                  </DropdownItem>]}
-              />
+                  </DropdownItem>
+                </DropdownList>
+              </Dropdown>
             </>
             }
             <DrawerCloseButton onClick={onCloseClick} />
@@ -308,8 +312,8 @@ const ACSTable = () => {
   }
   return (
     <div className="primary-detail-border">
-      <Drawer isExpanded={isExpanded} onExpand={onExpand} style={{ minHeight: '80vH' }}>
-        <DrawerContent panelContent={<PanelContent />} style={{ minHeight: '80vH' }}>
+      <Drawer isExpanded={isExpanded} onExpand={onExpand}>
+        <DrawerContent panelContent={<PanelContent />}>
           <DrawerContentBody>
             <TableWrapper
               {...{
@@ -333,7 +337,7 @@ const ACSTable = () => {
               autocompleteEndpoint="/katello/api/v2/alternate_content_sources"
               bookmarkController="katello_alternate_content_sources"
               {...selectionSetVars}
-              actionButtons={
+              actionButtons={(renderActionButtons || isCreateWizardOpen) &&
                 <>
                   {renderActionButtons && canCreate &&
                   <Button
@@ -346,39 +350,48 @@ const ACSTable = () => {
                   </Button>}
                   {renderActionButtons && (canEdit || canDelete) &&
                   <Dropdown
-                    toggle={<KebabToggle aria-label="bulk_actions" onToggle={(_event, val) => setKebabOpen(val)} />}
+                    containerOuiaId="acs-bulk-actions"
                     isOpen={kebabOpen}
-                    ouiaId="acs-bulk-actions"
-                    isPlain
-                    dropdownItems={[
+                    onSelect={() => setKebabOpen(false)}
+                    onOpenChange={setKebabOpen}
+                    toggle={toggleRef => (
+                      <MenuToggle
+                        ref={toggleRef}
+                        variant="plain"
+                        aria-label="bulk_actions"
+                        onClick={() => setKebabOpen(prev => !prev)}
+                        isExpanded={kebabOpen}
+                        icon={<EllipsisVIcon />}
+                      />
+                    )}
+                  >
+                    <DropdownList>
                       <DropdownItem
                         aria-label="bulk_refresh"
                         ouiaId="bulk_refresh"
                         key="bulk_refresh"
                         isDisabled={selectedCount < 1 || !canEdit}
-                        component="button"
                         onClick={() => {
                           setKebabOpen(false);
                           onBulkRefresh(selectionSet);
                         }}
                       >
                         {__('Refresh')}
-                      </DropdownItem>,
+                      </DropdownItem>
                       <DropdownItem
                         aria-label="bulk_delete"
                         ouiaId="bulk_delete"
                         key="bulk_delete"
                         isDisabled={selectedCount < 1 || !canDelete}
-                        component="button"
                         onClick={() => {
                           setKebabOpen(false);
                           onBulkDelete(selectionSet);
                         }}
                       >
                         {__('Delete')}
-                      </DropdownItem>,
-                    ]}
-                  />}
+                      </DropdownItem>
+                    </DropdownList>
+                  </Dropdown>}
                   {isCreateWizardOpen &&
                   <ACSCreateWizard
                     show={isCreateWizardOpen}
@@ -436,7 +449,7 @@ const ACSTable = () => {
                         />
                       </Td>
                       <Td>
-                        <Text onClick={() => onClick(id)} component="a" ouiaId={`acs-link-text-${index}`}>{name}</Text>
+                        <Content onClick={() => onClick(id)} component="a" ouiaId={`acs-link-text-${index}`}>{name}</Content>
                       </Td>
                       <Td>{acsType === 'rhui' ? upperCase(acsType) : capitalize(acsType)}</Td>
                       <Td><LastSync

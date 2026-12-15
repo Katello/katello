@@ -7,14 +7,7 @@ import {
   shallowEqual,
   useSelector,
 } from 'react-redux';
-import {
-  Grid,
-} from '@patternfly/react-core';
-import {
-  Select,
-  SelectOption,
-  SelectVariant,
-} from '@patternfly/react-core/deprecated';
+import { SimpleSelect } from '@patternfly/react-templates';
 import {
   TableVariant,
   Tbody,
@@ -23,7 +16,7 @@ import {
   Thead,
   Tr,
 } from '@patternfly/react-table';
-import { useUrlParams } from 'foremanReact/components/PF4/TableIndexPage/Table/TableHooks';
+import { useUrlParams } from 'foremanReact/components/PF/TableIndexPage/Table/TableHooks';
 import TableWrapper from '../../../../../components/Table/TableWrapper';
 import { TableType } from './ContentViewVersionDetailConfig';
 
@@ -44,7 +37,6 @@ const ContentViewVersionDetailsTable = ({
 }) => {
   const ALL_REPOSITORIES = __('All Repositories');
   const [searchQuery, updateSearchQuery] = useState('');
-  const [open, setOpen] = useState(false);
   const { repository_id: urlParamId } = useUrlParams();
 
   const relevantRepositories = repositories
@@ -61,7 +53,7 @@ const ContentViewVersionDetailsTable = ({
   const presetIndex = selectedList
     .findIndex(({ library_instance_id: id }) =>
       id === Number(urlParamId));
-  const [selected, setSelected] = useState(presetIndex ?? 0);
+  const [selected, setSelected] = useState(presetIndex === -1 ? 0 : presetIndex);
 
   const response = useSelector(responseSelector, shallowEqual);
   const { results, ...metadata } = response;
@@ -73,7 +65,7 @@ const ContentViewVersionDetailsTable = ({
   };
 
   return (
-    <Grid hasGutter>
+    <div>
       <TableWrapper
         {...{
           metadata,
@@ -95,23 +87,20 @@ const ContentViewVersionDetailsTable = ({
         variant={TableVariant.compact}
         actionButtons={
           repoType &&
-          <Select
-            onToggle={(_event, val) => setOpen(val)}
-            isOpen={open}
-            ouiaId="repo-type-selector"
-            variant={SelectVariant.single}
+          <SimpleSelect
+            toggleProps={{ ouiaId: 'repo-type-selector' }}
             onSelect={(_e, selection) => {
               const index = selectedList
                 .findIndex((({ name: repoName }) => repoName === selection));
               setSelected(index || 0);
-              setOpen(false);
             }}
-            selections={selectedList[selected]?.name}
-          >
-            {selectedList.map(({ name: repoName }, index) => (
-              <SelectOption disabled={selectedList.length === 1} key={index} value={repoName} />
-            ))}
-          </Select>
+            initialOptions={selectedList.map(({ name: repoName }, index) => ({
+              value: repoName,
+              content: repoName,
+              isDisabled: selectedList.length === 1,
+              selected: index === selected,
+            }))}
+          />
         }
       >
         <Thead>
@@ -129,7 +118,7 @@ const ContentViewVersionDetailsTable = ({
           ))}
         </Tbody>
       </TableWrapper >
-    </Grid >
+    </div >
   );
 };
 

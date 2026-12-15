@@ -8,14 +8,13 @@ import {
   Button,
   ActionList,
   ActionListItem,
-} from '@patternfly/react-core';
-import {
   Dropdown,
   DropdownItem,
-  KebabToggle,
-} from '@patternfly/react-core/deprecated';
+  DropdownList,
+  MenuToggle,
+} from '@patternfly/react-core';
 import { TableVariant, fitContent, TableText } from '@patternfly/react-table';
-import { PencilAltIcon } from '@patternfly/react-icons';
+import { PencilAltIcon, EllipsisVIcon } from '@patternfly/react-icons';
 import { STATUS } from 'foremanReact/constants';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { urlBuilder } from 'foremanReact/common/urlHelpers';
@@ -164,6 +163,7 @@ const ContentViewComponents = ({ cvId, details }) => {
               {hasPermission(permissions, 'edit_content_views') && componentCvId && cvVersion &&
                 <SplitItem>
                   <Button
+                    icon={<PencilAltIcon />}
                     ouiaId={`edit-component-version-${componentCvId}`}
                     className="katello-edit-icon foreman-edit-icon"
                     aria-label="edit_version"
@@ -173,9 +173,7 @@ const ContentViewComponents = ({ cvId, details }) => {
                         componentCvId: id, published: cvVersion, added: componentCvId, latest,
                       });
                     }}
-                  >
-                    <PencilAltIcon />
-                  </Button>
+                  />
                 </SplitItem>}
             </Split>),
         },
@@ -230,7 +228,7 @@ const ContentViewComponents = ({ cvId, details }) => {
   ];
 
   const dropdownItems = [
-    <DropdownItem ouiaId="bulk-remove" aria-label="bulk_remove" key="bulk_remove" isDisabled={!(bulkRemoveEnabled())} component="button" onClick={removeBulk}>
+    <DropdownItem ouiaId="bulk-remove" aria-label="bulk_remove" key="bulk_remove" isDisabled={!(bulkRemoveEnabled())} onClick={removeBulk}>
       {__('Remove')}
     </DropdownItem>,
   ];
@@ -299,12 +297,25 @@ const ContentViewComponents = ({ cvId, details }) => {
                   </ActionListItem>
                   <ActionListItem>
                     <Dropdown
-                      toggle={<KebabToggle aria-label="bulk_actions" onToggle={toggleBulkAction} />}
+                      containerOuiaId="cv-components-bulk-actions"
                       isOpen={bulkActionOpen}
-                      isPlain
-                      ouiaId="cv-components-bulk-actions"
-                      dropdownItems={dropdownItems}
-                    />
+                      onSelect={() => setBulkActionOpen(false)}
+                      onOpenChange={setBulkActionOpen}
+                      toggle={toggleRef => (
+                        <MenuToggle
+                          ref={toggleRef}
+                          variant="plain"
+                          aria-label="bulk_actions"
+                          onClick={toggleBulkAction}
+                          isExpanded={bulkActionOpen}
+                          icon={<EllipsisVIcon />}
+                        />
+                      )}
+                    >
+                      <DropdownList>
+                        {dropdownItems}
+                      </DropdownList>
+                    </Dropdown>
                   </ActionListItem>
                 </ActionList>
               </SplitItem>

@@ -40,13 +40,13 @@ const SetOrganization = () => {
           <CardBody>
             <LoadingState loading={loading} loadingText={__('Loading')}>
               <Form>
-                <Title headingLevel="h1" size="2xl" className="pf-v5-u-text-align-center" ouiaId="select-org-title">
+                <Title headingLevel="h1" size="2xl" className="pf-v6-u-text-align-center" ouiaId="select-org-title">
                   {__('Select an Organization')}
                 </Title>
-                <p className="pf-v5-u-text-align-center">
+                <p className="pf-v6-u-text-align-center">
                   {__('The page you are attempting to access requires selecting a specific organization.')}
                 </p>
-                <p className="pf-v5-u-text-align-center">
+                <p className="pf-v6-u-text-align-center">
                   {__('Please select one from the list below and you will be redirected.')}
                 </p>
 

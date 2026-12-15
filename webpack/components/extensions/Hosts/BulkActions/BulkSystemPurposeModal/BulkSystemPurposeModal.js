@@ -3,15 +3,16 @@ import PropTypes from 'prop-types';
 import { useDispatch, useSelector } from 'react-redux';
 import { FormattedMessage } from 'react-intl';
 import {
-  Modal,
   Button,
   Form,
   FormGroup,
   FormSelect,
   FormSelectOption,
-  TextContent,
-  Text,
+  Content,
 } from '@patternfly/react-core';
+import {
+  Modal,
+} from '@patternfly/react-core/deprecated';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { STATUS } from 'foremanReact/constants';
 import { selectAPIStatus } from 'foremanReact/redux/API/APISelectors';
@@ -73,7 +74,7 @@ const BulkSystemPurposeModal = ({
     sysPurposeStatus === STATUS.PENDING || releaseVersionStatus === STATUS.PENDING;
 
   useEffect(() => {
-    if (orgId && orgStatus !== STATUS.RESOLVED) {
+    if (orgId && !orgStatus) {
       dispatch(getOrganization({ orgId }));
     }
   }, [orgId, orgStatus, dispatch]);
@@ -244,29 +245,27 @@ const BulkSystemPurposeModal = ({
       key="bulk-system-purpose-modal"
       ouiaId="bulk-system-purpose-modal"
     >
-      <TextContent>
-        <Text ouiaId="bulk-system-purpose-description">
-          <FormattedMessage
-            defaultMessage="This will update the system purpose for {hosts}. Not all release versions may be compatible with all selected hosts. Release version and system purpose attributes will not work with unregistered hosts."
-            values={{
-              hosts: (
-                <strong>
-                  <FormattedMessage
-                    defaultMessage="{count, plural, one {# {singular}} other {# {plural}}}"
-                    values={{
-                      count: selectedCount,
-                      singular: __('selected host'),
-                      plural: __('selected hosts'),
-                    }}
-                    id="bulk-system-purpose-count"
-                  />
-                </strong>
-              ),
-            }}
-            id="bulk-system-purpose-description-i18n"
-          />
-        </Text>
-      </TextContent>
+      <Content component="p" ouiaId="bulk-system-purpose-description">
+        <FormattedMessage
+          defaultMessage="This will update the system purpose for {hosts}. Not all release versions may be compatible with all selected hosts. Release version and system purpose attributes will not work with unregistered hosts."
+          values={{
+            hosts: (
+              <strong>
+                <FormattedMessage
+                  defaultMessage="{count, plural, one {# {singular}} other {# {plural}}}"
+                  values={{
+                    count: selectedCount,
+                    singular: __('selected host'),
+                    plural: __('selected hosts'),
+                  }}
+                  id="bulk-system-purpose-count"
+                />
+              </strong>
+            ),
+          }}
+          id="bulk-system-purpose-description-i18n"
+        />
+      </Content>
 
       <Form>
         <FormGroup label={__('Role')} fieldId="bulk-system-purpose-role">

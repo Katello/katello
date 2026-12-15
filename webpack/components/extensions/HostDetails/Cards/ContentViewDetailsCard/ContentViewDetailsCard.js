@@ -10,26 +10,24 @@ import {
   Label,
   Tooltip,
   Button,
-} from '@patternfly/react-core';
-import {
   Dropdown,
   DropdownItem,
-  KebabToggle,
-} from '@patternfly/react-core/deprecated';
-import { PlusCircleIcon } from '@patternfly/react-icons';
+  DropdownList,
+  MenuToggle,
+} from '@patternfly/react-core';
+import { PlusCircleIcon, EllipsisVIcon } from '@patternfly/react-icons';
 import { FormattedMessage } from 'react-intl';
 
 import { urlBuilder } from 'foremanReact/common/urlHelpers';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { propsToCamelCase } from 'foremanReact/common/helpers';
-import { useUrlParams } from 'foremanReact/components/PF4/TableIndexPage/Table/TableHooks';
+import { useUrlParams } from 'foremanReact/components/PF/TableIndexPage/Table/TableHooks';
 import PropTypes from 'prop-types';
 import ContentViewIcon from '../../../../../scenes/ContentViews/components/ContentViewIcon';
 import { hasRequiredPermissions, hostIsRegistered } from '../../hostDetailsHelpers';
 import AssignHostCVModal from './AssignHostCVModal';
 import { truncate } from '../../../../../utils/helpers';
 import EmptyStateMessage from '../../../../../components/Table/EmptyStateMessage';
-import './ContentViewDetailsCard.scss';
 
 const requiredPermissions = [
   'view_lifecycle_environments', 'view_content_views',
@@ -145,13 +143,28 @@ export const CvEnvDetailsBareCard = ({
           {showKebab && dropdownItems && (
             <FlexItem>
               <Dropdown
-                toggle={<KebabToggle aria-label="change_content_view_kebab" onToggle={toggleKebab} />}
+                containerOuiaId="change-content-view-environments-card-kebab"
+                popperProps={{ position: 'right' }}
                 isOpen={isDropdownOpen}
-                isPlain
-                ouiaId="change-content-view-environments-card-kebab"
-                position="right"
-                dropdownItems={dropdownItems}
-              />
+                onSelect={() => { if (isDropdownOpen) toggleKebab(); }}
+                onOpenChange={(isOpen) => {
+                  if (isOpen !== isDropdownOpen) toggleKebab();
+                }}
+                toggle={toggleRef => (
+                  <MenuToggle
+                    ref={toggleRef}
+                    variant="plain"
+                    aria-label="change_content_view_kebab"
+                    onClick={toggleKebab}
+                    isExpanded={isDropdownOpen}
+                    icon={<EllipsisVIcon />}
+                  />
+                )}
+              >
+                <DropdownList>
+                  {dropdownItems}
+                </DropdownList>
+              </Dropdown>
             </FlexItem>
           )}
         </Flex>
@@ -240,7 +253,6 @@ export const ContentViewEnvironmentDetails = ({
       aria-label="assign-content-view-environments"
       ouiaId="assign-content-view-environments"
       key="assign-content-view-environments"
-      component="button"
       onClick={openModal}
     >
       {__('Assign content view environments')}

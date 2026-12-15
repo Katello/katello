@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useParams } from 'react-router-dom';
-import { Grid, GridItem, TextContent, Text, TextVariants } from '@patternfly/react-core';
+import { Grid, GridItem, Content, ContentVariants } from '@patternfly/react-core';
 import { isEmpty } from 'lodash';
 import { translate as __ } from 'foremanReact/common/I18n';
 import { STATUS } from 'foremanReact/constants';
@@ -72,9 +72,7 @@ const GenericContentPage = () => {
   return (
     <Grid className="katello-page-section">
       <GridItem span={12} className="katello-page-header">
-        <TextContent>
-          <Text ouiaId="page-text" component={TextVariants.h1}>{__(`${selectedContentType}`)}</Text>
-        </TextContent>
+        <Content ouiaId="page-text" component={ContentVariants.h1}>{__(`${selectedContentType}`)}</Content>
       </GridItem>
       <GridItem span={12}>
         <ContentTable {...{

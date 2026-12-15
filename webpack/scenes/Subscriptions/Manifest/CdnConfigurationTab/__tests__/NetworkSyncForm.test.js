@@ -115,18 +115,18 @@ test('resetting the password enables/disables appropriately', async (done) => {
     cdnConfiguration={{ ...cdnConfiguration, password_exists: true }}
   />, { initialState });
 
-  expect(getByLabelText(updateButtonName)).toHaveAttribute('aria-disabled', 'true');
+  expect(getByLabelText(updateButtonName)).toBeDisabled();
   fireEvent.click(getByLabelText('edit cdn-password'));
   fireEvent.change(getByLabelText('cdn-password text input'), { target: { value: 'changeme' } });
   fireEvent.click(getByLabelText('clear cdn-password'));
-  expect(getByLabelText(updateButtonName)).toHaveAttribute('aria-disabled', 'true');
+  expect(getByLabelText(updateButtonName)).toBeDisabled();
 
   fireEvent.click(getByLabelText('edit cdn-password'));
   fireEvent.change(getByLabelText('cdn-password text input'), { target: { value: 'changeme' } });
   fireEvent.click(getByLabelText('submit cdn-password'));
 
   await patientlyWaitFor(() => expect(getByLabelText('cdn-password text value')).toBeInTheDocument());
-  expect(getByLabelText(updateButtonName)).toHaveAttribute('aria-disabled', 'false');
+  expect(getByLabelText(updateButtonName)).toBeEnabled();
   done();
 });
 
@@ -137,8 +137,8 @@ test('update button disabled on incomplete information', async (done) => {
     contentCredentials={contentCredentials}
   />, { initialState });
 
-  expect(getByLabelText(updateButtonName)).toHaveAttribute('aria-disabled', 'true');
+  expect(getByLabelText(updateButtonName)).toBeDisabled();
   fireEvent.change(getByLabelText('cdn-username'), { target: { value: 'user' } });
-  expect(getByLabelText(updateButtonName)).toHaveAttribute('aria-disabled', 'false');
+  expect(getByLabelText(updateButtonName)).toBeEnabled();
   done();
 });

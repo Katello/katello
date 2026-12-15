@@ -152,13 +152,13 @@ describe('SystemPurposeEditModal', () => {
 
     const saveButton = getByRole('button', { name: 'Save' });
     // Save button should be disabled if no values have been changed
-    expect(saveButton).toHaveAttribute('aria-disabled', 'true');
+    expect(saveButton).toBeDisabled();
 
     const roleDropdown = getByLabelText('Role');
     fireEvent.change(roleDropdown, { target: { value: 'Red Hat Enterprise Linux Workstation' } });
 
     // Save button should now be enabled
-    expect(saveButton).toHaveAttribute('aria-disabled', 'false');
+    expect(saveButton).toBeEnabled();
     await act(async () => {
       fireEvent.click(saveButton);
     });
@@ -206,13 +206,13 @@ describe('SystemPurposeEditModal', () => {
 
     const saveButton = getByRole('button', { name: 'Save' });
     // Save button should be disabled if no values have been changed
-    expect(saveButton).toHaveAttribute('aria-disabled', 'true');
+    expect(saveButton).toBeDisabled();
 
     const roleDropdown = getByLabelText('Role');
     fireEvent.change(roleDropdown, { target: { value: 'Red Hat Enterprise Linux Workstation' } });
 
     // Save button should now be enabled
-    expect(saveButton).toHaveAttribute('aria-disabled', 'false');
+    expect(saveButton).toBeEnabled();
     await act(async () => {
       fireEvent.click(saveButton);
     });

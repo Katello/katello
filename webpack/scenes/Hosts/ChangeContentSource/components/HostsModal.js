@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
 import {
   Button,
-  Modal,
-  ModalVariant,
-  List, ListItem,
+  List,
+  ListItem,
   SearchInput,
 } from '@patternfly/react-core';
+import {
+  Modal,
+  ModalVariant,
+} from '@patternfly/react-core/deprecated';
 
 import { translate as __ } from 'foremanReact/common/I18n';
 import { foremanUrl } from 'foremanReact/common/helpers';

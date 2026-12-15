@@ -2,11 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useDispatch } from 'react-redux';
 import { addToast } from 'foremanReact/components/ToastsList';
 import {
-  TextContent,
-  TextList,
-  TextListVariants,
-  TextListItem,
-  TextListItemVariants,
+  Content,
+  ContentVariants,
   Button,
   Flex,
   FlexItem,
@@ -117,8 +114,8 @@ const DetailsTab = ({ credentialId, details }) => {
   const canEdit = permissions?.edit_content_credentials || false;
 
   return (
-    <TextContent className="margin-0-24">
-      <TextList component={TextListVariants.dl}>
+    <Content className="margin-0-24">
+      <Content component={ContentVariants.dl}>
         <ActionableDetail
           key="name-field"
           label={__('Name')}
@@ -130,16 +127,16 @@ const DetailsTab = ({ credentialId, details }) => {
           {...{ currentAttribute, setCurrentAttribute }}
         />
 
-        <TextListItem component={TextListItemVariants.dt}>
+        <Content component={ContentVariants.dt}>
           {__('Type')}
-        </TextListItem>
-        <TextListItem
+        </Content>
+        <Content
           aria-label={__('content type value')}
-          component={TextListItemVariants.dd}
+          component={ContentVariants.dd}
           className="foreman-spaced-list"
         >
           {formatContentType(contentType)}
-        </TextListItem>
+        </Content>
 
         <ActionableDetail
           key="content-field"
@@ -160,10 +157,10 @@ const DetailsTab = ({ credentialId, details }) => {
           {...{ currentAttribute, setCurrentAttribute }}
         />
 
-        <TextListItem component={TextListItemVariants.dt}>
+        <Content component={ContentVariants.dt}>
           {__('Upload new file')}
-        </TextListItem>
-        <TextListItem component={TextListItemVariants.dd} className="foreman-spaced-list">
+        </Content>
+        <Content component={ContentVariants.dd} className="foreman-spaced-list">
           <Flex>
             <FlexItem>
               <input
@@ -186,30 +183,30 @@ const DetailsTab = ({ credentialId, details }) => {
               </Button>
             </FlexItem>
           </Flex>
-        </TextListItem>
+        </Content>
 
-        <TextListItem component={TextListItemVariants.dt}>
+        <Content component={ContentVariants.dt}>
           {__('Products')}
-        </TextListItem>
-        <TextListItem component={TextListItemVariants.dd} className="foreman-spaced-list">
+        </Content>
+        <Content component={ContentVariants.dd} className="foreman-spaced-list">
           <a href="#/products">{getProductsCount()}</a>
-        </TextListItem>
+        </Content>
 
-        <TextListItem component={TextListItemVariants.dt}>
+        <Content component={ContentVariants.dt}>
           {__('Repositories')}
-        </TextListItem>
-        <TextListItem component={TextListItemVariants.dd} className="foreman-spaced-list">
+        </Content>
+        <Content component={ContentVariants.dd} className="foreman-spaced-list">
           <a href="#/repositories">{getRepositoriesCount()}</a>
-        </TextListItem>
+        </Content>
 
-        <TextListItem component={TextListItemVariants.dt}>
+        <Content component={ContentVariants.dt}>
           {__('Alternate content sources')}
-        </TextListItem>
-        <TextListItem component={TextListItemVariants.dd} className="foreman-spaced-list">
+        </Content>
+        <Content component={ContentVariants.dd} className="foreman-spaced-list">
           <a href="#/alternate_content_sources">{getACSCount()}</a>
-        </TextListItem>
-      </TextList>
-    </TextContent>
+        </Content>
+      </Content>
+    </Content>
   );
 };
 

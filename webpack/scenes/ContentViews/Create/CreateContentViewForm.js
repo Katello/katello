@@ -12,13 +12,15 @@ import {
   Checkbox,
   ActionGroup,
   Button,
-  Tile,
   Grid,
   GridItem,
   FormHelperText,
   HelperText,
   HelperTextItem,
 } from '@patternfly/react-core';
+import {
+  Tile,
+} from '@patternfly/react-core/deprecated';
 import { createContentView } from '../ContentViewsActions';
 import {
   selectCreateContentViews,

@@ -1,12 +1,14 @@
 import React from 'react';
-import { render } from 'react-testing-lib-wrapper';
+import { render, fireEvent } from 'react-testing-lib-wrapper';
 
 import SelectableDropdown from '../SelectableDropdown';
 
 const type = 'Breakfast';
 
 test('Can dynamically load options', async () => {
-  const { rerender, queryByText, queryByLabelText } = render(<SelectableDropdown
+  const {
+    rerender, queryByLabelText, getByRole,
+  } = render(<SelectableDropdown
     items={[]}
     title={type}
     selected=""
@@ -27,7 +29,10 @@ test('Can dynamically load options', async () => {
     error={false}
   />);
   expect(queryByLabelText(`${type} spinner`)).not.toBeInTheDocument();
-  expect(queryByText('donut')).toBeInTheDocument();
+  fireEvent.click(getByRole('button', { name: `select ${type}` }));
+  expect(getByRole('option', { name: 'select donut' })).toBeInTheDocument();
+  expect(getByRole('option', { name: 'select croissant' })).toBeInTheDocument();
+  expect(getByRole('option', { name: 'select bear claw' })).toBeInTheDocument();
 });
 
 

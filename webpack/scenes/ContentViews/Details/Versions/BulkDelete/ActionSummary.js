@@ -4,13 +4,10 @@ import {
   Flex,
   FlexItem,
   Label,
-  Text,
+  Content,
   Icon,
 } from '@patternfly/react-core';
 import { ExclamationTriangleIcon } from '@patternfly/react-icons';
-import {
-  global_warning_color_100 as warningColor,
-} from '@patternfly/react-tokens';
 
 const ActionSummary = ({ title, text, selectedEnv: { name, id } }) => (
   <div>
@@ -20,10 +17,10 @@ const ActionSummary = ({ title, text, selectedEnv: { name, id } }) => (
     {text &&
       <Flex>
         <FlexItem style={{ marginRight: '8px' }}>
-          <Icon color={warningColor.value}><ExclamationTriangleIcon /></Icon>
+          <Icon status="warning"><ExclamationTriangleIcon /></Icon>
         </FlexItem>
         <FlexItem style={{ marginRight: '8px' }}>
-          <Text ouiaId="action-summary-text">{text}</Text>
+          <Content component="p" ouiaId="action-summary-text">{text}</Content>
         </FlexItem>
         {name && id &&
           <FlexItem>

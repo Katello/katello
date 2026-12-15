@@ -1,6 +1,12 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import { Modal, ModalVariant, Button } from '@patternfly/react-core';
+import {
+  Button,
+} from '@patternfly/react-core';
+import {
+  Modal,
+  ModalVariant,
+} from '@patternfly/react-core/deprecated';
 import { sprintf, translate as __ } from 'foremanReact/common/I18n';
 
 const DeleteDialog = ({
