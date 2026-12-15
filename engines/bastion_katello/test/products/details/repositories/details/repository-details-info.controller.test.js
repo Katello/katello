@@ -125,6 +125,29 @@ describe('Controller: RepositoryDetailsInfoController', function() {
         expect($scope.repository["metadata_expire"]).toBe(null);
     });
 
+    it('sends matching upstream names after editing a container repository', function() {
+        repository.content_type = 'docker';
+        repository.container_upstream_name = 'library/alpine';
+        repository.docker_upstream_name = 'library/ubuntu';
+        var update = spyOn(repository, '$update').and.callFake(function() {
+            expect(repository.docker_upstream_name).toBe('library/ubuntu');
+            expect(repository.container_upstream_name).toBe('library/ubuntu');
+        });
+
+        $scope.save(repository);
+
+        expect(update).toHaveBeenCalled();
+    });
+
+    it('does not add a container upstream name when saving a yum repository', function() {
+        repository.content_type = 'yum';
+        spyOn(repository, '$update');
+
+        $scope.save(repository);
+
+        expect(repository.hasOwnProperty('container_upstream_name')).toBe(false);
+    });
+
     it('should save the repository successfully', function() {
         spyOn(Notification, 'setSuccessMessage');
 

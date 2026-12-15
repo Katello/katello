@@ -1,7 +1,8 @@
 module Katello
   class Api::V2::DockerManifestsController < Api::V2::ApiController
-    apipie_concern_subst(:a_resource => N_("a docker manifest"), :resource => "docker_manifests")
+    apipie_concern_subst(:a_resource => N_("a container manifest"), :resource => "container_manifests")
     include Katello::Concerns::Api::V2::RepositoryContentController
+    include Katello::Concerns::Api::V2::ContainerContentDocumentation
 
     private
 
