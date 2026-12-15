@@ -67,14 +67,14 @@ test('Can save rolling content view from form with environment_ids param passed'
     .get(envPath)
     .reply(200, []);
 
-  const { queryByText, getByLabelText } = renderWithRedux(form);
+  const { queryByText, getByLabelText, getByRole } = renderWithRedux(form);
   expect(queryByText('Description')).toBeInTheDocument();
   fireEvent.change(getByLabelText('input_name'), { target: { value: '1232123' } });
 
   await patientlyWaitFor(() => { expect(getByLabelText('input_label')).toHaveAttribute('value', '1232123'); });
 
-  fireEvent.click(getByLabelText('rolling_tile'));
-  await patientlyWaitFor(() => { expect(getByLabelText('rolling_tile')).toHaveAttribute('aria-selected', 'true'); });
+  fireEvent.click(getByRole('radio', { name: 'Rolling content view' }));
+  await patientlyWaitFor(() => { expect(getByRole('radio', { name: 'Rolling content view' })).toBeChecked(); });
 
   getByLabelText('create_content_view').click();
 
@@ -107,7 +107,9 @@ test('Form closes itself upon save', async (done) => {
 });
 
 test('Displays dependent fields correctly', () => {
-  const { getByText, queryByText, getByLabelText } = renderWithRedux(form);
+  const {
+    getByText, queryByText, getByLabelText, getByRole,
+  } = renderWithRedux(form);
   expect(getByText('Description')).toBeInTheDocument();
   expect(getByText('Name')).toBeInTheDocument();
   expect(getByText('Label')).toBeInTheDocument();
@@ -123,19 +125,19 @@ test('Displays dependent fields correctly', () => {
   expect(getByLabelText('input_label')).toHaveAttribute('value', '123_2123');
 
   // display Auto Publish when Composite CV
-  fireEvent.click(getByLabelText('composite_tile'));
+  fireEvent.click(getByRole('radio', { name: 'Composite content view' }));
   expect(queryByText('Solve dependencies')).not.toBeInTheDocument();
   expect(getByText('Auto publish')).toBeInTheDocument();
   expect(queryByText('Lifecycle Environments')).not.toBeInTheDocument();
 
   // display Solve Dependencies when Component CV
-  fireEvent.click(getByLabelText('component_tile'));
+  fireEvent.click(getByRole('radio', { name: 'Content view' }));
   expect(getByText('Solve dependencies')).toBeInTheDocument();
   expect(queryByText('Auto publish')).not.toBeInTheDocument();
   expect(queryByText('Lifecycle Environments')).not.toBeInTheDocument();
 
   // display Lifecycle Environments when Rolling CV
-  fireEvent.click(getByLabelText('rolling_tile'));
+  fireEvent.click(getByRole('radio', { name: 'Rolling content view' }));
   expect(queryByText('Solve dependencies')).not.toBeInTheDocument();
   expect(queryByText('Auto publish')).not.toBeInTheDocument();
   expect(getByText('Lifecycle Environments')).toBeInTheDocument();
