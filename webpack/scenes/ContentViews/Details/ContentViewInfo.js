@@ -4,11 +4,15 @@ import {
   Button,
   Flex,
   FlexItem,
-  Content,
-  ContentVariants,
+  TextContent,
+  TextList,
+  TextListVariants,
+  TextListItem,
+  TextListItemVariants,
   Switch,
 } from '@patternfly/react-core';
 import PropTypes from 'prop-types';
+import { isEqual } from 'lodash';
 import { translate as __ } from 'foremanReact/common/I18n';
 
 import { updateContentView } from './ContentViewDetailActions';
@@ -47,6 +51,7 @@ const ContentViewInfo = ({ cvId, details }) => {
   };
   let iconText = __('Content view');
   if (composite) { iconText = __('Composite content view'); } else if (rolling) { iconText = __('Rolling content view'); }
+
   useEffect(
     () => {
       if (rolling) {
@@ -55,25 +60,38 @@ const ContentViewInfo = ({ cvId, details }) => {
     },
     [rolling, dispatch],
   );
-  // Fetch environment paths only if rolling content view
+
   useEffect(() => {
-    if (environments?.length) {
+    if (environments) {
       setSelectedEnvs(environments);
     }
-  }, [environments, setSelectedEnvs]);
+  }, [environments]);
 
+  const savedEnvIds = [...(environments || [])]
+    .map(env => Number(env.id))
+    .filter(id => !Number.isNaN(id))
+    .sort((a, b) => a - b);
+  const selectedEnvIds = [...(selectedEnvs || [])]
+    .map(env => Number(env.id))
+    .filter(id => !Number.isNaN(id))
+    .sort((a, b) => a - b);
+  const environmentsChanged = !isEqual(savedEnvIds, selectedEnvIds);
+  const canEdit = hasPermission(permissions, 'edit_content_views');
+  const hasSelectedEnvs = selectedEnvs.length > 0;
+  const saveEnvironmentsDisabled =
+    buttonLoading || !canEdit || !environmentsChanged || !hasSelectedEnvs;
 
   const updateEnvs = (optedEnvs) => {
     setButtonLoading(true);
     const checkedEnvIds = optedEnvs?.map(env => env.id) ?? [];
     dispatch(updateContentView(cvId, { environment_ids: checkedEnvIds }, () => {
-    // This callback runs only on success
       setButtonLoading(false);
     }));
   };
+
   return (
-    <Content className="margin-0-24">
-      <Content component={ContentVariants.dl}>
+    <TextContent className="margin-0-24">
+      <TextList component={TextListVariants.dl}>
         <ActionableDetail
           key={name}
           label={__('Name')}
@@ -84,26 +102,26 @@ const ContentViewInfo = ({ cvId, details }) => {
           value={name}
           {...{ currentAttribute, setCurrentAttribute }}
         />
-        <Content component={ContentVariants.dt}>
+        <TextListItem component={TextListItemVariants.dt}>
           {__('Label')}
-        </Content>
-        <Content
+        </TextListItem>
+        <TextListItem
           aria-label="label text value"
-          component={ContentVariants.dd}
+          component={TextListItemVariants.dd}
           className="foreman-spaced-list"
         >
           {label}
-        </Content>
-        <Content component={ContentVariants.dt}>
+        </TextListItem>
+        <TextListItem component={TextListItemVariants.dt}>
           {__('Type')}
-        </Content>
-        <Content component={ContentVariants.dd} className="foreman-spaced-list">
+        </TextListItem>
+        <TextListItem component={TextListItemVariants.dd} className="foreman-spaced-list">
           <Flex>
             <FlexItem spacer={{ default: 'spacerXs' }}>
               <ContentViewIcon composite={composite} rolling={rolling} description={iconText} />
             </FlexItem>
           </Flex>
-        </Content>
+        </TextListItem>
         <ActionableDetail
           key={description}
           textArea
@@ -142,10 +160,10 @@ const ContentViewInfo = ({ cvId, details }) => {
           />)}
         {importOnly &&
           <>
-            <Content component={ContentVariants.dt}>
+            <TextListItem component={TextListItemVariants.dt}>
               {LabelImportOnly()}
-            </Content>
-            <Content component={ContentVariants.dd} className="foreman-spaced-list">
+            </TextListItem>
+            <TextListItem component={TextListItemVariants.dd} className="foreman-spaced-list">
               <Switch
                 id="import_only_switch"
                 ouiaId="import_only_switch"
@@ -154,14 +172,14 @@ const ContentViewInfo = ({ cvId, details }) => {
                 className="foreman-spaced-list"
                 disabled
               />
-            </Content>
+            </TextListItem>
           </>}
         {generatedContentView &&
           <>
-            <Content component={ContentVariants.dt}>
+            <TextListItem component={TextListItemVariants.dt}>
               {LabelGenerated()}
-            </Content>
-            <Content component={ContentVariants.dd} className="foreman-spaced-list">
+            </TextListItem>
+            <TextListItem component={TextListItemVariants.dd} className="foreman-spaced-list">
               <Switch
                 id="generated_by_export_switch"
                 ouiaId="generated_by_export_switch"
@@ -170,26 +188,27 @@ const ContentViewInfo = ({ cvId, details }) => {
                 className="foreman-spaced-list"
                 disabled
               />
-            </Content>
+            </TextListItem>
           </>}
         {rolling &&
           <>
-            <Content component={ContentVariants.dt}>
+            <TextListItem component={TextListItemVariants.dt}>
               {__('Lifecycle Environments')}
-            </Content>
-            <Content component={ContentVariants.dd} className="foreman-spaced-list">
+            </TextListItem>
+            <TextListItem component={TextListItemVariants.dd} className="foreman-spaced-list">
               <EnvironmentPaths
                 headerText=""
                 publishing={false}
                 userCheckedItems={selectedEnvs}
                 setUserCheckedItems={setSelectedEnvs}
+                isDisabled={!canEdit}
               />
               <Flex>
                 <FlexItem spacer={{ default: 'spacerXs' }}>
                   <Button
                     ouiaId="save-button"
                     isLoading={buttonLoading}
-                    isDisabled={buttonLoading}
+                    isDisabled={saveEnvironmentsDisabled}
                     onClick={() => updateEnvs(selectedEnvs)}
                     style={{ marginTop: '1rem' }}
                   >
@@ -197,11 +216,11 @@ const ContentViewInfo = ({ cvId, details }) => {
                   </Button>
                 </FlexItem>
               </Flex>
-            </Content>
+            </TextListItem>
           </>
          }
-      </Content>
-    </Content>
+      </TextList>
+    </TextContent>
   );
 };
 
