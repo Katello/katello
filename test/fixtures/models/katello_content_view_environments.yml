@@ -18,6 +18,16 @@ library_view_library:
   created_at: <%= Time.now %>
   updated_at: <%= Time.now %>
 
+library_view_version_1_dev:
+  name:           Published Library view version 1 dev environment
+  label:          'published_library_view_version_1_dev'
+  cp_id:          40143
+  environment_id: <%= ActiveRecord::FixtureSet.identify(:dev) %>
+  content_view_id: <%= ActiveRecord::FixtureSet.identify(:library_view) %>
+  content_view_version_id: <%= ActiveRecord::FixtureSet.identify(:library_view_version_1) %>
+  created_at: <%= Time.now %>
+  updated_at: <%= Time.now %>
+
 library_dev_view_library:
   name:           Published Library and Dev view library environment
   label:          'published_dev_view_library'
