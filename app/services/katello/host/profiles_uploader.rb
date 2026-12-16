@@ -60,7 +60,7 @@ module Katello
           Rails.logger.warn "Host was not specified; can't trigger applicability generation"
           return
         end
-        ::Katello::Host::ContentFacet.trigger_applicability_generation(@host.id)
+        ::Katello::Applicability.enqueue(@host.id)
       end
 
       private
