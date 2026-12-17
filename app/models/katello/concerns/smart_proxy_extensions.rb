@@ -147,9 +147,7 @@ module Katello
         else
           smart_proxy_helper = ::Katello::SmartProxyHelper.new(self)
           repos = repository ? [repository] : smart_proxy_helper.repositories_available_to_capsule(environment, content_view)
-          self.with_lock do
-            repos_content_count(repos)
-          end
+          repos_content_count(repos)
         end
       end
 
@@ -163,20 +161,37 @@ module Katello
       #
 
       def repos_content_count(repos, reset: false)
-        new_content_counts = initialize_content_counts(reset: reset)
+        fetched_content_counts = { content_view_versions: {} }.with_indifferent_access
         repos.each do |repo|
-          process_repository(repo, new_content_counts)
+          process_repository(repo, fetched_content_counts)
         end
-        remove_unavailable_versions(new_content_counts)
-        update(content_counts: new_content_counts)
+
+        self.with_lock do
+          if reset || content_counts.empty?
+            new_content_counts = fetched_content_counts
+          else
+            new_content_counts = merge_content_counts(fetched_content_counts)
+          end
+          remove_unavailable_versions(new_content_counts)
+          update(content_counts: new_content_counts)
+        end
       end
 
-      def initialize_content_counts(reset: false)
-        if reset || content_counts.empty?
-          { content_view_versions: {} }.with_indifferent_access
-        else
-          content_counts.deep_dup.with_indifferent_access
+      def merge_content_counts(fetched_content_counts)
+        new_content_counts = content_counts.deep_dup.with_indifferent_access
+        new_content_counts[:content_view_versions] ||= {}
+
+        fetched_content_counts[:content_view_versions].each_pair do |cvv_id, cvv_repos|
+          cvv_key = cvv_id.to_s
+          new_content_counts[:content_view_versions][cvv_key] ||= { repositories: {} }
+          new_content_counts[:content_view_versions][cvv_key][:repositories] ||= {}
+
+          (cvv_repos[:repositories] || {}).each_pair do |repo_id, counts|
+            new_content_counts[:content_view_versions][cvv_key][:repositories][repo_id.to_s] = counts
+          end
         end
+
+        new_content_counts
       end
 
       def process_repository(repo, content_counts)
