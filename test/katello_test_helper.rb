@@ -241,6 +241,7 @@ class ActiveSupport::TestCase
   before do
     stub_ping
     stub_certs
+    stub_applicability_dispatch
   end
 
   teardown do
@@ -265,6 +266,12 @@ class ActiveSupport::TestCase
       Cert::Certs.stubs(:ssl_client_cert).returns("ssl_client_cert")
       Cert::Certs.stubs(:ssl_client_key).returns("ssl_client_key")
     end
+  end
+
+  # The in-thread executor runs tasks inside the caller, so a real dispatch would calculate applicability within
+  # whatever queued the hosts. Tests of dispatching unstub this.
+  def stub_applicability_dispatch
+    Katello::Applicability::Dispatcher.stubs(:dispatch)
   end
 
   def stub_constant(klass, const, value)
