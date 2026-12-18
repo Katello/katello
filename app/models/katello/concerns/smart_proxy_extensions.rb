@@ -1,3 +1,4 @@
+require 'set'
 require 'proxy_api/container_gateway'
 
 module Katello
@@ -8,6 +9,12 @@ module Katello
 
       module Overrides
         def refresh
+          reset_pulp3_capability_cache
+          super
+        end
+
+        def reload(*args)
+          reset_pulp3_capability_cache
           super
         end
       end
@@ -30,6 +37,7 @@ module Katello
         before_create :associate_lifecycle_environments
         before_validation :set_default_download_policy
         after_update :refresh_smart_proxy_sync_histories
+        after_save :reset_pulp3_capability_cache
 
         # A smart proxy's HTTP proxy is used for all related alternate content sources.
         belongs_to :http_proxy, :inverse_of => :smart_proxies, :class_name => '::HttpProxy'
@@ -408,7 +416,18 @@ module Katello
       end
 
       def pulp3_enabled?
-        self.has_feature? PULP3_FEATURE
+        return @pulp3_enabled unless @pulp3_enabled.nil?
+
+        @pulp3_enabled = self.has_feature?(PULP3_FEATURE)
+      end
+
+      def pulp3_capabilities
+        @pulp3_capabilities ||= capabilities(PULP3_FEATURE) || []
+      end
+
+      def reset_pulp3_capability_cache
+        @pulp3_enabled = nil
+        @pulp3_capabilities = nil
       end
 
       def pulp3_support?(repository)
@@ -438,10 +457,10 @@ module Katello
         repository_type_obj = repository_type.is_a?(String) ? Katello::RepositoryTypeManager.find(repository_type) : repository_type
         fail "Cannot find repository type #{repository_type}, is it enabled?" unless repository_type_obj
 
-        repository_type_obj.pulp3_plugin.present? &&
-          pulp3_enabled? &&
-          (self.capabilities(PULP3_FEATURE).try(:include?, repository_type_obj.pulp3_plugin) ||
-            self.capabilities(PULP3_FEATURE).try(:include?, 'pulp_' + repository_type_obj.pulp3_plugin))
+        plugin = repository_type_obj.pulp3_plugin
+        return false unless plugin.present? && pulp3_enabled?
+
+        pulp3_capabilities.include?(plugin) || pulp3_capabilities.include?('pulp_' + plugin)
       end
 
       def pulp3_content_support?(content_type)

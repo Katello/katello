@@ -51,6 +51,31 @@ module Katello
       assert_equal @repo.smart_proxy_sync_histories.count, 0
     end
 
+    def test_synced_on_capsule_scopes_to_finished_histories
+      other_repo = katello_repositories(:busybox)
+      finished = ::Katello::SmartProxySyncHistory.create!(
+        :smart_proxy => proxy_with_pulp,
+        :repository => @repo,
+        :started_at => Time.now,
+        :finished_at => Time.now
+      )
+      unfinished = ::Katello::SmartProxySyncHistory.create!(
+        :smart_proxy => proxy_with_pulp,
+        :repository => other_repo,
+        :started_at => Time.now
+      )
+
+      synced = ::Katello::Repository.synced_on_capsule(proxy_with_pulp)
+      assert_includes synced, @repo
+      refute_includes synced, other_repo
+
+      assert_equal [@repo], ::Katello::Repository.synced_on_capsule(proxy_with_pulp, [@repo.id]).to_a
+      assert_empty ::Katello::Repository.synced_on_capsule(proxy_with_pulp, [other_repo.id])
+    ensure
+      finished&.destroy
+      unfinished&.destroy
+    end
+
     def test_clear_history_on_publish_repositories
       User.current = users(:admin)
       busybox = katello_repositories(:busybox)

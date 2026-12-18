@@ -737,6 +737,25 @@ module Katello
       end
     end
 
+    def test_reload_clears_cached_pulp3_capabilities
+      assert @primary.pulp3_enabled?
+      @primary.smart_proxy_features.where(:feature_id => @pulp3_feature.id).destroy_all
+      @primary.reload
+
+      refute @primary.pulp3_enabled?
+    end
+
+    def test_save_clears_cached_pulp3_capabilities
+      assert @primary.pulp3_enabled?
+      @primary.smart_proxy_features.where(:feature_id => @pulp3_feature.id).destroy_all
+      @primary.stubs(:associate_features)
+      @primary.stubs(:refresh_smart_proxy_sync_histories)
+      @primary.save!
+      @primary.smart_proxy_features.reset
+
+      refute @primary.pulp3_enabled?
+    end
+
     def test_fix_pulp3_capabilities_not_needed
       @primary.smart_proxy_features.where(:feature_id => @pulp3_feature.id).update(:capabilities => [:pulpcore])
       @primary.expects(:refresh).never

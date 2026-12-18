@@ -1,3 +1,5 @@
+require 'set'
+
 module Katello
   module Pulp3
     class SmartProxyRepository
@@ -20,17 +22,22 @@ module Katello
         other.class == self.class && other.smart_proxy == smart_proxy
       end
 
-      def current_repositories(environment_id = nil, content_view_id = nil)
-        katello_repos = Katello::Repository.all
+      def current_repositories(environment_id = nil, content_view_id = nil, repository_ids: nil)
+        katello_repos = repository_ids ? Katello::Repository.where(:id => repository_ids) : Katello::Repository.all
         katello_repos = katello_repos.where(:environment_id => environment_id) if environment_id
         katello_repos = katello_repos.in_content_views([content_view_id]) if content_view_id
-        katello_repos = katello_repos.select { |repo| smart_proxy.pulp3_support?(repo) }
-        repos_on_capsule = pulp3_enabled_repo_types.collect do |repo_type|
-          repo_type.pulp3_api(smart_proxy).list_all(name_in: katello_repos.map(&:pulp_id))
+        katello_repos = katello_repos.includes(:root).select { |repo| smart_proxy.pulp3_support?(repo) }
+        return [] if katello_repos.empty?
+
+        repos_by_type = katello_repos.group_by(&:content_type)
+        repos_on_capsule = pulp3_enabled_repo_types.flat_map do |repo_type|
+          pulp_ids = repos_by_type.fetch(repo_type.id.to_s, []).map(&:pulp_id)
+          next [] if pulp_ids.empty?
+
+          repo_type.pulp3_api(smart_proxy).list_all(:name_in => pulp_ids)
         end
-        repos_on_capsule.flatten!
-        repo_ids = repos_on_capsule.map(&:name)
-        katello_repos.select { |repo| repo_ids.include? repo.pulp_id }
+        capsule_names = repos_on_capsule.map(&:name).to_set
+        katello_repos.select { |repo| capsule_names.include?(repo.pulp_id) }
       end
 
       def report_misconfigured_repository_version(api, href)

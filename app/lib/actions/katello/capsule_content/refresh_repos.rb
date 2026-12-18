@@ -1,3 +1,5 @@
+require 'set'
+
 module Actions
   module Katello
     module CapsuleContent
@@ -31,14 +33,16 @@ module Actions
           smart_proxy_helper = ::Katello::SmartProxyHelper.new(smart_proxy)
           smart_proxy_service = fetch_proxy_service(smart_proxy)
 
-          current_repos_on_capsule = smart_proxy_service.current_repositories(environment, content_view)
-          current_repos_on_capsule_ids = current_repos_on_capsule.pluck(:id)
+          list_of_repos_to_sync = if input[:repository_ids_list].nil?
+                                    smart_proxy_helper.combined_repos_available_to_capsule(environment, content_view, repository).to_a
+                                  else
+                                    ::Katello::Repository.where(:id => input[:repository_ids_list]).includes(:root).to_a
+                                  end
 
-          if input[:repository_ids_list].nil?
-            list_of_repos_to_sync = smart_proxy_helper.combined_repos_available_to_capsule(environment, content_view, repository)
-          else
-            list_of_repos_to_sync = ::Katello::Repository.where(:id => input[:repository_ids_list])
-          end
+          current_repos_on_capsule = smart_proxy_service.current_repositories(
+            :repository_ids => list_of_repos_to_sync.map(&:id)
+          )
+          current_repos_on_capsule_ids = current_repos_on_capsule.map(&:id).to_set
 
           list_of_repos_to_sync.each do |repo|
             next unless act_on_repo?(repo, smart_proxy)
