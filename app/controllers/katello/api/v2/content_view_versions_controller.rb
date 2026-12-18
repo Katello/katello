@@ -90,8 +90,8 @@ module Katello
       mirror_complete_repos = @content_view_version.repositories.joins(:root).where(root: { mirroring_policy: ::Katello::RootRepository::MIRRORING_POLICY_COMPLETE })
       if mirror_complete_repos.size > 0 && !::Foreman::Cast.to_bool(params[:force])
         fail HttpErrors::BadRequest, _("Metadata republishing is dangerous on content view versions with repositories with the 'Complete Mirroring' mirroring policy.
-Change the mirroring policy on these repositories: #{mirror_complete_repos.pluck(:name)} and try again.
-Alternatively, use the 'force' parameter to regenerate metadata locally. New versions of the content view will continue to use upstream metadata for repositories with 'Complete Mirroring'.")
+Change the mirroring policy on these repositories: %{repositories} and try again.
+Alternatively, use the 'force' parameter to regenerate metadata locally. New versions of the content view will continue to use upstream metadata for repositories with 'Complete Mirroring'.") % { :repositories => mirror_complete_repos.pluck(:name) }
       end
       task = async_task(::Actions::Katello::ContentViewVersion::RepublishRepositories, @content_view_version, force: ::Foreman::Cast.to_bool(params[:force]))
       respond_for_async :resource => task
