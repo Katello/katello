@@ -9,9 +9,9 @@
 <%= _("Environment") %>:  <%= @environment %>
 
 Hosts with Installable Errata:
-  <%= _("Security") %>:    <%= host_count(@hosts, :security) %>
-  <%= _("Bugfix") %>:      <%= host_count(@hosts, :bugfix) %>
-  <%= _("Enhancement") %>: <%= host_count(@hosts, :enhancement) %>
+  <%= _("Security") %>:    <%= @host_counts[:security] %>
+  <%= _("Bugfix") %>:      <%= @host_counts[:bugfix] %>
+  <%= _("Enhancement") %>: <%= @host_counts[:enhancement] %>
 
 <% @errata = @errata.take(100).group_by(&:errata_type) %>
 
