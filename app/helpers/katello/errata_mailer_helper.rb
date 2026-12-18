@@ -32,9 +32,5 @@ module Katello
     def format_summary(summary)
       summary.blank? ? summary : summary.gsub(/\n\n/, '<p>').gsub(/\n/, ' ').html_safe
     end
-
-    def host_count(hosts, errata_type)
-      hosts.to_a.count { |host| host.content_facet.installable_errata.send(errata_type.to_sym).any? }
-    end
   end
 end
