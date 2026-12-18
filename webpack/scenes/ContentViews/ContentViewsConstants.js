@@ -87,4 +87,22 @@ export const FILTER_TYPES = ['rpm', 'package_group', 'erratum_date', 'erratum_id
 
 export const ERRATA_TYPES = ['enhancement', 'security', 'bugfix'];
 
+export const contentViewDescriptions = {
+  CV: __('Contains repositories. Versions are published and optionally filtered.'),
+  CCV: __('Contains content views. You must choose the version to use for each content view.'),
+  RCV: __('Contains repositories. Always serves the latest synced content, without the need to publish versions.'),
+};
+
+export const CONTENT_VIEW_TYPES = [
+  {
+    id: 'component', title: __('Content view'), description: contentViewDescriptions.CV, composite: false, rolling: false,
+  },
+  {
+    id: 'composite', title: __('Composite content view'), description: contentViewDescriptions.CCV, composite: true, rolling: false,
+  },
+  {
+    id: 'rolling', title: __('Rolling content view'), description: contentViewDescriptions.RCV, composite: false, rolling: true,
+  },
+];
+
 export default CONTENT_VIEWS_KEY;

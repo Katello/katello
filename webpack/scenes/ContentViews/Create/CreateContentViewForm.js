@@ -25,6 +25,7 @@ import {
 } from '@patternfly/react-core';
 import alignmentStyles from '@patternfly/react-styles/css/utilities/Alignment/alignment';
 import { createContentView } from '../ContentViewsActions';
+import { CONTENT_VIEW_TYPES } from '../ContentViewsConstants';
 import {
   selectCreateContentViews,
   selectCreateContentViewStatus,
@@ -35,12 +36,6 @@ import ContentViewIcon from '../components/ContentViewIcon';
 import getEnvironmentPaths from '../components/EnvironmentPaths/EnvironmentPathActions';
 import EnvironmentPaths from '../components/EnvironmentPaths/EnvironmentPaths';
 import './CreateContentViewForm.scss';
-
-export const contentViewDescriptions = {
-  CV: __('Contains repositories. Versions are published and optionally filtered.'),
-  CCV: __('Contains content views. You must choose the version to use for each content view.'),
-  RCV: __('Contains repositories. Always serves the latest synced content, without the need to publish versions.'),
-};
 
 const CreateContentViewForm = ({ setModalOpen }) => {
   const dispatch = useDispatch();
@@ -56,6 +51,7 @@ const CreateContentViewForm = ({ setModalOpen }) => {
   const [saving, setSaving] = useState(false);
   const [selectedEnvs, setSelectedEnvs] = useState([]);
   const [labelValidated, setLabelValidated] = useState('default');
+  const selectedTypes = { component, composite, rolling };
   const handleLabelChange = (newLabel, _event) => {
     setLabel(newLabel);
     if (newLabel === '') {
@@ -183,26 +179,16 @@ const CreateContentViewForm = ({ setModalOpen }) => {
       </FormGroup>
       <FormGroup isInline fieldId="type" label={__('Type')}>
         <Grid hasGutter>
-          {[
-            {
-              id: 'component', title: __('Content view'), description: contentViewDescriptions.CV, composite: false, rolling: false, isSelected: component,
-            },
-            {
-              id: 'composite', title: __('Composite content view'), description: contentViewDescriptions.CCV, composite: true, rolling: false, isSelected: composite,
-            },
-            {
-              id: 'rolling', title: __('Rolling content view'), description: contentViewDescriptions.RCV, composite: false, rolling: true, isSelected: rolling,
-            },
-          ].map(type => (
+          {CONTENT_VIEW_TYPES.map(type => (
             <GridItem span={4} key={type.id}>
-              <Card id={type.id} ouiaId={`${type.id}-type-card`} isSelectable isSelected={type.isSelected} isFullHeight>
+              <Card id={type.id} ouiaId={`${type.id}-type-card`} isSelectable isSelected={selectedTypes[type.id]} isFullHeight>
                 <CardHeader
                   selectableActions={{
                     selectableActionId: `${type.id}-type-input`,
                     selectableActionAriaLabelledby: `${type.id}-type-title`,
                     name: 'content-view-type',
                     variant: 'single',
-                    isChecked: type.isSelected,
+                    isChecked: selectedTypes[type.id],
                     onChange: () => {
                       setComponent(type.id === 'component');
                       setComposite(type.id === 'composite');
