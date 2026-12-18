@@ -122,6 +122,19 @@ module Katello
       assert_template 'api/v2/content_view_versions/show'
     end
 
+    def test_show_returns_container_count_aliases
+      ContentViewVersion.any_instance.stubs(:content_counts_map).returns(
+        'docker_manifest_count' => 3, 'docker_manifest_list_count' => 0, 'docker_tag_count' => 4
+      )
+      ContentViewVersion.any_instance.stubs(:repository_type_counts_map).returns('docker_repository_count' => 2)
+      get :show, params: { id: @library_dev_staging_view.versions.first.id }
+      assert_response :success
+      body = JSON.parse(response.body)
+      %w[manifest manifest_list tag repository].each do |type|
+        assert_equal body.fetch("docker_#{type}_count"), body.fetch("container_#{type}_count")
+      end
+    end
+
     def test_show_protected
       allowed_perms = [@view_permission]
       denied_perms = [@create_permission, @update_permission, @destroy_permission]

@@ -119,6 +119,19 @@ module Katello
       repo = ::Katello::Repository.find_by(relative_path: '/Default_Organization/library/pulp3_Docker_1')
       container_repo = JSON.parse(response.body)['results'].find { |r| r['docker_upstream_name'] == repo.docker_upstream_name }
       assert_equal container_repo['id'], repo.id
+      assert_equal repo.docker_upstream_name, container_repo.fetch('container_upstream_name')
+    end
+
+    def test_show_returns_both_upstream_names_and_container_counts
+      get :show, params: { id: @docker_repo.id }
+      assert_response :success
+      body = JSON.parse(response.body)
+      assert_equal body.fetch('docker_upstream_name'), body.fetch('container_upstream_name')
+      assert_equal 'docker', body.fetch('content_type')
+      counts = body.fetch('content_counts')
+      %w[manifest manifest_list tag].each do |type|
+        assert_equal counts.fetch("docker_#{type}"), counts.fetch("container_#{type}")
+      end
     end
 
     def test_index_with_product_id
@@ -623,6 +636,51 @@ module Katello
       assert_protected_action(:update, allowed_perms, denied_perms, [@organization]) do
         put :update, params: { :id => @repository.id }
       end
+    end
+
+    def test_upstream_name_deprecation
+      [:create, :update].each do |action|
+        params = ::Apipie.get_method_description(Api::V2::RepositoriesController, action).params.with_indifferent_access
+        assert params.fetch(:docker_upstream_name).deprecated?
+        refute params.fetch(:container_upstream_name).deprecated?
+      end
+    end
+
+    def test_create_with_container_upstream_name
+      stub_editable_product_find(@product)
+      @product.expects(:add_repo).returns(@docker_repo.root)
+      assert_sync_task(::Actions::Katello::Repository::CreateRoot, @docker_repo.root) do |root|
+        assert_equal 'library/example', root.docker_upstream_name
+      end
+      post :create, params: { name: 'example', product_id: @product.id, content_type: 'docker', container_upstream_name: 'library/example' }
+      assert_response :success
+    end
+
+    def test_update_with_container_upstream_name
+      assert_sync_task(::Actions::Katello::Repository::Update) do |_, attributes|
+        assert_equal 'library/example', attributes[:docker_upstream_name]
+        refute attributes.key?(:container_upstream_name)
+      end
+      put :update, params: { id: @docker_repo.id, container_upstream_name: 'library/example' }
+    end
+
+    def test_update_with_nested_container_upstream_name
+      assert_sync_task(::Actions::Katello::Repository::Update) do |_, attributes|
+        assert_equal 'library/example', attributes[:docker_upstream_name]
+      end
+      patch :update, params: { id: @docker_repo.id, repository: { container_upstream_name: 'library/example' } }
+    end
+
+    def test_update_with_nested_upstream_names
+      assert_sync_task(::Actions::Katello::Repository::Update) do |_, attributes|
+        assert_equal 'library/example', attributes[:docker_upstream_name]
+      end
+      patch :update, params: { id: @docker_repo.id, repository: { container_upstream_name: 'library/example', docker_upstream_name: 'library/example' } }
+    end
+
+    def test_update_rejects_conflicting_upstream_names
+      put :update, params: { id: @docker_repo.id, container_upstream_name: 'one', docker_upstream_name: 'two' }
+      assert_response :unprocessable_entity
     end
 
     def test_update_with_upstream_name

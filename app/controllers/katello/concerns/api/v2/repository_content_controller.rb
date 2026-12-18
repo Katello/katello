@@ -17,39 +17,51 @@ module Katello
 
       extend ::Apipie::DSL::Concern
 
+      def_param_group :content_index do
+        param :organization_id, :number, :desc => N_("organization identifier")
+        param :content_view_version_id, :number, :desc => N_("content view version identifier")
+        param :content_view_filter_id, :number, :desc => N_("content view filter identifier")
+        param :content_view_filter_rule_id, :number, :desc => N_("content view filter rule identifier")
+        param :repository_id, :number, :desc => N_("repository identifier")
+        param :environment_id, :number, :desc => N_("environment identifier")
+        param :ids, Array, :desc => N_("ids to filter content by")
+        param :include_filter_ids, :bool, desc: N_("Includes associated content view filter ids in response")
+        param_group :search, ::Katello::Api::V2::ApiController
+      end
+
       api :GET, "/:resource_id", N_("List :resource_id")
       api :GET, "/content_views/:content_view_id/filters/:filter_id/:resource_id", N_("List :resource_id")
       api :GET, "/content_view_filters/:content_view_filter_id/:resource_id", N_("List :resource_id")
       api :GET, "/repositories/:repository_id/:resource_id", N_("List :resource_id")
-      param :organization_id, :number, :desc => N_("organization identifier")
-      param :content_view_version_id, :number, :desc => N_("content view version identifier")
-      param :content_view_filter_id, :number, :desc => N_("content view filter identifier")
-      param :content_view_filter_rule_id, :number, :desc => N_("content view filter rule identifier")
-      param :repository_id, :number, :desc => N_("repository identifier")
-      param :environment_id, :number, :desc => N_("environment identifier")
-      param :ids, Array, :desc => N_("ids to filter content by")
-      param :include_filter_ids, :bool, desc: N_("Includes associated content view filter ids in response")
-      param_group :search, ::Katello::Api::V2::ApiController
+      param_group :content_index, self
 
       def index
         sort_by, sort_order, options = sort_options
         respond(:collection => scoped_search(index_relation, sort_by, sort_order, options))
       end
 
+      def_param_group :content_show do
+        param :repository_id, :number, :desc => N_("repository identifier")
+        param :organization_id, :number, :desc => N_("organization identifier")
+        param :id, String, :desc => N_(":a_resource identifier"), :required => true
+      end
+
       api :GET, "/:resource_id/:id", N_("Show :a_resource")
       api :GET, "/repositories/:repository_id/:resource_id/:id", N_("Show :a_resource")
-      param :repository_id, :number, :desc => N_("repository identifier")
-      param :organization_id, :number, :desc => N_("organization identifier")
-      param :id, String, :desc => N_(":a_resource identifier"), :required => true
+      param_group :content_show, self
 
       def show
         respond :resource => @resource
       end
 
+      def_param_group :content_compare do
+        param :content_view_version_ids, Array, :desc => N_("content view versions to compare")
+        param :repository_id, :number, :desc => N_("Library repository id to restrict comparisons to")
+        param :restrict_comparison, String, :desc => N_("Return same, different or all results")
+      end
+
       api :GET, "/:resource_id/compare/", N_("List :resource")
-      param :content_view_version_ids, Array, :desc => N_("content view versions to compare")
-      param :repository_id, :number, :desc => N_("Library repository id to restrict comparisons to")
-      param :restrict_comparison, String, :desc => N_("Return same, different or all results")
+      param_group :content_compare, self
 
       def compare
         fail _("No content_view_version_ids provided") if params[:content_view_version_ids].empty?
