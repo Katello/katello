@@ -5,7 +5,7 @@ import { Grid, GridItem, Flex, FlexItem, Tooltip } from '@patternfly/react-core'
 import { InProgressIcon, OutlinedQuestionCircleIcon } from '@patternfly/react-icons';
 import ContentViewIcon from './ContentViewIcon';
 import { selectOrganizationState } from '../../Organizations/OrganizationSelectors';
-import { contentViewDescriptions } from '../Create/CreateContentViewForm';
+import { contentViewDescriptions } from '../ContentViewsConstants';
 
 const ContentViewsCounter = () => {
   const organization = useSelector(selectOrganizationState);

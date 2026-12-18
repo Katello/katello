@@ -17,11 +17,15 @@ import {
   FormHelperText,
   HelperText,
   HelperTextItem,
+  Card,
+  CardHeader,
+  CardBody,
+  Flex,
+  FlexItem,
 } from '@patternfly/react-core';
-import {
-  Tile,
-} from '@patternfly/react-core/deprecated';
+import alignmentStyles from '@patternfly/react-styles/css/utilities/Alignment/alignment';
 import { createContentView } from '../ContentViewsActions';
+import { CONTENT_VIEW_TYPES } from '../ContentViewsConstants';
 import {
   selectCreateContentViews,
   selectCreateContentViewStatus,
@@ -32,12 +36,6 @@ import ContentViewIcon from '../components/ContentViewIcon';
 import getEnvironmentPaths from '../components/EnvironmentPaths/EnvironmentPathActions';
 import EnvironmentPaths from '../components/EnvironmentPaths/EnvironmentPaths';
 import './CreateContentViewForm.scss';
-
-export const contentViewDescriptions = {
-  CV: __('Contains repositories. Versions are published and optionally filtered.'),
-  CCV: __('Contains content views. You must choose the version to use for each content view.'),
-  RCV: __('Contains repositories. Always serves the latest synced content, without the need to publish versions.'),
-};
 
 const CreateContentViewForm = ({ setModalOpen }) => {
   const dispatch = useDispatch();
@@ -53,6 +51,7 @@ const CreateContentViewForm = ({ setModalOpen }) => {
   const [saving, setSaving] = useState(false);
   const [selectedEnvs, setSelectedEnvs] = useState([]);
   const [labelValidated, setLabelValidated] = useState('default');
+  const selectedTypes = { component, composite, rolling };
   const handleLabelChange = (newLabel, _event) => {
     setLabel(newLabel);
     if (newLabel === '') {
@@ -180,48 +179,40 @@ const CreateContentViewForm = ({ setModalOpen }) => {
       </FormGroup>
       <FormGroup isInline fieldId="type" label={__('Type')}>
         <Grid hasGutter>
-          <GridItem span={4}>
-            <Tile
-              style={{ height: '100%' }}
-              isStacked
-              aria-label="component_tile"
-              icon={<ContentViewIcon composite={false} rolling={false} />}
-              id="component"
-              title={__('Content view')}
-              onClick={() => { setComponent(true); setComposite(false); setRolling(false); }}
-              isSelected={component}
-            >
-              {contentViewDescriptions.CV}
-            </Tile>
-          </GridItem>
-          <GridItem span={4}>
-            <Tile
-              style={{ height: '100%' }}
-              isStacked
-              aria-label="composite_tile"
-              icon={<ContentViewIcon composite rolling={false} />}
-              id="composite"
-              title={__('Composite content view')}
-              onClick={() => { setComposite(true); setComponent(false); setRolling(false); }}
-              isSelected={composite}
-            >
-              {contentViewDescriptions.CCV}
-            </Tile>
-          </GridItem>
-          <GridItem span={4}>
-            <Tile
-              style={{ height: '100%' }}
-              isStacked
-              aria-label="rolling_tile"
-              icon={<ContentViewIcon composite={false} rolling />}
-              id="rolling"
-              title={__('Rolling content view')}
-              onClick={() => { setComposite(false); setComponent(false); setRolling(true); }}
-              isSelected={rolling}
-            >
-              {contentViewDescriptions.RCV}
-            </Tile>
-          </GridItem>
+          {CONTENT_VIEW_TYPES.map(type => (
+            <GridItem span={4} key={type.id}>
+              <Card id={type.id} ouiaId={`${type.id}-type-card`} isSelectable isSelected={selectedTypes[type.id]} isFullHeight>
+                <CardHeader
+                  selectableActions={{
+                    selectableActionId: `${type.id}-type-input`,
+                    selectableActionAriaLabelledby: `${type.id}-type-title`,
+                    name: 'content-view-type',
+                    variant: 'single',
+                    isChecked: selectedTypes[type.id],
+                    onChange: () => {
+                      setComponent(type.id === 'component');
+                      setComposite(type.id === 'composite');
+                      setRolling(type.id === 'rolling');
+                    },
+                    isHidden: true,
+                  }}
+                />
+                <CardBody className={alignmentStyles.textAlignCenter}>
+                  <Flex direction={{ default: 'column' }} alignItems={{ default: 'alignItemsCenter' }} spaceItems={{ default: 'spaceItemsSm' }}>
+                    <FlexItem>
+                      <ContentViewIcon composite={type.composite} rolling={type.rolling} />
+                    </FlexItem>
+                    <FlexItem id={`${type.id}-type-title`}>
+                      <b>{type.title}</b>
+                    </FlexItem>
+                    <FlexItem>
+                      {type.description}
+                    </FlexItem>
+                  </Flex>
+                </CardBody>
+              </Card>
+            </GridItem>
+          ))}
         </Grid>
       </FormGroup>
       {!composite && !rolling && (
