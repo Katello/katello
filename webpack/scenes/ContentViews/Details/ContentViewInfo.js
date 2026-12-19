@@ -9,6 +9,7 @@ import {
   Switch,
 } from '@patternfly/react-core';
 import PropTypes from 'prop-types';
+import { isEqual } from 'lodash';
 import { translate as __ } from 'foremanReact/common/I18n';
 
 import { updateContentView } from './ContentViewDetailActions';
@@ -47,6 +48,7 @@ const ContentViewInfo = ({ cvId, details }) => {
   };
   let iconText = __('Content view');
   if (composite) { iconText = __('Composite content view'); } else if (rolling) { iconText = __('Rolling content view'); }
+
   useEffect(
     () => {
       if (rolling) {
@@ -55,22 +57,38 @@ const ContentViewInfo = ({ cvId, details }) => {
     },
     [rolling, dispatch],
   );
-  // Fetch environment paths only if rolling content view
+
+  // Keep local selection in sync with saved environments (including empty list)
   useEffect(() => {
-    if (environments?.length) {
+    if (environments) {
       setSelectedEnvs(environments);
     }
-  }, [environments, setSelectedEnvs]);
+  }, [environments]);
 
+  // Copy to plain arrays before sort — seamless-immutable forbids .sort()
+  const savedEnvIds = [...(environments || [])]
+    .map(env => Number(env.id))
+    .filter(id => !Number.isNaN(id))
+    .sort((a, b) => a - b);
+  const selectedEnvIds = [...(selectedEnvs || [])]
+    .map(env => Number(env.id))
+    .filter(id => !Number.isNaN(id))
+    .sort((a, b) => a - b);
+  const environmentsChanged = !isEqual(savedEnvIds, selectedEnvIds);
+  const canEdit = hasPermission(permissions, 'edit_content_views');
+  const hasSelectedEnvs = selectedEnvs.length > 0;
+  const saveEnvironmentsDisabled =
+    buttonLoading || !canEdit || !environmentsChanged || !hasSelectedEnvs;
 
   const updateEnvs = (optedEnvs) => {
     setButtonLoading(true);
     const checkedEnvIds = optedEnvs?.map(env => env.id) ?? [];
     dispatch(updateContentView(cvId, { environment_ids: checkedEnvIds }, () => {
-    // This callback runs only on success
+      // This callback runs only on success
       setButtonLoading(false);
     }));
   };
+
   return (
     <Content className="margin-0-24">
       <Content component={ContentVariants.dl}>
@@ -183,13 +201,14 @@ const ContentViewInfo = ({ cvId, details }) => {
                 publishing={false}
                 userCheckedItems={selectedEnvs}
                 setUserCheckedItems={setSelectedEnvs}
+                isDisabled={!canEdit}
               />
               <Flex>
                 <FlexItem spacer={{ default: 'spacerXs' }}>
                   <Button
                     ouiaId="save-button"
                     isLoading={buttonLoading}
-                    isDisabled={buttonLoading}
+                    isDisabled={saveEnvironmentsDisabled}
                     onClick={() => updateEnvs(selectedEnvs)}
                     style={{ marginTop: '1rem' }}
                   >
