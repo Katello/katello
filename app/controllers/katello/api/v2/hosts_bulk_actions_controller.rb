@@ -227,17 +227,15 @@ module Katello
       ContentViewEnvironment.for_content_facets(content_facets).each do |cvenv|
         version = cvenv.content_view_version
         next if version.content_view.rolling?
+
+        components = version.content_view.composite? ? version.components_needing_errata(@errata) : nil
+        next unless version_needs_incremental_errata?(version, components)
         version_environment = version_environments[version] || {:content_view_version => version, :environments => []}
         version_environment[:environments] << cvenv.environment unless version_environment[:environments].include?(cvenv.environment)
         version_environment[:next_version] ||= version.next_incremental_version
         version_environment[:content_host_count] ||= 0
         version_environment[:content_host_count] += content_facets.with_content_view_environments(cvenv).count
-
-        if version.content_view.composite?
-          version_environment[:components] = version.components_needing_errata(@errata)
-        else
-          version_environment[:components] = nil
-        end
+        version_environment[:components] = components
         version_environments[version] = version_environment
       end
 
@@ -403,6 +401,16 @@ module Katello
 
     def disable_erratum_hosts_count
       @disable_counts = true
+    end
+
+    def version_needs_incremental_errata?(version, components)
+      return false if version.content_view.rolling?
+
+      if version.content_view.composite?
+        components.any?
+      else
+        version.needs_errata?(@errata)
+      end
     end
   end
 end
