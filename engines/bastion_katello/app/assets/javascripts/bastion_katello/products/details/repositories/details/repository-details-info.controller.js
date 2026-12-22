@@ -142,6 +142,10 @@ angular.module('Bastion.repositories').controller('RepositoryDetailsInfoControll
                     repository['upstream_password'] = null;
                 }
                 repository.os_versions = $scope.osVersionsParam();
+                // The editor binds only docker_upstream_name, but $update sends both names.
+                if (repository['content_type'] === 'docker') {
+                    repository['container_upstream_name'] = repository['docker_upstream_name'];
+                }
                 repository.$update(function (response) {
                     deferred.resolve(response);
                     $scope.immediateDownloadPolicy = repository['download_policy'] === 'immediate';

@@ -20,6 +20,12 @@ const repoLabels = {
   srpm: ['source RPMs', 'source RPM', 'source_rpms'], // no link?
 };
 
+const containerAliases = {
+  container_manifest: 'docker_manifest',
+  container_manifest_list: 'docker_manifest_list',
+  container_tag: 'docker_tag',
+};
+
 const appendCount = (type, count, info, productId, repoId) => {
   const [repoPlural, repoSingular, link] = info;
   const displayName = count > 1 ? repoPlural : repoSingular;
@@ -38,8 +44,11 @@ const appendCount = (type, count, info, productId, repoId) => {
 const ContentCounts = ({ productId, repoId, counts }) => {
   const allCounts = [];
 
-  Object.keys(counts).forEach((type) => {
-    const count = counts[type];
+  Object.keys(counts).forEach((key) => {
+    // Both names represent the same units. Keep the existing UI links and labels.
+    const type = containerAliases[key] || key;
+    if (type !== key && counts[type] !== undefined) return;
+    const count = counts[key];
     let info = repoLabels[type];
     const config = ContentConfig.find(typeConfig =>
       typeConfig.names.singularLabel === type);
