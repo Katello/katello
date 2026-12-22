@@ -72,14 +72,6 @@ module Katello
         stringify(params.keys) - stringify(rule.keys)
       end
 
-      def self.active_record_retry_connect(logger)
-        sleep 3
-        ActiveRecord::Base.connection.reconnect!
-      rescue
-        logger.error("Trying to reconnect to the database.")
-        retry
-      end
-
       # Used for retrying active record transactions when race conditions could cause
       #  RecordNotUnique exceptions
       def self.active_record_retry(retries = 3)
