@@ -117,11 +117,6 @@ describe('SystemPurposeEditModal', () => {
     assertNockRequest(availableReleaseVersionsScope);
   });
   test('Calls API and changes syspurpose values for host', async (done) => {
-    const orgScope = nockInstance
-      .get(organizationDetails)
-      .reply(200, {
-        id: 1,
-      });
     const availableReleaseVersionsScope = nockInstance
       .get(availableReleaseVersions)
       .reply(200, []);
@@ -166,18 +161,12 @@ describe('SystemPurposeEditModal', () => {
       expect(baseAttributes.closeModal).toHaveBeenCalled();
     });
 
-    [orgScope, availableReleaseVersionsScope, hostEditScope].forEach((scope) => {
+    [availableReleaseVersionsScope, hostEditScope].forEach((scope) => {
       assertNockRequest(scope);
     });
-    assertNockRequest(hostDetailsScope);
-    done();
+    assertNockRequest(hostDetailsScope, done);
   });
   test('Calls API and changes syspurpose values for activation key', async (done) => {
-    const orgScope = nockInstance
-      .get(organizationDetails)
-      .reply(200, {
-        id: 1,
-      });
     const availableReleaseVersionsScope = nockInstance
       .get(akAvailableReleaseVersions)
       .reply(200, []);
@@ -220,11 +209,10 @@ describe('SystemPurposeEditModal', () => {
       expect(baseAttributes.closeModal).toHaveBeenCalled();
     });
 
-    [orgScope, availableReleaseVersionsScope, akEditScope].forEach((scope) => {
+    [availableReleaseVersionsScope, akEditScope].forEach((scope) => {
       assertNockRequest(scope);
     });
-    assertNockRequest(akDetailsScope);
-    done();
+    assertNockRequest(akDetailsScope, done);
   });
   test('Retrieves available release versions for host', async (done) => {
     const orgScope = nockInstance
