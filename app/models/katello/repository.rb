@@ -706,8 +706,8 @@ module Katello
                           .uniq
                           .map { |task| "- #{Setting['foreman_url']}/foreman_tasks/tasks/#{task&.id}" }
                           .join("\n")
-        fail _("Repository #{self.label} has pending tasks in associated content views. Please wait for the tasks: " + errored_tasks +
-               " to complete before proceeding.")
+        fail _("Repository %{label} has pending tasks in associated content views. Please wait for the tasks: %{tasks}"\
+               " to complete before proceeding.") % { label: label, tasks: errored_tasks }
       end
     end
 

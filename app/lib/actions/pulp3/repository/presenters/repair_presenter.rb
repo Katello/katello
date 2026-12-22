@@ -52,7 +52,7 @@ module Actions
               done = pr.try(:[], 'done')
               total = pr.try(:[], 'total') || pr.try(:[], 'done')
               unless done.nil? || total.nil?
-                ret << _(pr.try(:[], 'message') + ": #{done}/#{total}")
+                ret << _("%{message}: %{done}/%{total}") % { message: pr.try(:[], 'message'), done: done, total: total }
               end
             end
 

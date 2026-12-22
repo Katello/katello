@@ -89,16 +89,17 @@ module Katello
           response = get(url)
           repository = JSON.parse(response)['results']&.find { |r| r['arch'] == arch && r['major'] == major && r['minor'] == minor }
           if repository.nil?
+            architecture = arch ? _(", arch: '%{arch}'") % { arch: arch } : ''
+            version = minor ? _(", version: '%{minor}'") % { minor: minor } : ''
             msg_params = { content_label: content_label,
-                           arch: arch,
-                           major: major,
-                           minor: minor,
+                           architecture: architecture,
+                           version: version,
                            org_label: @organization_label,
                            cv_label: @content_view_label || Katello::OrganizationCreator::DEFAULT_CONTENT_VIEW_LABEL,
                            env_label: @lifecycle_environment_label || Katello::OrganizationCreator::DEFAULT_LIFECYCLE_ENV_LABEL,
             }
 
-            fail _("Repository with content label: '%{content_label}'#{arch ? ', arch: \'%{arch}\'' : ''}#{minor ? ', version: \'%{minor}\'' : ''} was not found in upstream organization '%{org_label}',"\
+            fail _("Repository with content label: '%{content_label}'%{architecture}%{version} was not found in upstream organization '%{org_label}',"\
                    " content view '%{cv_label}' and lifecycle environment '%{env_label}'") % msg_params
           end
           repository['full_path']

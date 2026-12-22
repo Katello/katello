@@ -56,7 +56,7 @@ module Katello
 
           if ::Katello::ContentViewVersion.where(major: major, minor: minor, content_view: @content_view).exists?
             fail _("Content View Version specified in the metadata - '%{name}' already exists. "\
-                    "If you wish to replace the existing version, delete %{name} and try again. " % { name: "#{@content_view.name} #{major}.#{minor}" })
+                    "If you wish to replace the existing version, delete %{name} and try again. ") % { name: "#{@content_view.name} #{major}.#{minor}" }
           end
         end
 
@@ -70,8 +70,10 @@ module Katello
 
             unless ::Katello::ContentViewVersion.where(major: from_major, minor: from_minor, content_view: @content_view).exists?
               fail _("Prior Content View Version specified in the metadata - '%{name}' does not exist. "\
-                      "Please import the metadata for '%{name}' before importing '%{current}' " % { name: "#{@content_view.name} #{from_major}.#{from_minor}",
-                                                                                                    current: "#{@content_view.name} #{major}.#{minor}"})
+                      "Please import the metadata for '%{name}' before importing '%{current}' ") % {
+                        name: "#{@content_view.name} #{from_major}.#{from_minor}",
+                        current: "#{@content_view.name} #{major}.#{minor}",
+                      }
             end
           end
         end
