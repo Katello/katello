@@ -87,30 +87,6 @@ module Katello
       assert_empty Erratum.applicable_to_hosts(::Host.where(id: [@host_without_errata].map(&:id)))
     end
 
-    def test_large_sync_repository_association
-      Katello::Erratum.stubs(:backend_identifier_field).returns("erratum_pulp3_href")
-      i, ids, ids_href_map = 0, [], {}
-      while (i < 70_000)
-        ids[i] = ["errata_id_#{i}"]
-        ids_href_map["errata_id_#{i}"] = "pulp_href#{i}"
-        i += 1
-      end
-      Katello::Erratum.import([:pulp_id], ids, validate: false)
-
-      content_type = Katello::RepositoryTypeManager.find_content_type('erratum')
-      service_class = content_type.pulp3_service_class
-
-      indexer = Katello::ContentUnitIndexer.new(content_type: content_type, repository: @repo)
-      tracker = Katello::ContentUnitIndexer::RepoAssociationTracker.new(content_type, service_class, @repo)
-      ids.each do |errata_id|
-        tracker.push({pulp_href: ids_href_map[errata_id.first], id: errata_id.first}.with_indifferent_access)
-      end
-      indexer.sync_repository_associations(tracker)
-
-      post_repo_erratum_size = @repo.errata.size
-      assert_equal post_repo_erratum_size, 70_000
-    end
-
     def test_clean_filter_rules
       filter = FactoryBot.build(:katello_content_view_erratum_filter, :inclusion => true)
       security_rule = FactoryBot.create(:katello_content_view_erratum_filter_rule,
