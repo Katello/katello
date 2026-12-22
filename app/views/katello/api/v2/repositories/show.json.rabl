@@ -32,27 +32,27 @@ glue(@resource.root) do
   attributes :allow_updates? => :allow_updates
   attributes :is_container_push? => :is_container_push
 
-  node :http_proxy do
-    attributes :id => @resource.root&.http_proxy&.id, :name => @resource.root&.http_proxy&.name, :policy => @resource.root&.http_proxy_policy
+  node :http_proxy do |root|
+    { :id => root.http_proxy&.id, :name => root.http_proxy&.name, :policy => root.http_proxy_policy }
   end
 
   attributes :ignorable_content
   attributes :description
 
-  node :ssl_ca_cert do
-    attributes :id => @resource.root&.ssl_ca_cert&.id, :name => @resource.root&.ssl_ca_cert&.name
+  node :ssl_ca_cert do |root|
+    { :id => root.ssl_ca_cert&.id, :name => root.ssl_ca_cert&.name }
   end
 
-  node :ssl_client_cert do
-    attributes :id => @resource.root&.ssl_client_cert&.id, :name => @resource.root&.ssl_client_cert&.name
+  node :ssl_client_cert do |root|
+    { :id => root.ssl_client_cert&.id, :name => root.ssl_client_cert&.name }
   end
 
-  node :ssl_client_key do
-    attributes :id => @resource.root&.ssl_client_key&.id, :name => @resource.root&.ssl_client_key&.name
+  node :ssl_client_key do |root|
+    { :id => root.ssl_client_key&.id, :name => root.ssl_client_key&.name }
   end
 
-  node :gpg_key do
-    attributes :id => @resource.root&.gpg_key&.id, :name => @resource.root&.gpg_key&.name
+  node :gpg_key do |root|
+    { :id => root.gpg_key&.id, :name => root.gpg_key&.name }
   end
 end
 
