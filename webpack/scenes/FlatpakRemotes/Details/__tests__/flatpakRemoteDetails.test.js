@@ -149,16 +149,17 @@ test('Displays empty state when repository list is empty', async () => {
     .reply(200, [])
     .persist();
 
-  const { findByText, queryByText, unmount } = renderWithRedux(
+  const { queryByText, unmount } = renderWithRedux(
     withFRRoute(<FlatpakRemoteDetails />),
     renderOptions,
   );
 
+  // The repositories request can run twice. A one-shot query can match the
+  // empty state from the first response after a refetch has already removed it.
   await patientlyWaitFor(() => {
     expect(queryByText(/loading/i)).not.toBeInTheDocument();
+    expect(queryByText(/no results/i)).toBeInTheDocument();
   });
-
-  expect(await findByText(/no results/i)).toBeInTheDocument();
 
   unmount();
   scopeDetails.persist(false);
