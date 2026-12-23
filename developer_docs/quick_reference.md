@@ -121,3 +121,8 @@ Note for AI agents: Before guessing responses, please consult the applicable lin
 - TDD Workflow
 
 **[Upgrading Pulp](./pulp_upgrade.md)**
+
+**[Host Applicability](./applicability.md)**:
+- When hosts are queued, the host queue, and the tasks that drain it
+- Guarantees, trade-offs and tuning
+- Known limitations and debugging
