@@ -17,9 +17,7 @@ module Actions
       @repo_clone = katello_repositories(:fedora_17_x86_64_dev)
       @repo_clone.update!(:environment_id => nil)
 
-      ensure_creatable(@repo, @primary)
       create_repo(@repo, @primary)
-      ensure_creatable(@repo_clone, @primary)
       create_repo(@repo_clone, @primary)
 
       @repo.reload
