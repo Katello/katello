@@ -119,6 +119,7 @@ module Katello
     end
 
     def test_audit_on_filter_creation
+      record_audits
       filter = FactoryBot.build(:katello_content_view_docker_filter)
       assert_difference 'Audit.count' do
         filter.save!

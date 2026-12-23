@@ -645,6 +645,7 @@ module Katello
     end
 
     def test_audit_on_content_view_creation
+      record_audits
       content_view = FactoryBot.build(:katello_content_view, :name => "CV_Audit")
       assert_difference 'Audit.count' do
         content_view.save!
@@ -654,6 +655,7 @@ module Katello
     end
 
     def test_audit_on_content_view_destroy
+      record_audits
       content_view = FactoryBot.build(:katello_content_view)
       content_view.save!
       assert_difference 'Audit.count' do
@@ -723,12 +725,14 @@ module Katello
     end
 
     def test_new_cv_needs_publish
+      record_audits
       content_view = FactoryBot.build(:katello_content_view, :name => "New CV")
       content_view.save!
       assert content_view.needs_publish?
     end
 
     def test_audits_cleaned_cv_needs_publish
+      record_audits
       content_view = FactoryBot.build(:katello_content_view, :name => "New CV cleaned audits")
       content_view.save!
       content_view.create_new_version
@@ -744,6 +748,7 @@ module Katello
     end
 
     def test_audits_never_created_cv_needs_publish
+      record_audits
       content_view = FactoryBot.build(:katello_content_view, :name => "New CV applied filters nil")
       content_view.save!
       content_view.create_new_version
@@ -759,6 +764,7 @@ module Katello
     end
 
     def test_published_cv_needs_publish_on_dependency_solving_update
+      record_audits
       org = @organization
       content_view = FactoryBot.build(:katello_content_view, :name => "New CV")
       content_view.organization_id = org.id
@@ -781,6 +787,7 @@ module Katello
     end
 
     def test_published_cv_needs_publish_on_repositories_update
+      record_audits
       org = @organization
       product = create(:katello_product, provider: org.anonymous_provider,
                        organization: org, name: 'Registry', label: 'registry')
@@ -805,6 +812,7 @@ module Katello
     end
 
     def test_published_cv_needs_publish_on_repository_publication_update
+      record_audits
       org = @organization
       product = create(:katello_product, provider: org.anonymous_provider,
                        organization: org, name: 'Registry', label: 'registry')
@@ -830,6 +838,7 @@ module Katello
     end
 
     def test_nil_on_failed_cv_publish_needs_publish
+      record_audits
       content_view = FactoryBot.build(:katello_content_view, :name => "New CV")
       content_view.save!
       assert content_view.needs_publish? #no version needs publish

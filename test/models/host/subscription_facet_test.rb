@@ -381,6 +381,7 @@ module Katello
     end
 
     def test_audit_for_subscription_facet
+      record_audits
       sample_host = ::Host::Managed.create!(:name => 'foohost.example.com', :managed => false, :organization_id => org.id)
       subfacet1 = Katello::Host::SubscriptionFacet.create!(:host => sample_host)
 

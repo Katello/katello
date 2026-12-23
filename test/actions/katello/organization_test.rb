@@ -127,6 +127,7 @@ module ::Actions::Katello::Organization
     end
 
     it 'plans & create audit record for organization with comment manifest refreshed' do
+      record_audits
       acme_org = get_organization(:empty_organization)
       rhel7 = katello_repositories(:rhel_7_x86_64)
       acme_org.stubs(:owner_details).returns({})
@@ -223,6 +224,7 @@ module ::Actions::Katello::Organization
     end
 
     it 'plans & create audit record for organization with comment manifest imported' do
+      record_audits
       acme_org = get_organization(:empty_organization)
       rhel7 = katello_repositories(:rhel_7_x86_64)
       acme_org.products.stubs(:redhat).returns([rhel7.product])
@@ -302,6 +304,7 @@ module ::Actions::Katello::Organization
     end
 
     it 'creates audit record for organization after manifest deletion' do
+      record_audits
       acme_org = get_organization(:empty_organization)
       rhel7 = katello_repositories(:rhel_7_x86_64)
       acme_org.products.stubs(:redhat).returns([rhel7.product])

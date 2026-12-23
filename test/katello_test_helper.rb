@@ -239,13 +239,20 @@ class ActiveSupport::TestCase
   include ForemanTasks::TestHelpers::WithInThreadExecutor
   include DynflowFullTreePlanning
 
+  # Writing audits is a large share of the suite's time, so only tests that check audits call record_audits
   before do
+    Audited.auditing_enabled = false
     stub_ping
     stub_certs
   end
 
   teardown do
+    Audited.auditing_enabled = true
     SETTINGS[:katello][:candlepin][:bulk_load_size] = 1000
+  end
+
+  def record_audits
+    Audited.auditing_enabled = true
   end
 
   def self.stubbed_ping_response
