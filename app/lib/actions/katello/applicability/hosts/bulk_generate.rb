@@ -104,7 +104,8 @@ module Actions
             ::Katello::ApplicableHostQueue.finish_hosts(execution_plan_id, outcomes.reject { |_, outcome| outcome == :transient }.keys)
           end
 
-          # Only hit transient errors, so a successor would likely retry the same hosts and hit them again
+          # Every host the task took hit a transient error, so a successor would likely retry the same hosts and hit them
+          # again
           def stalled?
             output[:transient_host_count] > 0 && output[:host_count] + output[:failed_host_count] == 0
           end

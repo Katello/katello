@@ -76,7 +76,7 @@ At most a few tasks drain the queue at once (`MAX_TASKS`, 3).
 | `TIME_LIMIT` | 5 minutes | How long a task drains before handing over to a successor |
 | `COALESCE_DELAY` | 10 seconds | How long a task for less than a full batch waits to start. Dynflow checks scheduled tasks every 15 seconds, so it may start up to 15 seconds later |
 | `CLAIM_EXPIRY` | 15 minutes | After this, hosts claimed by a task that failed to release them can be taken again by the next dispatch |
-| `RETRY_DELAY` | 1 minute | Delay before a successor after a failure, a task that only hit transient errors, or a task that never ran |
+| `RETRY_DELAY` | 1 minute | Delay before a successor after a failure, a task whose every host hit a transient error, or a task that never ran |
 
 The constants are in `Katello::Applicability::DrainPolicy`.
 

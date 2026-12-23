@@ -10,8 +10,7 @@ module Katello
       COALESCE_DELAY = 10.seconds
       # Claimed hosts are queued again after this, in case releasing them failed. Well past how long one batch takes.
       CLAIM_EXPIRY = 15.minutes
-      # Delays the successor of a task that failed, only hit transient errors, or never ran, so a lasting failure isn't
-      # retried in a loop
+      # Delays the successor of a task that failed, stalled, or never ran, so a lasting failure isn't retried in a loop
       RETRY_DELAY = 1.minute
     end
   end
