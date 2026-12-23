@@ -1,7 +1,8 @@
 require 'katello_test_helper'
 
 module Katello
-  describe 'associations' do
+  # These only read reflections and the schema, so they skip ActiveSupport::TestCase's per-test setup
+  class AssociationTest < Minitest::Spec
     def source_code_location(model, association)
       path     = "#{Katello::Engine.root}/app/models/katello/#{model.name.underscore}.rb"
       location = if File.exist? path
