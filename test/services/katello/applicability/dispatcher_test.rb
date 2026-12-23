@@ -115,6 +115,18 @@ module Katello
 
         assert_equal users(:one), User.current
       end
+
+      def test_dispatches_without_a_current_organization_or_location
+        organization = Organization.current = taxonomies(:organization1)
+        location = Location.current = taxonomies(:location1)
+        queue_hosts(2)
+        ForemanTasks.expects(:async_task).with { Organization.current.nil? && Location.current.nil? }.returns(mock('task'))
+
+        Dispatcher.dispatch
+
+        assert_equal organization, Organization.current
+        assert_equal location, Location.current
+      end
     end
   end
 end

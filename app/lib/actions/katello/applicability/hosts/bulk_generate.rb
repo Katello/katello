@@ -19,7 +19,9 @@ module Actions
             first_run = output[:started_at].nil?
             start
 
-            drain(first_run)
+            # Tasks planned before upgrading restore the organization and location they were planned in, which hide
+            # hosts in others
+            ::Taxonomy.no_taxonomy_scope { drain(first_run) }
 
             fail "Error calculating applicability for one or more hosts" if output[:failed_host_count] > 0
           end

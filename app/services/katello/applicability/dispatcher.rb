@@ -1,7 +1,8 @@
 module Katello
   module Applicability
     # Starts BulkGenerate tasks for queued batches that the tasks in flight don't cover, up to MAX_TASKS: at once for a
-    # full batch, otherwise after COALESCE_DELAY. Tasks run as the anonymous admin because a batch can mix organizations.
+    # full batch, otherwise after COALESCE_DELAY. Tasks run as the anonymous admin with no current organization or
+    # location because a batch can mix them.
     class Dispatcher
       # Unlocked, so dispatches running at once can briefly exceed MAX_TASKS; the surplus tasks share the queue or stop.
       # Errors are logged rather than raised so callers queueing hosts don't fail.
@@ -21,11 +22,13 @@ module Katello
       end
 
       def self.start_task(delay)
-        ::User.as_anonymous_admin do
-          if delay
-            ForemanTasks.delay(::Actions::Katello::Applicability::Hosts::BulkGenerate, start_at: delay.from_now)
-          else
-            ForemanTasks.async_task(::Actions::Katello::Applicability::Hosts::BulkGenerate)
+        ::Taxonomy.no_taxonomy_scope do
+          ::User.as_anonymous_admin do
+            if delay
+              ForemanTasks.delay(::Actions::Katello::Applicability::Hosts::BulkGenerate, start_at: delay.from_now)
+            else
+              ForemanTasks.async_task(::Actions::Katello::Applicability::Hosts::BulkGenerate)
+            end
           end
         end
       end

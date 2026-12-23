@@ -47,6 +47,19 @@ module ::Actions::Katello::Applicability::Hosts
       assert_empty ::Katello::HostQueueElement.all
     end
 
+    it 'calculates hosts from other organizations than the current one' do
+      facet = katello_content_facets(:content_facet_one)
+      other_facet = katello_content_facets(:content_facet_two)
+      other_facet.bound_repositories = [katello_repositories(:fedora_17_x86_64)]
+      other_facet.host.update_columns(organization_id: taxonomies(:organization1).id)
+      ::Katello::ApplicableHostQueue.push_hosts([facet.host_id, other_facet.host_id])
+
+      action = Organization.as_org(facet.host.organization) { run_bulk_generate }
+
+      assert_equal 2, action.output[:host_count]
+      assert_empty ::Katello::HostQueueElement.all
+    end
+
     def run_bulk_generate_past_time_limit
       stub_constant(::Katello::Applicability::DrainPolicy, :TIME_LIMIT, 0.seconds) { run_bulk_generate }
     end
