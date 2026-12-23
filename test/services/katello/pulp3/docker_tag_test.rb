@@ -10,7 +10,6 @@ module Katello
         def setup
           @primary = SmartProxy.pulp_primary
           @repo = katello_repositories(:pulp3_docker_1)
-          ensure_creatable(@repo, @primary)
           create_repo(@repo, @primary)
           @repo.reload
         end

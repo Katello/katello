@@ -297,7 +297,6 @@ module Katello
         @primary = SmartProxy.pulp_primary
         @repo = katello_repositories(:pulp3_file_1)
         @repo.root.update(:url => 'https://fixtures.pulpproject.org/file2/')
-        ensure_creatable(@repo, @primary)
         create_repo(@repo, @primary)
       end
 

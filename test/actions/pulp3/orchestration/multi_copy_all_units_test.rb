@@ -14,9 +14,7 @@ module ::Actions::Pulp3
 
       ::Katello::Repository.any_instance.stubs(:soft_copy_of_library?).returns(false)
 
-      ensure_creatable(@repo, @primary)
       create_repo(@repo, @primary)
-      ensure_creatable(@repo_clone, @primary)
       create_repo(@repo_clone, @primary)
 
       sync_args = {:smart_proxy_id => @primary.id, :repo_id => @repo.id}
@@ -292,9 +290,7 @@ module ::Actions::Pulp3
 
       ::Katello::Repository.any_instance.stubs(:soft_copy_of_library?).returns(false)
 
-      ensure_creatable(@repo, @primary)
       create_repo(@repo, @primary)
-      ensure_creatable(@repo_clone, @primary)
       create_repo(@repo_clone, @primary)
 
       sync_args = {:smart_proxy_id => @primary.id, :repo_id => @repo.id}
@@ -340,9 +336,7 @@ module ::Actions::Pulp3
 
       ::Katello::Repository.any_instance.stubs(:soft_copy_of_library?).returns(false)
 
-      ensure_creatable(@repo, @primary)
       create_repo(@repo, @primary)
-      ensure_creatable(@repo_clone, @primary)
       create_repo(@repo_clone, @primary)
 
       sync_args = {:smart_proxy_id => @primary.id, :repo_id => @repo.id}
@@ -438,9 +432,7 @@ module ::Actions::Pulp3
 
       ::Katello::Repository.any_instance.stubs(:soft_copy_of_library?).returns(false)
 
-      ensure_creatable(@repo, @primary)
       create_repo(@repo, @primary)
-      ensure_creatable(@repo_clone, @primary)
       create_repo(@repo_clone, @primary)
 
       sync_args = {:smart_proxy_id => @primary.id, :repo_id => @repo.id}
@@ -531,9 +523,7 @@ module ::Actions::Pulp3
 
       ::Katello::Repository.any_instance.stubs(:soft_copy_of_library?).returns(false)
 
-      ensure_creatable(@repo, @primary)
       create_repo(@repo, @primary)
-      ensure_creatable(@repo_clone, @primary)
       create_repo(@repo_clone, @primary)
 
       sync_args = {:smart_proxy_id => @primary.id, :repo_id => @repo.id}
@@ -624,9 +614,7 @@ module ::Actions::Pulp3
 
       ::Katello::Repository.any_instance.stubs(:soft_copy_of_library?).returns(false)
 
-      ensure_creatable(@repo, @primary)
       create_repo(@repo, @primary)
-      ensure_creatable(@repo_clone, @primary)
       create_repo(@repo_clone, @primary)
 
       sync_args = {:smart_proxy_id => @primary.id, :repo_id => @repo.id}
@@ -695,9 +683,7 @@ module ::Actions::Pulp3
 
       ::Katello::Repository.any_instance.stubs(:soft_copy_of_library?).returns(false)
 
-      ensure_creatable(@repo, @primary)
       create_repo(@repo, @primary)
-      ensure_creatable(@repo_clone, @primary)
       create_repo(@repo_clone, @primary)
 
       sync_args = {:smart_proxy_id => @primary.id, :repo_id => @repo.id}
@@ -746,9 +732,7 @@ module ::Actions::Pulp3
 
       ::Katello::Repository.any_instance.stubs(:soft_copy_of_library?).returns(false)
 
-      ensure_creatable(@repo, @primary)
       create_repo(@repo, @primary)
-      ensure_creatable(@repo_clone, @primary)
       create_repo(@repo_clone, @primary)
 
       sync_args = {:smart_proxy_id => @primary.id, :repo_id => @repo.id}
