@@ -8,20 +8,19 @@ module Actions
           # Keeps the output small when every host fails
           MAX_REPORTED_FAILURES = 100
 
-          # Only set on tasks planned before upgrading. Remove with hostname and humanized_name's single-host case once
-          # no such task can remain.
+          # Only set on tasks planned before upgrading. Remove with queue_planned_hosts, hostname and humanized_name's
+          # single-host case once no such task can remain.
           input_format do
             param :host_ids, Array
           end
 
-          # A task resumed after a pause runs again from a fresh start, without queueing the hosts it was planned with again
+          # A task resumed after a pause runs again from a fresh start
           def run
-            first_run = output[:started_at].nil?
             start
 
             # Tasks planned before upgrading restore the organization and location they were planned in, which hide
             # hosts in others
-            ::Taxonomy.no_taxonomy_scope { drain(first_run) }
+            ::Taxonomy.no_taxonomy_scope { drain }
 
             fail "Error calculating applicability for one or more hosts" if output[:failed_host_count] > 0
           end
@@ -78,8 +77,8 @@ module Actions
           end
 
           # Errors here fail the task as a whole: errors for single hosts are counted rather than raised.
-          def drain(first_run)
-            ::Katello::ApplicableHostQueue.push_hosts(Array(input[:host_ids])) if first_run
+          def drain
+            queue_planned_hosts
             until (batch = ::Katello::ApplicableHostQueue.pop_hosts(execution_plan_id)).empty?
               calculate_batch(batch)
               break if Time.zone.now >= started_at + ::Katello::Applicability::DrainPolicy::TIME_LIMIT
@@ -87,6 +86,15 @@ module Actions
           rescue StandardError
             output[:drain_failed] = true
             raise
+          end
+
+          # Recorded once the push succeeds, so a task resumed after a failure queues its hosts again only if they weren't
+          def queue_planned_hosts
+            host_ids = Array(input[:host_ids])
+            return if host_ids.empty? || output[:planned_hosts_queued]
+
+            ::Katello::ApplicableHostQueue.push_hosts(host_ids)
+            output[:planned_hosts_queued] = true
           end
 
           # Hosts are finished once per batch, so an interruption leaves the whole batch claimed until it's released

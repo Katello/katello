@@ -140,17 +140,37 @@ module ::Actions::Katello::Applicability::Hosts
       assert_equal "Bulk generate applicability for host #{host.name}", action.humanized_name
     end
 
-    it 'calculates the hosts given to tasks planned before upgrading only once when resumed' do
+    it 'does not queue the hosts given to tasks planned before upgrading again when resumed' do
       ::Katello::Host::ContentFacet.expects(:find_by_host_id).never
       action = create_action(action_class)
       action.input.update(host_ids: [1])
 
       action = run_action(action) do |run|
-        run.output.update(started_at: Time.zone.now.to_i, host_count: 0, failed_host_count: 0, failed_host_ids: [])
+        run.output.update(started_at: Time.zone.now.to_i, host_count: 0, failed_host_count: 0, failed_host_ids: [],
+                          planned_hosts_queued: true)
       end
 
       assert_equal :success, action.state
       assert_equal 0, action.output[:host_count]
+    end
+
+    it 'queues the hosts given to tasks planned before upgrading when resumed after queueing them failed' do
+      action = create_action(action_class)
+      action.input.update(host_ids: [1])
+      ::Katello::ApplicableHostQueue.expects(:push_hosts).raises(ActiveRecord::Deadlocked)
+      assert_raises(ActiveRecord::Deadlocked) { run_action(action) { |run| action = run } }
+      ::Katello::ApplicableHostQueue.unstub(:push_hosts)
+      failed_output = action.output.to_hash
+      stub_facets(1 => facet)
+
+      resumed = create_action(action_class)
+      resumed.input.update(host_ids: [1])
+      resumed = run_action(resumed) { |run| run.output.update(failed_output) }
+
+      assert_equal :success, resumed.state
+      assert_equal 1, resumed.output[:host_count]
+      assert resumed.output[:planned_hosts_queued]
+      assert_empty ::Katello::HostQueueElement.all
     end
 
     it 'starts afresh when resumed after a failure' do
