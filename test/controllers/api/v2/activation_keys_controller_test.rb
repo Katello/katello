@@ -323,7 +323,7 @@ module Katello
     def test_should_not_create_with_invalid_name
       post :create, params: { :organization_id => @organization.id, :activation_key => {:name => ''} }
       assert_response :unprocessable_entity
-      assert_match 'Validation failed: Name must contain at least 1 character', @response.body
+      assert_match "Validation failed: Name can't be blank", @response.body
     end
 
     test_attributes :pid => '34ca8303-8135-4694-9cf7-b20f8b4b0a1e'
