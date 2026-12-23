@@ -14,6 +14,14 @@ module Katello
     end
   end
 
+  class NameFormatWithPresence
+    include ActiveModel::Model
+    attr_accessor :name
+
+    validates :name, :presence => true
+    validates_with Validators::KatelloNameFormatValidator, :attributes => :name
+  end
+
   class KatelloNameFormatValidatorTest < ActiveSupport::TestCase
     def setup
       @validator = Validators::KatelloNameFormatValidator.new(:attributes => [:name])
@@ -47,7 +55,22 @@ module Katello
     test "fails if blank" do
       @validator.validate_each(@model, :name, '')
 
-      refute_empty @model.errors[:name]
+      assert_includes @model.errors[:name], "cannot be blank"
+    end
+
+    test "nil name without a presence validator cannot be blank" do
+      @validator.validate_each(@model, :name, nil)
+
+      assert_includes @model.errors[:name], "cannot be blank"
+    end
+
+    test "blank name with a presence validator reports one error" do
+      [nil, ''].each do |name|
+        record = NameFormatWithPresence.new(:name => name)
+
+        refute record.valid?
+        assert_equal ["can't be blank"], record.errors[:name]
+      end
     end
 
     test "fails with trailing white space" do
