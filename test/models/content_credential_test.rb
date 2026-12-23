@@ -25,6 +25,16 @@ module Katello
         assert_not_equal content_credential.destroy, false
       end
 
+      it 'should audit products being attached' do
+        record_audits
+        content_credential = ContentCredential.create!(:name => "Gpg Key 1", :content => @test_gpg_content, :organization => @organization)
+        assert_equal 'create', content_credential.audits.last.action
+
+        product = katello_products(:empty_product)
+        content_credential.update!(product_ids: [product.id])
+        assert_equal [[], [product.id]], content_credential.audits.last.audited_changes['product_ids']
+      end
+
       it 'should not be destroyable when attached to a product' do
         content_credential = ContentCredential.create!(:name => "Gpg Key 1", :content => @test_gpg_content, :organization => @organization)
         product = katello_products(:empty_product)

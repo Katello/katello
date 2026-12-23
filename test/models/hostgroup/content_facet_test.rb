@@ -62,6 +62,15 @@ module Katello
         assert_nil @content_facet.content_view_environment
         assert @content_facet.valid?
       end
+
+      def test_audit_on_create
+        record_audits
+        hostgroup.save!
+        @content_facet.update!(content_view_environment: cvenv)
+        audit = @content_facet.audits.last
+        assert_equal 'create', audit.action
+        assert_equal cvenv, audit.associated
+      end
     end
   end
 end

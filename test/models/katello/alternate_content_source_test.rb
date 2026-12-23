@@ -148,6 +148,31 @@ module Katello
       end
       assert_match(/Content type cannot be modified once an ACS is created/, exception.message)
     end
+
+    def test_audit_on_update
+      record_audits
+      assert_difference '@yum_acs.audits.count' do
+        @yum_acs.update!(base_url: 'https://example.com/')
+      end
+      assert_equal 'update', @yum_acs.audits.last.action
+    end
+
+    def test_audit_on_product_added
+      record_audits
+      product = ::Katello::Product.find_by(name: 'Fedora')
+      @simplified_acs.products << product
+      audit = @simplified_acs.alternate_content_source_products.find_by(product: product).audits.last
+      assert_equal 'create', audit.action
+      assert_equal product.id, audit.audited_changes['product_id']
+    end
+
+    def test_audit_on_smart_proxy_added
+      record_audits
+      smart_proxy_acs = SmartProxyAlternateContentSource.create!(smart_proxy: SmartProxy.pulp_primary, alternate_content_source: @yum_acs)
+      audit = smart_proxy_acs.audits.last
+      assert_equal 'create', audit.action
+      assert_equal SmartProxy.pulp_primary.id, audit.audited_changes['smart_proxy_id']
+    end
   end
 
   class AlternateContentSourceSearchTest < ActiveSupport::TestCase
