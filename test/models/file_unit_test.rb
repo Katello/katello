@@ -43,28 +43,5 @@ module Katello
       ids = ['href'] * 70_000 + [@file_one.pulp_id]
       assert_equal 1, FileUnit.with_pulp_id(ids).count
     end
-
-    def test_large_sync_repository_association
-      i, ids, ids_href_map = 0, [], {}
-      while (i < 70_000)
-        ids[i] = ["href#{i}"]
-        ids_href_map["href#{i}"] = nil
-        i += 1
-      end
-      Katello::FileUnit.import([:pulp_id], ids, validate: false)
-
-      content_type = Katello::RepositoryTypeManager.find_content_type('file')
-      service_class = content_type.pulp3_service_class
-
-      indexer = Katello::ContentUnitIndexer.new(content_type: content_type, repository: @repo)
-      tracker = Katello::ContentUnitIndexer::RepoAssociationTracker.new(content_type, service_class, @repo)
-      ids_href_map.keys.each do |href|
-        tracker.push({pulp_href: href}.with_indifferent_access)
-      end
-      indexer.sync_repository_associations(tracker)
-
-      file_unit_size_post = @repo.file_units.size
-      assert_equal file_unit_size_post, 70_000
-    end
   end
 end

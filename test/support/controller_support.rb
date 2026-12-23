@@ -9,7 +9,7 @@ module ControllerSupport
 
     permissions.each do |perm|
       user = User.unscoped.find(users(:restricted).id)
-      as_admin do
+      as_admin_without_permission_checks do
         user.organizations = organizations unless organizations.blank?
         user.locations = locations unless locations.blank?
         setup_user_with_permissions(perm, user)

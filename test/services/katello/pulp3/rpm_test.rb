@@ -11,7 +11,6 @@ module Katello
           @primary = SmartProxy.pulp_primary
           @repo = katello_repositories(:fedora_17_x86_64_duplicate)
           @repo.root.update(:url => 'https://jlsherrill.fedorapeople.org/fake-repos/needed-errata/')
-          ensure_creatable(@repo, @primary)
           create_repo(@repo, @primary)
 
           @repo.reload

@@ -699,6 +699,15 @@ module Katello
 
       @proxy.update_host_repositories(host)
     end
+
+    def test_audit_on_lifecycle_environment_added
+      record_audits
+      environment = katello_environments(:dev)
+      @proxy_mirror.add_lifecycle_environment(environment)
+      audit = @proxy_mirror.capsule_lifecycle_environments.find_by(lifecycle_environment: environment).audits.last
+      assert_equal 'create', audit.action
+      assert_equal @proxy_mirror, audit.associated
+    end
   end
 
   class SmartProxyPulp3Test < ActiveSupport::TestCase

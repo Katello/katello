@@ -278,6 +278,7 @@ module Katello
     end
 
     def test_audit_on_product_update
+      record_audits
       new_product = katello_products(:fedora)
       new_product.name = 'Audit this product'
       assert_difference 'new_product.audits.count' do

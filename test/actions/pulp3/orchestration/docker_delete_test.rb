@@ -7,7 +7,6 @@ module ::Actions::Pulp3
     def setup
       @primary = SmartProxy.pulp_primary
       @repo = katello_repositories(:busybox)
-      ensure_creatable(@repo, @primary)
       create_repo(@repo, @primary)
       @repo.root.update(include_tags: ['latest'])
       ForemanTasks.sync_task(
