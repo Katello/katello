@@ -406,12 +406,14 @@ module Katello
     end
 
     def test_audit_creation_on_new_sync_plan
+      record_audits
       assert_difference '@plan_to_audit.audits.count' do
         @plan_to_audit.save!
       end
     end
 
     def test_product_associated_audits
+      record_audits
       product = katello_products(:redhat)
       @plan_to_audit.products << product
       assert_difference '@plan_to_audit.audits.count' do

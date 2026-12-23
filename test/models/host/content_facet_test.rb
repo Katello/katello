@@ -156,6 +156,7 @@ module Katello
     end
 
     def test_audit_for_content_facet
+      record_audits
       org = taxonomies(:empty_organization)
       host1 = ::Host::Managed.create!(:name => 'foohost.example.com', :managed => false, :organization_id => org.id)
       cvenv = Katello::ContentViewEnvironment.find_by_cv_and_lce!(view.id, library.id)

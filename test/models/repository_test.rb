@@ -586,6 +586,7 @@ module Katello
     end
 
     def test_latest_sync_audit_delegates_to_library_instance
+      record_audits
       library_repo = @fedora_17_x86_64
       clone_repo = @fedora_17_x86_64_dev
 

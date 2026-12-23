@@ -96,6 +96,7 @@ module Katello
     end
 
     def test_audit_on_env_creation
+      record_audits
       env = nil
       assert_difference 'Audit.count', 2 do
         env = KTEnvironment.create(
@@ -107,6 +108,7 @@ module Katello
     end
 
     def test_audit_on_env_destroy
+      record_audits
       env = KTEnvironment.create(:organization => @acme_corporation,
         :name => "AuditEnv", :prior => @library)
       env.destroy

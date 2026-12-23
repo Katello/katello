@@ -198,6 +198,7 @@ module Katello
     end
 
     def test_audit_on_host_collection_creation
+      record_audits
       new_host_collection = HostCollection.new(
         :name => "Test Audit Host Collection ",
         :description => 'check audit records',
