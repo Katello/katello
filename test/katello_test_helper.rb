@@ -19,6 +19,7 @@ require 'dynflow/testing'
 Mocha::Mock.include Dynflow::Testing::Mimic
 Dynflow::Testing.logger_adapter = Dynflow::LoggerAdapters::Delegator.new(Rails.logger, Rails.logger)
 require 'foreman_tasks/test_helpers'
+ForemanTasks::TestHelpers.use_in_memory_sqlite!
 require "#{Katello::Engine.root}/test/support/actions/fixtures"
 require "#{Katello::Engine.root}/test/support/actions/pulp_task"
 require "#{Katello::Engine.root}/test/support/actions/remote_action"
