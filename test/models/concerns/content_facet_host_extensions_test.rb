@@ -15,8 +15,8 @@ module Katello
                         :with_subscription, :content_view => view,
                         :lifecycle_environment => library)
     end
-    let(:proxy) { FactoryBot.create(:smart_proxy, :url => 'http://fakepath.com/foo') }
-    let(:proxy2) { FactoryBot.create(:smart_proxy, :url => 'http://fakepath.com/bar') }
+    let(:proxy) { FactoryBot.create(:smart_proxy, :with_pulp3, :url => 'http://fakepath.com/foo') }
+    let(:proxy2) { FactoryBot.create(:smart_proxy, :with_pulp3, :url => 'http://fakepath.com/bar') }
   end
 
   class ContentFacetHostExtensionsTest < ContentFacetHostExtensionsBaseTest
