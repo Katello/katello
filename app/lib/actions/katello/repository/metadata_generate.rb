@@ -21,7 +21,8 @@ module Actions
                         repository, smart_proxy,
                         :force_publication => force_publication,
                         :source_repository => source_repository,
-                        :matching_content => matching_content)
+                        :matching_content => matching_content,
+                        :contents_changed => options.fetch(:contents_changed, true))
 
           if repository.deb? && repository.content && !repository.content.content_url.end_with?(repository.deb_content_url_options)
             plan_action(::Actions::Candlepin::Product::ContentUpdate,
