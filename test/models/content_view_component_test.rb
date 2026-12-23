@@ -255,5 +255,14 @@ module Katello
       cv_history.update!(katello_content_view_version_id: @composite.latest_version_object.id)
       assert_equal @composite.reload.needs_publish?, false
     end
+
+    def test_audit_on_create
+      record_audits
+      component = ContentViewComponent.create!(:composite_content_view => @composite,
+                                               :content_view => create(:katello_content_view), :latest => true)
+      audit = component.audits.last
+      assert_equal 'create', audit.action
+      assert_equal @composite, audit.associated
+    end
   end
 end
