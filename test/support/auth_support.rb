@@ -47,7 +47,7 @@ module Katello
     # [{:name => :view_lifecycle_environments, :search => 'name=Dev'}, ..] OR
     # :view_lifecycle_environments
     def setup_user_with_permissions(permissions, user, organizations: [], locations: [])
-      as_admin do
+      as_admin_without_permission_checks do
         user.update!(organizations: organizations) unless organizations.blank?
         user.update!(locations: locations) unless locations.blank?
 
@@ -70,6 +70,11 @@ module Katello
         user.update!(roles: [role])
         user
       end
+    end
+
+    # Foreman checks each save against the current user's permissions, which the admin always has
+    def as_admin_without_permission_checks(&block)
+      as_admin { Role.skip_permission_check(&block) }
     end
 
     def setup_current_user_with_permissions(permissions, organizations: [], locations: [])
