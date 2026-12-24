@@ -60,8 +60,9 @@ module ::Actions::Katello::ContentViewVersion
       action.expects(:action_subject).with(content_view_version.content_view)
       plan_action(action, content_view_version, [library], :content => {:package_ids => [@rpm.id]})
 
-      assert_action_planned_with(action, ::Actions::Katello::Repository::MetadataGenerate, new_repo)
-      assert_action_planned_with(action, ::Actions::Katello::Repository::IndexContent, id: new_repo.id)
+      assert_action_planned(action, ::Actions::Katello::Repository::CloneToVersion)
+      refute_action_planned(action, ::Actions::Katello::Repository::MetadataGenerate)
+      refute_action_planned(action, ::Actions::Katello::Repository::IndexContent)
     end
 
     describe 'pulp3' do
@@ -95,27 +96,69 @@ module ::Actions::Katello::ContentViewVersion
         task = ForemanTasks::Task::DynflowTask.create!(state: :success, result: "good")
         action.stubs(:task).returns(task)
         action.expects(:action_subject).with(content_view_version.content_view)
+        Dynflow::Testing::DummyPlannedAction.any_instance.stubs(:save_versions_output).returns(save_versions_output)
+      end
+
+      let(:save_versions_output) do
+        Dynflow::ExecutionPlan::OutputReference.new('1', 2, 3)
+      end
+
+      it 'plans nothing when the selection resolves to no copyable content' do
+        pulp3_cvv_setup
+        ::Katello::Repository.any_instance.stubs(:soft_copy_of_library?).returns(true)
+        action.expects(:plan_self).with do |input|
+          input[:copy_action_outputs] == [] &&
+            input[:changed_repository_ids] == [] &&
+            input[:adopted_repository_ids] == []
+        end
+
+        plan_action(action, content_view_version, [library],
+                    :resolve_dependencies => false, :content => {:package_ids => [999_999_999]})
+
+        refute_action_planned(action, ::Actions::Pulp3::Repository::MultiCopyUnits)
       end
 
       it 'respects dep solving false' do
         pulp3_cvv_setup
+        ::Katello::RepositoryRpm.create!(:repository_id => library_repo.id, :rpm_id => old_rpm.id)
         ::Katello::Repository.any_instance.stubs(:soft_copy_of_library?).returns(true)
         plan_action(action, content_view_version, [library], :resolve_dependencies => false, :content => {:package_ids => [old_rpm.id]})
 
         pulp3_repo_map = {}
         pulp3_repo_map[[library_repo.id]] = { :dest_repo => new_repo.id, :base_version => nil }
-        assert_action_planned_with(action, ::Actions::Pulp3::Repository::MultiCopyUnits,
-                                  pulp3_repo_map,
-                                  { :debs => [], :errata => [], :rpms => [old_rpm.id] },
-                                  :dependency_solving => false)
-        assert_action_planned_with(action, ::Actions::Pulp3::Repository::CopyContent, library_repo, SmartProxy.pulp_primary, new_repo, copy_all: true, remove_all: true)
-        assert_action_planned_with(action, ::Actions::Katello::Repository::MetadataGenerate, new_repo)
-        assert_action_planned_with(action, ::Actions::Katello::Repository::IndexContent, id: new_repo.id)
+        assert_action_planned_with(action, ::Actions::Pulp3::Repository::MultiCopyUnits) do |repo_map, unit_map, options|
+          repo_map == pulp3_repo_map && unit_map == { :debs => [], :errata => [], :rpms => [old_rpm.id] } &&
+            options[:dependency_solving] == false && options[:incremental_update] &&
+            options[:seed_tasks].keys == [new_repo.id.to_s]
+        end
+        assert_action_planned_with(action, ::Actions::Pulp3::Repository::CopyVersion, library_repo, SmartProxy.pulp_primary, new_repo)
+        refute_action_planned(action, ::Actions::Pulp3::Repository::CopyContent)
+        reference = action.input[:changed_repository_ids].first
+        assert_instance_of Dynflow::ExecutionPlan::OutputReference, reference
+        persistence = mock
+        persistence.stubs(:adapter).returns(mock(:load_action => { :output => { 'updated_repositories' => [new_repo.id] } }))
+        assert_equal [new_repo.id], Dynflow::ExecutionPlan::OutputReference.dereference(reference, persistence)
+        assert_action_planned_with(action, ::Actions::Katello::Repository::MetadataGenerate) do |plan_input|
+          repo, options = plan_input
+          repo == new_repo && options[:contents_changed].subkeys == ['changed_repositories', new_repo.id.to_s]
+        end
+        refute_action_planned(action, ::Actions::Katello::Repository::IndexContent)
+      end
+
+      it 'skips repositories holding none of the selected units' do
+        pulp3_cvv_setup
+        ::Katello::Repository.any_instance.stubs(:soft_copy_of_library?).returns(true)
+        plan_action(action, content_view_version, [library], :resolve_dependencies => false, :content => {:package_ids => [old_rpm.id]})
+
+        refute_action_planned(action, ::Actions::Pulp3::Repository::MultiCopyUnits)
+        refute_action_planned(action, ::Actions::Pulp3::Repository::CopyVersion)
+        refute_action_planned(action, ::Actions::Katello::Repository::MetadataGenerate)
       end
 
       it 'respects dep solving true' do
         pulp3_cvv_setup
         ::Katello::Repository.any_instance.stubs(:soft_copy_of_library?).returns(false)
+        ::Katello::Pulp3::Repository.any_instance.stubs(:latest_version_href).returns(new_repo.version_href)
         plan_action(action, content_view_version, [library], :resolve_dependencies => true, :content => {:package_ids => [old_rpm.id]})
 
         pulp3_repo_map = {}
@@ -123,8 +166,21 @@ module ::Actions::Katello::ContentViewVersion
         assert_action_planned_with(action, ::Actions::Pulp3::Repository::MultiCopyUnits,
                                   pulp3_repo_map,
                                   { :debs => [], :errata => [], :rpms => [old_rpm.id] },
-                                  :dependency_solving => true)
+                                  :dependency_solving => true, :incremental_update => true, :seed_tasks => {})
         refute_action_planned(action, ::Actions::Pulp3::Repository::CopyContent)
+        refute_action_planned(action, ::Actions::Pulp3::Repository::CopyVersion)
+      end
+
+      it 'seeds a base that is older than the latest version of its Pulp repository' do
+        pulp3_cvv_setup
+        ::Katello::Repository.any_instance.stubs(:soft_copy_of_library?).returns(false)
+        ::Katello::Pulp3::Repository.any_instance.stubs(:latest_version_href).returns("/test/versions/5/")
+        plan_action(action, content_view_version, [library], :resolve_dependencies => true, :content => {:package_ids => [old_rpm.id]})
+
+        assert_action_planned_with(action, ::Actions::Pulp3::Repository::CopyVersion, library_repo, SmartProxy.pulp_primary, new_repo)
+        assert_action_planned_with(action, ::Actions::Pulp3::Repository::MultiCopyUnits) do |repo_map, _unit_map, options|
+          repo_map[[library_repo.id]][:base_version] == 1 && options[:seed_tasks].keys == [new_repo.id.to_s]
+        end
       end
 
       # A second repo whose archived copy already matches its library instance, i.e. nothing is copied into it.
@@ -145,54 +201,14 @@ module ::Actions::Katello::ContentViewVersion
                                    sources, action.new_content_view_version, dest_repo, incremental: true)
       end
 
-      it 'only pre-copies, publishes and indexes repos that received content' do
-        _unchanged_library_repo, _unchanged_old_repo, unchanged_new_repo = pulp3_unchanged_repo_setup
-        ::Katello::Repository.any_instance.stubs(:soft_copy_of_library?).returns(true)
-
-        action.expects(:copy_repos).with(new_repo).once
-        action.expects(:copy_repos).with(unchanged_new_repo).never
-        # The pre-copy is the only place that asks the destination repo whether it is a soft copy.
-        unchanged_new_repo.expects(:soft_copy_of_library?).never
-        plan_action(action, content_view_version, [library], :resolve_dependencies => false, :content => {:package_ids => [old_rpm.id]})
-
-        pulp3_repo_map = { [library_repo.id] => { :dest_repo => new_repo.id, :base_version => nil } }
-        assert_action_planned_with(action, ::Actions::Pulp3::Repository::MultiCopyUnits,
-                                  pulp3_repo_map,
-                                  { :debs => [], :errata => [], :rpms => [old_rpm.id] },
-                                  :dependency_solving => false)
-        assert_action_planned_with(action, ::Actions::Pulp3::Repository::CopyContent, library_repo, SmartProxy.pulp_primary, new_repo, copy_all: true, remove_all: true)
-      end
-
       it 'still clones repos that receive no content' do
         unchanged_library_repo, _unchanged_old_repo, unchanged_new_repo = pulp3_unchanged_repo_setup
         ::Katello::Repository.any_instance.stubs(:soft_copy_of_library?).returns(true)
-        action.stubs(:copy_repos)
 
         plan_action(action, content_view_version, [library], :resolve_dependencies => false, :content => {:package_ids => [old_rpm.id]})
 
         assert_cloned_to_version([library_repo], new_repo)
         assert_cloned_to_version([unchanged_library_repo], unchanged_new_repo)
-      end
-
-      it 'copies into a repo whose archived version differs from its library instance' do
-        unchanged_library_repo, unchanged_old_repo, unchanged_new_repo = pulp3_unchanged_repo_setup
-        unchanged_old_repo.update!(version_href: "/unchanged/versions/0/")
-        ::Katello::Repository.any_instance.stubs(:soft_copy_of_library?).returns(true)
-
-        action.expects(:copy_repos).with(new_repo).once
-        action.expects(:copy_repos).with(unchanged_new_repo).once
-        plan_action(action, content_view_version, [library], :resolve_dependencies => false, :content => {:package_ids => [old_rpm.id]})
-
-        pulp3_repo_map = {
-          [library_repo.id] => { :dest_repo => new_repo.id, :base_version => nil },
-          [unchanged_library_repo.id] => { :dest_repo => unchanged_new_repo.id, :base_version => nil },
-        }
-        assert_action_planned_with(action, ::Actions::Pulp3::Repository::MultiCopyUnits,
-                                  pulp3_repo_map,
-                                  { :debs => [], :errata => [], :rpms => [old_rpm.id] },
-                                  :dependency_solving => false)
-        assert_action_planned_with(action, ::Actions::Pulp3::Repository::CopyContent, library_repo, SmartProxy.pulp_primary, new_repo, copy_all: true, remove_all: true)
-        assert_action_planned_with(action, ::Actions::Pulp3::Repository::CopyContent, unchanged_library_repo, SmartProxy.pulp_primary, unchanged_new_repo, copy_all: true, remove_all: true)
       end
 
       it 'copies nothing when no repo received content' do
@@ -201,29 +217,12 @@ module ::Actions::Katello::ContentViewVersion
         old_library_repo_copy.update!(version_href: library_repo.reload.version_href)
         ::Katello::Repository.any_instance.stubs(:soft_copy_of_library?).returns(true)
 
-        action.expects(:copy_repos).never
         plan_action(action, content_view_version, [library], :resolve_dependencies => false, :content => {:package_ids => [old_rpm.id]})
 
         refute_action_planned(action, ::Actions::Pulp3::Repository::MultiCopyUnits)
         refute_action_planned(action, ::Actions::Pulp3::Repository::CopyContent)
         assert_cloned_to_version([library_repo], new_repo)
         assert_cloned_to_version([unchanged_library_repo], unchanged_new_repo)
-      end
-
-      it 'copies without a pre-copy into a changed repo that already has its own version, next to an unchanged repo' do
-        _unchanged_library_repo, _unchanged_old_repo, unchanged_new_repo = pulp3_unchanged_repo_setup
-        ::Katello::Repository.any_instance.stubs(:soft_copy_of_library?).returns(false)
-
-        action.expects(:copy_repos).with(new_repo).once
-        action.expects(:copy_repos).with(unchanged_new_repo).never
-        plan_action(action, content_view_version, [library], :resolve_dependencies => false, :content => {:package_ids => [old_rpm.id]})
-
-        pulp3_repo_map = { [library_repo.id] => { :dest_repo => new_repo.id, :base_version => 1 } }
-        assert_action_planned_with(action, ::Actions::Pulp3::Repository::MultiCopyUnits,
-                                  pulp3_repo_map,
-                                  { :debs => [], :errata => [], :rpms => [old_rpm.id] },
-                                  :dependency_solving => false)
-        refute_action_planned(action, ::Actions::Pulp3::Repository::CopyContent)
       end
     end
   end
