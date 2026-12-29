@@ -33,9 +33,9 @@ module Katello
       ::User.as(user.login) do
         @content_view = options[:content_view]
         @environment = options[:environment]
-        @content_facets = Katello::Host::ContentFacet.with_content_views(@content_view).with_environments(@environment)
-        @hosts = ::Host::Managed.authorized("view_hosts").where(:id => @content_facets.pluck(:host_id))
-        @errata = @content_facets.map(&:installable_errata).flatten.uniq
+        content_facets = Katello::Host::ContentFacet.with_content_views(@content_view).with_environments(@environment)
+        @hosts = ::Host::Managed.authorized("view_hosts").where(:id => content_facets.select(:host_id))
+        @errata = Katello::Erratum.installable_on_hosts(@hosts)
 
         set_locale_for(user) do
           mail(:to => user.mail, :subject => (_("Promotion Summary for %{content_view}") % {:content_view => @content_view.name}))

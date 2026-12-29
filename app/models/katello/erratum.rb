@@ -58,6 +58,26 @@ module Katello
                   :validator => ->(value) { ['true', 'false'].include?(value.downcase) },
                   :operators => ["="]
 
+    # Number of hosts with at least one installable erratum of the given type (:security, :bugfix or :enhancement)
+    def self.installable_host_count(hosts, errata_type)
+      installable_content_facets(hosts)
+        .merge(Erratum.public_send(errata_type))
+        .distinct
+        .count
+    end
+
+    # Errata applicable to one of the hosts and in a repository bound to that same host
+    def self.installable_on_hosts(hosts)
+      where(:id => installable_content_facets(hosts).select(Katello::ContentFacetErratum.arel_table[:erratum_id]))
+    end
+
+    def self.installable_content_facets(hosts)
+      Katello::Host::ContentFacet
+        .where(:host => hosts)
+        .joins(:content_facet_repositories, :content_facet_errata => { :erratum => :repository_errata })
+        .where(Katello::RepositoryErratum.arel_table[:repository_id].eq(Katello::ContentFacetRepository.arel_table[:repository_id]))
+    end
+
     def self.of_type(type, include_other = false)
       if include_other
         where.not(

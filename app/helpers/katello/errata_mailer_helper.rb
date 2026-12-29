@@ -34,7 +34,7 @@ module Katello
     end
 
     def host_count(hosts, errata_type)
-      hosts.to_a.count { |host| host.content_facet.installable_errata.send(errata_type.to_sym).any? }
+      Katello::Erratum.installable_host_count(hosts, errata_type)
     end
   end
 end
