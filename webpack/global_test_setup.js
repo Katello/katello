@@ -64,6 +64,9 @@ beforeAll(() => {
 // });
 
 afterAll(() => {
+  // nock patches Node's http module, which Jest shares between test files. Without
+  // this, the patch keeps every finished test file in memory.
+  nock.restore();
   jest.resetModules();
   if (global.gc) global.gc();
 });
