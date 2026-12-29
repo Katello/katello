@@ -275,6 +275,8 @@ export const ErrataTab = () => {
     variant: 'checkbox',
   }), [isSelectable, isSelected, selectOne]);
 
+  const isFiltering = !isEqual(activeFilters, defaultFilters);
+
   // If the API results for total errata don't match hostDetails.contentFacet's
   // stored errata counts, this probably means the stored errata counts have been
   // updated and we should trigger a refresh of hostDetails.
@@ -284,13 +286,12 @@ export const ErrataTab = () => {
     // eslint-disable-next-line no-restricted-globals
     if (isNaN(resultCount)) return;
     const { search } = metadata;
-    const isFiltering = !isEqual(activeFilters, defaultFilters);
     const errataTotal = contentFacet?.errataCounts?.total;
     const shouldTrigger = (errataTotal !== resultCount && !isFiltering && !search);
     if (shouldTrigger) {
       dispatch(getHostDetails({ hostname })); // this will update the errata overview chart
     }
-  }, [activeFilters, defaultFilters, metadata,
+  }, [isFiltering, metadata,
     contentFacet.errataCounts?.total, contentFacet, dispatch, hostname]);
 
   if (!hostId) return <Skeleton />;
@@ -422,6 +423,9 @@ export const ErrataTab = () => {
     </>
   ) : null;
 
+  // Keep the filters usable when the current filters or search match no errata.
+  const disableFilters = !results?.length && !isFiltering && !searchQuery;
+
   // Show the Applicable/Installable toggle when not all errata are installable.
   // contentViewEnvironmentsAllDefaultOrRolling is true when all CVEnvs are Library or rolling,
   // meaning all applicable errata are installable and the toggle is unnecessary.
@@ -437,7 +441,7 @@ export const ErrataTab = () => {
           items={Object.values(ERRATA_TYPES)}
           selected={errataTypeSelected}
           setSelected={handleErrataTypeSelected}
-          isDisabled={!results?.length}
+          isDisabled={disableFilters}
         />
       </SplitItem>
       <SplitItem>
@@ -448,7 +452,7 @@ export const ErrataTab = () => {
           items={Object.values(ERRATA_SEVERITIES)}
           selected={errataSeveritySelected}
           setSelected={handleErrataSeveritySelected}
-          isDisabled={!results?.length}
+          isDisabled={disableFilters}
         />
       </SplitItem>
       {showApplicableInstallableToggle &&

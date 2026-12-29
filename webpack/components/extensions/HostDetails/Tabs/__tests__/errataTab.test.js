@@ -801,6 +801,52 @@ test('Can filter by severity', async (done) => {
   done(); // Pass jest callback to confirm test is done
 });
 
+test('Filters stay enabled when they match no errata', async (done) => {
+  const autocompleteScope = mockForemanAutocomplete(nockInstance, autocompleteUrl);
+  const scope = nockInstance
+    .get(hostErrata)
+    .query(defaultQuery)
+    .reply(200, mockErrataData);
+
+  const scope2 = nockInstance
+    .get(hostErrata)
+    .query({ ...defaultQuery, severity: 'Critical' })
+    .reply(200, {
+      ...mockErrataData, total: 0, subtotal: 0, selectable: 0, results: [],
+    });
+
+  const scope3 = nockInstance
+    .get(hostErrata)
+    .query({ ...defaultQuery, severity: 'Important' })
+    .reply(200, { ...mockErrataData, results: [thirdErrata] });
+
+  const {
+    getByRole,
+    getByText,
+    getByLabelText,
+    getAllByText,
+  } = renderWithRedux(<ErrataTab />, renderOptions(cfWithErrataTotal(3)));
+
+  await patientlyWaitFor(() => expect(getAllByText('Important')[0]).toBeInTheDocument());
+  const severityContainer = getByLabelText('select Severity container', { ignore: 'th' });
+  fireEvent.click(within(severityContainer).getByText('Severity'));
+  fireEvent.click(getByRole('option', { name: 'select Critical' }));
+  await patientlyWaitFor(() => expect(getByText('No matching errata found')).toBeInTheDocument());
+
+  expect(getByRole('button', { name: 'select Type' })).toBeEnabled();
+  expect(getByRole('button', { name: 'select Severity' })).toBeEnabled();
+
+  fireEvent.click(getByRole('button', { name: 'select Severity' }));
+  fireEvent.click(getByRole('option', { name: 'select Important' }));
+  await patientlyWaitFor(() => expect(getAllByText(thirdErrata.errata_id)[0]).toBeInTheDocument());
+
+  assertNockRequest(autocompleteScope);
+  assertNockRequest(scope);
+  assertNockRequest(scope2);
+  assertNockRequest(scope3);
+  done(); // Pass jest callback to confirm test is done
+});
+
 test('Can bulk apply via remote execution', async (done) => {
   const autocompleteScope = mockForemanAutocomplete(nockInstance, autocompleteUrl);
   const mockErrata = makeMockErrata({});
