@@ -21,6 +21,15 @@ Don't write unnecessary comments in tests. When writing a new test, look at surr
 
 Avoid Non-Determinism. Never use `SecureRandom.uuid` or other random values in tests, use fixed strings like `'test-task-id-123'` instead. This ensures tests are reproducible and debuggable.
 
+### Keeping Tests Fast
+- **Audits are off by default.** Call `record_audits` in tests that check audits or run code that reads them, such as `ContentView#needs_publish?`. Without it, a test that expects no audit passes even when the code is wrong.
+- **A plain `:smart_proxy` is not a Pulp primary.** Use `:with_pulp3` or `:pulp_mirror` only when the test needs Pulp. Creating a primary associates it with every organization and lifecycle environment, which takes about 200 milliseconds instead of 20.
+- **Don't call `ensure_creatable` before `create_repo`**, which already calls it. Some older tests still do because their VCR cassettes include the extra requests.
+- **Skip the per-test setup when a test only inspects code**, such as routes, reflections or the schema. Inherit from `Minitest::Test` or `Minitest::Spec` instead of `ActiveSupport::TestCase`, which loads fixtures and stubs for every test. `test/models/association_test.rb` is an example.
+- **Only wait for a real service when recording.** Put any `sleep` behind `recording_mode?`.
+
+Local test runs end with a list of the slowest test classes. Check it after adding tests.
+
 ### VCR (Video Cassette Recorder) Testing
 VCR records HTTP interactions for tests that communicate with external services (Pulp, Candlepin). Most testing will not require recording VCR cassettes.
 

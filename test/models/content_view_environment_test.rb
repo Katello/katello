@@ -108,5 +108,13 @@ module Katello
       )
       assert_equal [cvenv1, cvenv2], result
     end
+
+    def test_audit_on_create
+      record_audits
+      cvenv = create(:katello_content_view_environment, :with_auditing)
+      audit = cvenv.audits.last
+      assert_equal 'create', audit.action
+      assert_equal cvenv.content_view, audit.associated
+    end
   end
 end

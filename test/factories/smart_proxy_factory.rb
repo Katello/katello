@@ -2,9 +2,21 @@ FactoryBot.modify do
   factory :smart_proxy do
     transient do
       download_policy { 'on_demand' }
+      pulpcore { false }
+    end
+
+    # Foreman stubs every feature as running, which made each proxy a Pulp primary that is associated with every
+    # organization and lifecycle environment on create
+    before(:create, :build, :build_stubbed) do |_proxy, evaluator|
+      next if evaluator.pulpcore
+      features = (Feature.name_map.keys - [::SmartProxy::PULP3_FEATURE.downcase]).index_with { { 'state' => 'running' } }
+      features['dhcp']&.merge!('capabilities' => ['dhcp_filename_hostname', 'dhcp_filename_ipv4'])
+      ProxyAPI::V2::Features.any_instance.stubs(:features).returns(features)
     end
 
     trait :with_pulp3 do
+      pulpcore { true }
+
       after(:create) do |proxy, _evaluator|
         plugins = Katello::RepositoryTypeManager.enabled_repository_types.values.map(&:pulp3_plugin).compact
         v3_feature = Feature.find_or_create_by(:name => ::SmartProxy::PULP3_FEATURE)
@@ -20,6 +32,8 @@ FactoryBot.modify do
     end
 
     trait :pulp_mirror do
+      pulpcore { true }
+
       after(:create) do |proxy, _evaluator|
         proxy.locations = proxy.organizations = proxy.lifecycle_environments = []
 

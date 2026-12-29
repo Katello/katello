@@ -73,6 +73,7 @@ module Katello
     end
 
     def test_sync_status_persists_after_task_delete
+      record_audits
       # Setup: Sync the repository to create an audit record
       @repository.audit_sync
 

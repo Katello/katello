@@ -36,5 +36,13 @@ module Katello
 
       refute_empty ContentViewVersionImportHistory.search_for("type = complete")
     end
+
+    def test_audit_on_create_without_metadata
+      record_audits
+      history = ContentViewVersionImportHistory.create!(content_view_version_id: @cvv.id, metadata: {foo: :bar}, path: "/tmp")
+      audit = history.audits.last
+      assert_equal 'create', audit.action
+      refute audit.audited_changes.key?('metadata')
+    end
   end
 end

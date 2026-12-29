@@ -33,9 +33,7 @@ module ::Actions::Pulp3
       @rule = FactoryBot.build(:katello_content_view_docker_filter_rule)
       @rule2 = FactoryBot.build(:katello_content_view_docker_filter_rule)
 
-      ensure_creatable(@docker_repo, @primary)
       create_repo(@docker_repo, @primary)
-      ensure_creatable(@docker_clone, @primary)
       create_repo(@docker_clone, @primary)
     end
 
@@ -106,9 +104,7 @@ module ::Actions::Pulp3
       @repo_clone.update!(:environment_id => nil)
       @repo_clone.root.update!(:url => 'https://jlsherrill.fedorapeople.org/fake-repos/needed-errata/')
 
-      ensure_creatable(@repo, @primary)
       create_repo(@repo, @primary)
-      ensure_creatable(@repo_clone, @primary)
       create_repo(@repo_clone, @primary)
 
       sync_args = {:smart_proxy_id => @primary.id, :repo_id => @repo.id}
@@ -410,9 +406,7 @@ module ::Actions::Pulp3
       @repo_clone.update!(:environment_id => nil)
       @repo_clone.root.update!(:url => 'https://fixtures.pulpproject.org/srpm-unsigned/')
 
-      ensure_creatable(@repo, @primary)
       create_repo(@repo, @primary)
-      ensure_creatable(@repo_clone, @primary)
       create_repo(@repo_clone, @primary)
 
       sync_args = {:smart_proxy_id => @primary.id, :repo_id => @repo.id}
@@ -456,9 +450,7 @@ module ::Actions::Pulp3
       @repo_clone.update!(:environment_id => nil)
       @repo_clone.root.update!(:url => 'file:///var/lib/pulp/sync_imports/test_repos/zoo/', :download_policy => 'immediate')
 
-      ensure_creatable(@repo, @primary)
       create_repo(@repo, @primary)
-      ensure_creatable(@repo_clone, @primary)
       create_repo(@repo_clone, @primary)
 
       sync_args = {:smart_proxy_id => @primary.id, :repo_id => @repo.id}
@@ -551,9 +543,7 @@ module ::Actions::Pulp3
       @repo_clone.update!(:environment_id => nil)
       @repo_clone.root.update!(:url => 'file:///var/lib/pulp/sync_imports/test_repos/zoo/', :download_policy => 'immediate')
 
-      ensure_creatable(@repo, @primary)
       create_repo(@repo, @primary)
-      ensure_creatable(@repo_clone, @primary)
       create_repo(@repo_clone, @primary)
 
       sync_args = {:smart_proxy_id => @primary.id, :repo_id => @repo.id}
@@ -664,9 +654,7 @@ module ::Actions::Pulp3
       @repo_clone.update!(:environment_id => nil)
       @repo_clone.root.update!(:url => 'file:///var/lib/pulp/sync_imports/test_repos/zoo/', :download_policy => 'immediate')
 
-      ensure_creatable(@repo, @primary)
       create_repo(@repo, @primary)
-      ensure_creatable(@repo_clone, @primary)
       create_repo(@repo_clone, @primary)
 
       sync_args = {:smart_proxy_id => @primary.id, :repo_id => @repo.id}
@@ -727,9 +715,7 @@ module ::Actions::Pulp3
       @repo_clone.update!(:environment_id => nil)
       @repo_clone.root.update!(:url => 'file:///var/lib/pulp/sync_imports/test_repos/zoo/', :download_policy => 'immediate')
 
-      ensure_creatable(@repo, @primary)
       create_repo(@repo, @primary)
-      ensure_creatable(@repo_clone, @primary)
       create_repo(@repo_clone, @primary)
 
       sync_args = {:smart_proxy_id => @primary.id, :repo_id => @repo.id}
@@ -796,9 +782,7 @@ module ::Actions::Pulp3
       @repo_clone.update!(:environment_id => nil)
       @repo_clone.root.update!(:url => 'file:///var/lib/pulp/sync_imports/test_repos/zoo/', :download_policy => 'immediate')
 
-      ensure_creatable(@repo, @primary)
       create_repo(@repo, @primary)
-      ensure_creatable(@repo_clone, @primary)
       create_repo(@repo_clone, @primary)
 
       sync_args = {:smart_proxy_id => @primary.id, :repo_id => @repo.id}
@@ -845,9 +829,7 @@ module ::Actions::Pulp3
       @repo_clone.update!(:environment_id => nil)
       @repo_clone.root.update!(:url => 'file:///var/lib/pulp/sync_imports/test_repos/zoo/', :download_policy => 'immediate')
 
-      ensure_creatable(@repo, @primary)
       create_repo(@repo, @primary)
-      ensure_creatable(@repo_clone, @primary)
       create_repo(@repo_clone, @primary)
 
       sync_args = {:smart_proxy_id => @primary.id, :repo_id => @repo.id}

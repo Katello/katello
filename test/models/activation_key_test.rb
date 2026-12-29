@@ -85,6 +85,7 @@ module Katello
     end
 
     test "audit creation on activation key" do
+      record_audits
       org = Organization.find(taxonomies(:organization2).id)
       new_key = ActivationKey.new(:name => "ActKeyAudit", :organization => org)
       assert_difference 'new_key.audits.count' do
@@ -93,6 +94,7 @@ module Katello
     end
 
     test "audit creation on activation key deletion" do
+      record_audits
       org = Organization.find(taxonomies(:organization2).id)
       new_key_to_delete = ActivationKey.new(:name => "ActKeyToDelete", :organization => org)
       new_key_to_delete.save!
@@ -174,6 +176,7 @@ module Katello
 
     context 'host_collection' do
       setup do
+        record_audits
         @host_collection = katello_host_collections(:simple_host_collection)
         @sample_key = katello_activation_keys(:dev_key)
         @sample_key.host_collection_ids = [@host_collection.id]

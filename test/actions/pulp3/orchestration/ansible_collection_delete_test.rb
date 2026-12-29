@@ -7,7 +7,6 @@ module ::Actions::Pulp3
     def setup
       @primary = SmartProxy.pulp_primary
       @repo = katello_repositories(:pulp3_ansible_collection_1)
-      ensure_creatable(@repo, @primary)
       create_repo(@repo, @primary)
       ForemanTasks.sync_task(
           ::Actions::Katello::Repository::MetadataGenerate, @repo)

@@ -312,6 +312,7 @@ module Katello
     end
 
     def test_valid_upstream_authorization
+      record_audits
       @root.stubs(:encryption_key).returns("25d224dd383e92a7e0c82b8bf7c985e8")
       @root.upstream_password = "password"
       @root.upstream_username = "username"
@@ -335,6 +336,7 @@ module Katello
     end
 
     def test_valid_upstream_authentication_token
+      record_audits
       @root.stubs(:encryption_key).returns("25d224dd383e92a7e0c82b8bf7c985e9")
       @root.upstream_authentication_token = "foo"
       assert @root.save
@@ -343,6 +345,7 @@ module Katello
     end
 
     def test_empty_upstream_authentication_token
+      record_audits
       @root.stubs(:encryption_key).returns("25d224dd383e92a7e0c82b8bf7c985ef")
       @root.upstream_authentication_token = ""
       assert @root.save
@@ -763,6 +766,7 @@ module Katello
     end
 
     def test_audit_on_repo_creation
+      record_audits
       assert_difference 'Audit.count' do
         @fedora_root.save!
       end
@@ -771,6 +775,7 @@ module Katello
     end
 
     def test_audit_on_repo_destroy
+      record_audits
       @fedora_root.save!
       assert_difference 'Audit.count' do
         @fedora_root.destroy

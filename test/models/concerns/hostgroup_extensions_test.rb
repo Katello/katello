@@ -37,7 +37,6 @@ module Katello
 
       @root = ::Hostgroup.create!(:name => 'AHostgroup')
       @child = ::Hostgroup.create!(:name => 'AChild', :parent => @root)
-      @content_source_proxy = FactoryBot.create(:smart_proxy, :url => 'https://proxy.example.com:9090')
     end
 
     def test_create_with_content_source
@@ -56,11 +55,12 @@ module Katello
     end
 
     def test_inherited_content_source_id_with_ancestry
-      @root.content_source = @content_source_proxy
+      content_source_proxy = FactoryBot.create(:smart_proxy, :url => 'https://proxy.example.com:9090')
+      @root.content_source = content_source_proxy
       @root.save!
 
-      assert_equal @content_source_proxy, @child.content_source
-      assert_equal @content_source_proxy, @root.content_source
+      assert_equal content_source_proxy, @child.content_source
+      assert_equal content_source_proxy, @root.content_source
     end
 
     def test_add_organization_for_environment

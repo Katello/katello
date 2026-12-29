@@ -251,5 +251,14 @@ module Katello
       assert_equal filters_json["applied_filters"].first["rules"].size, 1
       assert_equal filters_json["applied_filters"].first["rules"].first["name"], "abc*"
     end
+
+    def test_audit_on_repositories_change
+      record_audits
+      repository = katello_repositories(:fedora_17_x86_64)
+      @cvv.update!(repository_ids: [repository.id])
+      audit = @cvv.audits.last
+      assert_equal 'update', audit.action
+      assert_equal [[], [repository.id]], audit.audited_changes['repository_ids']
+    end
   end
 end

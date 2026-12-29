@@ -11,7 +11,10 @@ require File.join(Rails.root, 'test/unit/foreman/access_permissions_test')
 # In particular, it's important that actions for AJAX requests are added to
 # an appropriate permission so views using those requests function.
 module Katello
-  class AccessPermissionsTest < ActiveSupport::TestCase
+  # Only inspects routes and controller filters, so it skips ActiveSupport::TestCase's per-test setup
+  class AccessPermissionsTest < Minitest::Test
+    extend ActiveSupport::Testing::Declarative
+    alias_method :assert_not_empty, :refute_empty
     include AccessPermissionsTestBase
 
     # Our Foreman routes have the foreman test skipped in ./lib/katello/plugin.rb

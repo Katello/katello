@@ -9,7 +9,6 @@ module ::Actions::Pulp3
       @primary = SmartProxy.pulp_primary
       @repo = katello_repositories(:generic_file)
       @repo.root.update(:url => 'http://test/test/')
-      ensure_creatable(@repo, @primary)
       create_repo(@repo, @primary)
     end
 
