@@ -121,6 +121,11 @@ module Katello
         end
       end
 
+      # For hosts left queued across a restart, which nothing else would start tasks for until more hosts are queued
+      ForemanTasks.dynflow.config.post_executor_init do |_world|
+        Katello::Applicability::Dispatcher.dispatch unless Rails.env.test?
+      end
+
       # Register middleware to track errata applications
       ForemanTasks.dynflow.config.on_init(false) do |world|
         require_dependency 'actions/middleware/record_errata_application'
@@ -230,8 +235,6 @@ module Katello
       ::RemoteExecutionProxySelector.prepend Katello::Concerns::RemoteExecutionProxySelectorExtensions
 
       load 'katello/scheduled_jobs.rb'
-
-      Katello::EventQueue.register_event(Katello::Events::GenerateHostApplicability::EVENT_TYPE, Katello::Events::GenerateHostApplicability)
     end
 
     rake_tasks do

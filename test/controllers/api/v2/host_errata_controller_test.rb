@@ -138,6 +138,8 @@ module Katello
     end
 
     def test_applicability
+      Katello::Applicability::Dispatcher.expects(:dispatch)
+
       put :applicability, params: { :host_id => @host.id }
 
       assert_response :success

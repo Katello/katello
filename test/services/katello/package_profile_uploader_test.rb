@@ -56,9 +56,7 @@ module Katello
       end
 
       def test_trigger_applicability_generation
-        ::Katello::Host::ContentFacet.expects(
-          :trigger_applicability_generation
-        ).with(host.id)
+        ::Katello::Applicability.expects(:enqueue).with(host.id)
 
         subject.trigger_applicability_generation
       end

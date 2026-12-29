@@ -18,7 +18,7 @@ module Katello
       end
 
       def trigger_applicability_generation
-        ::Katello::Host::ContentFacet.trigger_applicability_generation(@host&.id)
+        ::Katello::Applicability.enqueue(@host&.id)
       end
 
       def self.import_package_profile_for_host(host_id, profile)
