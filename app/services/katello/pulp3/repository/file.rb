@@ -22,7 +22,9 @@ module Katello
           if root.url.blank?
             options[:url] = nil
           else
-            options[:url] = root.url + '/PULP_MANIFEST'
+            base = root.url.sub(%r{/+\z}, '')
+            base = 'file://' if base.casecmp?('file:')
+            options[:url] = "#{base}/PULP_MANIFEST"
           end
           options.merge!(policy: root.download_policy)
         end
