@@ -57,9 +57,7 @@ test('Can open mirror repository modal', async () => {
       repository_dependencies: [],
     });
 
-  const {
-    getByText, getByRole, queryByText, unmount,
-  } = renderWithRedux(
+  const { getByText, getByRole, unmount } = renderWithRedux(
     withFRRoute(<FlatpakRemoteDetails />),
     renderOptions,
   );
@@ -69,17 +67,11 @@ test('Can open mirror repository modal', async () => {
   });
 
   await patientlyWaitFor(() => {
-    // The repositories table is fetched twice; wait until the second response is rendered
-    expect(nockInstance.pendingMocks().filter(mock => mock.includes(repoApiUrl))).toHaveLength(0);
-    expect(queryByText('Loading')).not.toBeInTheDocument();
-    expect(getByText('Mirror', {
+    // The table reloads once the remote's last scan is known, which briefly removes this button
+    fireEvent.click(getByText('Mirror', {
       selector: '[data-ouia-component-id="mirror-button-1"] span',
-    })).toBeInTheDocument();
+    }));
   });
-
-  fireEvent.click(getByText('Mirror', {
-    selector: '[data-ouia-component-id="mirror-button-1"] span',
-  }));
 
   await patientlyWaitFor(() => {
     expect(getByRole('textbox')).toBeInTheDocument();
@@ -154,15 +146,11 @@ test('Can successfully mirror a repository', async () => {
   });
 
   await patientlyWaitFor(() => {
-    expect(getByText('Mirror', {
+    // The table reloads once the remote's last scan is known, which briefly removes this button
+    fireEvent.click(getByText('Mirror', {
       selector: '[data-ouia-component-id="mirror-button-1"] span',
-    })).toBeInTheDocument();
+    }));
   });
-
-
-  fireEvent.click(getByText('Mirror', {
-    selector: '[data-ouia-component-id="mirror-button-1"] span',
-  }));
 
   await patientlyWaitFor(() => {
     expect(getByText('Mirror Repository')).toBeInTheDocument();
