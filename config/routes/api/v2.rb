@@ -194,28 +194,21 @@ Katello::Engine.routes.draw do
           end
         end
 
-        api_resources :docker_manifests, :only => [:index, :show] do
-          collection do
-            get :auto_complete_search
-            get :compare
-          end
-        end
-
-        api_resources :docker_manifest_lists, :only => [:index, :show] do
-          collection do
-            get :auto_complete_search
-            get :compare
-          end
-        end
-
-        api_resources :docker_tags, :only => [:index, :show] do
-          collection do
-            get :auto_complete_search
-            get :auto_complete_name
-            get :compare
-          end
-          member do
-            get :repositories
+        container_resources = {
+          container_manifests: :docker_manifests,
+          container_manifest_lists: :docker_manifest_lists,
+          container_tags: :docker_tags,
+        }
+        container_resources.each do |resource, controller|
+          [resource, controller].each do |name|
+            api_resources name, controller: controller, only: [:index, :show] do
+              collection do
+                get :auto_complete_search
+                get :auto_complete_name if controller == :docker_tags
+                get :compare
+              end
+              get :repositories, on: :member if controller == :docker_tags
+            end
           end
         end
 
@@ -433,9 +426,10 @@ Katello::Engine.routes.draw do
           api_resources :package_groups, :only => [:index, :show]
           api_resources :files, :only => [:index, :show], :controller => 'file_units'
           api_resources :errata, :only => [:index, :show], :constraints => {:id => /[0-9a-zA-Z\-+%_.:]+/}
-          api_resources :docker_manifests, :only => [:index, :show]
-          api_resources :docker_manifest_lists, :only => [:index, :show]
-          api_resources :docker_tags, :only => [:index, :show]
+          container_resources.each do |resource, controller|
+            api_resources resource, controller: controller, only: [:index, :show]
+            api_resources controller, only: [:index, :show]
+          end
           api_resources :debs, :only => [:index, :show]
           api_resources :module_streams, :only => [:index, :show]
           api_resources :ansible_collections, :only => [:index, :show]
@@ -449,6 +443,7 @@ Katello::Engine.routes.draw do
           member do
             get :gpg_key_content
             put :remove_packages, :action => :remove_content
+            put :remove_container_manifests, :action => :remove_content
             put :remove_docker_manifests, :action => :remove_content
             put :remove_content
             post :sync

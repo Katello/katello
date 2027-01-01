@@ -7,7 +7,7 @@ module Katello
       generic_repo_wrap_params << option.name
     end
 
-    repo_wrap_params = RootRepository.attribute_names + generic_repo_wrap_params
+    repo_wrap_params = RootRepository.attribute_names + generic_repo_wrap_params + ["container_upstream_name"]
 
     wrap_parameters :repository, :include => repo_wrap_params
 
@@ -58,7 +58,8 @@ Pass [] to make repo available for clients regardless of OS version. Maximum len
       param :ssl_client_key_id, :number, :desc => N_("Identifier of the content credential containing the SSL Client Key"), :allow_nil => true
       param :unprotected, :bool, :desc => N_("true if this repository can be published via HTTP")
       param :checksum_type, String, :desc => N_("Checksum used for published repository contents. Supported types: %s") % Katello::RootRepository::CHECKSUM_TYPES.join(', ')
-      param :docker_upstream_name, String, :desc => N_("Name of the upstream docker repository")
+      param :container_upstream_name, String, :desc => N_("Name of the upstream container repository")
+      param :docker_upstream_name, String, :desc => N_("Use container_upstream_name instead"), deprecated: true
       param :include_tags, Array, :desc => N_("Comma-separated list of tags to sync for a container image repository")
       param :exclude_tags, Array, :desc => N_("Comma-separated list of tags to exclude when syncing a container image repository. Default: any tag ending in \"-source\"")
       param :download_policy, ["immediate", "on_demand"], :desc => N_("download policy for deb, docker, file, python, and yum repos (either 'immediate' or 'on_demand')")
@@ -454,7 +455,8 @@ Alternatively, use the 'force' parameter to regenerate metadata locally. On the 
     end
 
     api :PUT, "/repositories/:id/remove_packages"
-    api :PUT, "/repositories/:id/remove_docker_manifests"
+    api :PUT, "/repositories/:id/remove_container_manifests"
+    api :PUT, "/repositories/:id/remove_docker_manifests", N_("Use remove_container_manifests instead"), deprecated: true
     api :PUT, "/repositories/:id/remove_content"
     desc "Remove content from a repository"
     param :id, :number, :required => true, :desc => "repository ID"
@@ -617,7 +619,9 @@ Alternatively, use the 'force' parameter to regenerate metadata locally. On the 
               {:os_versions => []}, :deb_releases, :deb_components, :deb_architectures, :description,
               :http_proxy_policy, :http_proxy_id, :retain_package_versions_count, {:ignorable_content => []}, :sync_dependencies
              ]
-      keys += [{:include_tags => []}, {:exclude_tags => []}, :docker_upstream_name] if params[:action] == 'create' || @repository&.docker?
+      if params[:action] == 'create' || @repository&.docker?
+        keys += [{:include_tags => []}, {:exclude_tags => []}, :docker_upstream_name, :container_upstream_name]
+      end
       keys += [:upstream_authentication_token] if params[:action] == 'create' || @repository&.yum?
       keys += [:ansible_collection_requirements, :ansible_collection_auth_url, :ansible_collection_auth_token] if params[:action] == 'create' || @repository&.ansible_collection?
       keys += [:label, :content_type] if params[:action] == "create"
@@ -637,7 +641,19 @@ Alternatively, use the 'force' parameter to regenerate metadata locally. On the 
         keys += [:url, :gpg_key_id, :ssl_ca_cert_id, :ssl_client_cert_id, :ssl_client_key_id, :unprotected, :name,
                  :checksum_type]
       end
-      params.require(:repository).permit(*keys).to_h.with_indifferent_access
+      repo_params = params.require(:repository).permit(*keys).to_h.with_indifferent_access
+      normalize_upstream_name(repo_params)
+      repo_params
+    end
+
+    def normalize_upstream_name(repo_params)
+      return unless repo_params.key?(:container_upstream_name)
+
+      name = repo_params.delete(:container_upstream_name)
+      if repo_params.key?(:docker_upstream_name) && repo_params[:docker_upstream_name] != name
+        fail HttpErrors::UnprocessableEntity, _("container_upstream_name and docker_upstream_name must match when both are provided")
+      end
+      repo_params[:docker_upstream_name] = name
     end
 
     def get_content_credential(repo_params, content_type)

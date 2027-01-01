@@ -142,6 +142,27 @@ module Katello
       assert_response :success
     end
 
+    [:counts, :sync_status].each do |action|
+      test "#{action} aliases container counts without changing stored data" do
+        counts = { 'docker_tag' => 4, 'docker_manifest' => 2, 'docker_manifest_list' => 0 }
+        repo = { 'counts' => counts, 'metadata' => { 'content_type' => 'docker' } }
+        repos = { '1' => repo, '2' => { 'counts' => { 'rpm' => 1 } } }
+        stored = { 'content_view_versions' => { '3' => { 'repositories' => repos } } }
+        original = stored.deep_dup
+        SmartProxy.any_instance.stubs(:content_counts).returns(stored)
+        get action, params: { id: proxy_with_pulp.id }
+        assert_response :success
+        body = JSON.parse(response.body)
+        body = body.fetch('content_counts') if action == :sync_status
+        result = body.dig('content_view_versions', '3', 'repositories')
+        expected = counts.merge('container_tag' => 4, 'container_manifest' => 2, 'container_manifest_list' => 0)
+        assert_equal expected, result['1']['counts']
+        assert_equal repo['metadata'], result['1']['metadata']
+        assert_equal repos['2'], result['2']
+        assert_equal original, stored
+      end
+    end
+
     def test_counts
       SmartProxy.any_instance.expects(:content_counts).once
       get :counts, params: { :id => proxy_with_pulp.id }

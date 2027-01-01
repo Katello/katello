@@ -7,11 +7,14 @@ attributes :pulp_id => :backend_identifier
 attributes :relative_path, :container_repository_name, :full_path, :library_instance_id
 attributes :full_gpg_key_path
 attributes :version_href, :remote_href, :publication_href
-attributes :content_counts
+node :content_counts do |repo|
+  Katello::ContainerCountAliases.for_repository(repo.content_counts)
+end
 attributes :mirroring_policy
 
 glue(@object.root) do
   attributes :content_type, :url, :docker_upstream_name, :arch, :os_versions, :content_id, :generic_remote_options
+  attributes :docker_upstream_name => :container_upstream_name
   attributes :major, :minor
 
   child :product do |_product|

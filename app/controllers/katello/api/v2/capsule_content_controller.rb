@@ -23,7 +23,7 @@ module Katello
     api :GET, '/capsules/:id/content/counts', N_('List content counts for the smart proxy')
     param :id, Integer, :desc => N_('Id of the smart proxy'), :required => true
     def counts
-      render json: @capsule.content_counts.to_json
+      render json: Katello::ContainerCountAliases.for_capsule(@capsule.content_counts).to_json
     end
 
     api :GET, '/capsules/:id/content/lifecycle_environments', N_('List the lifecycle environments attached to the smart proxy')

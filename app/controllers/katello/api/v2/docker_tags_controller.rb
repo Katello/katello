@@ -1,11 +1,14 @@
 module Katello
   class Api::V2::DockerTagsController < Api::V2::ApiController
-    apipie_concern_subst(:a_resource => N_("a docker tag"), :resource => "docker_tags")
+    apipie_concern_subst(:a_resource => N_("a container tag"), :resource => "container_tags")
     include Katello::Concerns::Api::V2::RepositoryContentController
+    include Katello::Concerns::Api::V2::ContainerContentDocumentation
 
     before_action :find_repositories, :only => [:auto_complete_name]
     before_action :find_optional_organization, :only => [:repositories, :index, :show, :auto_complete_search]
 
+    api :GET, "/container_tags/auto_complete_name", N_("Complete container tag names")
+    api :GET, "/docker_tags/auto_complete_name", N_("Use container_tags instead"), deprecated: true
     def auto_complete_name
       page_size = Katello::Concerns::FilteredAutoCompleteSearch::PAGE_SIZE
       tags = Katello::DockerMetaTag.in_repositories(@repositories)
@@ -26,7 +29,8 @@ module Katello
       end
     end
 
-    api :GET, "/docker_tags/:id/repositories", N_("List of repositories for a docker meta tag")
+    api :GET, "/container_tags/:id/repositories", N_("List repositories for a container meta tag")
+    api :GET, "/docker_tags/:id/repositories", N_("Use container_tags instead"), deprecated: true
     def repositories
       tag = DockerMetaTag.find(params[:id])
 

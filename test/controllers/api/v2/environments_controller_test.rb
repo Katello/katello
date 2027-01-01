@@ -11,6 +11,13 @@ module Katello
       @staging = katello_environments(:staging)
     end
 
+    def test_library_returns_both_repository_counts
+      get :show, params: { id: @library.id }
+      assert_response :success
+      counts = JSON.parse(response.body).fetch('counts')
+      assert_equal counts.fetch('docker_repositories'), counts.fetch('container_repositories')
+    end
+
     def permissions
       @resource_type = "Katello::KTEnvironment"
       @view_permission = :view_lifecycle_environments

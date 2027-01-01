@@ -23,7 +23,7 @@ child :last_sync_task => :last_sync_task do
 end
 
 node :content_counts do
-  @capsule.content_counts
+  Katello::ContainerCountAliases.for_capsule(@capsule.content_counts)
 end
 
 child :last_failed_reclaim_tasks => :last_failed_reclaim_tasks do

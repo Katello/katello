@@ -109,6 +109,16 @@ module Katello
       assert_template 'api/v2/content_view_filters/show'
     end
 
+    def test_show_returns_container_count_aliases
+      ContentView.any_instance.stubs(:repositories).returns([katello_repositories(:busybox)])
+      get :show, params: { content_view_id: @filter.content_view_id, id: @filter.id }
+      assert_response :success
+      counts = JSON.parse(response.body).dig('content_view', 'repositories', 0, 'content_counts')
+      assert_equal counts.fetch('docker_manifest'), counts.fetch('container_manifest')
+      assert_equal counts.fetch('docker_tag'), counts.fetch('container_tag')
+      refute counts.key?('container_manifest_list')
+    end
+
     def test_show_protected
       allowed_perms = [@view_permission]
       denied_perms = [@create_permission, @update_permission, @destroy_permission]
